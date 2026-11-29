@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.52 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.53 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -119,7 +119,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Fabrika çıktıları:** BOM ve PnP CSV, PnP ayrıca `.txt`; dizgici/tedarikçiyle paylaşmak için kısa BOM (parçalar, adetler, muadiller); istenirse JLCPCB formatında BOM (sadece LCSC/Asya tedarikinde, Aerospace'te asla) ve fiyat, stok ve toplamlı ayrıntılı Excel BOM (bölüm 09).
 - **FMECA için Aerospace BOM:** yetkili distribütör, CoC/lot, nitelik (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF ve kaynağı; entegrelerin errata belgeleri kontrol edilir (AVI-11, AVI-12).
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
-- **Dokümanlarda senin adın:** AI Designer / Checked by için adını veya takma adını sorar; asla "AI" yazmaz (INT-49).
+- **Dokümanlarda senin adın ve logon:** AI Designer / Checked by için adını veya takma adını sorar ve logon/ikonun, imzan veya doküman numaranla birlikte şematiğin ve her PDF/çizimin antetine koyar; asla "AI" yazmaz (INT-49, SCH-14, REL-05).
 - **Sadece projen yayınlanır:** projenin ilk commit'inden önce AI `project/project.gitignore` ekler, şablon dosyaları senin repona girmez (AI-12).
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
 - **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).

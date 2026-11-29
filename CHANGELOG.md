@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.53 — 2026-11-30
+
+- SCH-14 and REL-05: the user's name (INT-49) and logo/icon, signature or document number (INT-25, PCB-17) go into the title block of the schematic and every PDF/drawing output; never "AI".
+
 ## v1.52 — 2026-11-30
 
 - INT-49 asks the user's name or nickname for Designer / Checked by; title blocks and documents never say "AI" (SCH-14, sheet template README).
