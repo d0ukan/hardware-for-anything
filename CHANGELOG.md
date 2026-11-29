@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.54 — 2026-11-30
+
+- PCB-06: first ask whether rounded corners are wanted and, if so, which radius; no fixed default radius is applied without the user's answer.
+
 ## v1.53 — 2026-11-30
 
 - SCH-14 and REL-05: the user's name (INT-49) and logo/icon, signature or document number (INT-25, PCB-17) go into the title block of the schematic and every PDF/drawing output; never "AI".
