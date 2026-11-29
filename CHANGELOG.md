@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.51 — 2026-11-30
+
+- PCB-26: ask for mechanical files (STEP, DWG/DXF, IGES, PDF drawing); outline, holes, cut-outs, keep-outs and height limits come from them, and the fit is checked in 3D before G1.
+
 ## v1.50 — 2026-11-30
 
 - PCB-26: ask how the board is mounted (screws, standoffs, enclosure slot/snap-fit, DIN rail/card guide, board-to-board, adhesive/none). For screws: size and hole (M3 → Ø3.2 mm default), plated or not, holes placed by the AI (corners, ≥ 4 mm from edge, extra every ~100 mm), by the user or by the enclosure; keep-out around each hole. Multi-PCB stacking and rigid-flex bend/stiffener questions included. INT-19 points to it.
