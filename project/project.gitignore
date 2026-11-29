@@ -1,0 +1,27 @@
+# --- hardware-for-anything template files (AI-12) ---
+# Append this block to .gitignore of your own project repository so only
+# your project is published. Files already tracked: git rm -r --cached <path>
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/CONTRIBUTING.md
+/CHANGELOG.md
+/LICENSE
+/MCP-SETUP.md
+/README.md
+/README.tr.md
+/llms.txt
+/Hardware-Rules.md
+/Hardware-Roles.md
+/rules/
+/agents/
+/scripts/
+/tests/
+/docs/
+/examples/
+/.github/
+/.claude/
+/.codex/
+/Manufacturing/templates/
+/project/project.gitignore
+# --- end of template block ---

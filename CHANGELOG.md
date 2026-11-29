@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.52 — 2026-11-30
+
+- INT-49 asks the user's name or nickname for Designer / Checked by; title blocks and documents never say "AI" (SCH-14, sheet template README).
+- AI-12 and `project/project.gitignore`: when the user publishes their own project, the template files are ignored; a template clone is never pushed back to the template, a new repository is created with the user's OK.
+
 ## v1.51 — 2026-11-30
 
 - PCB-26: ask for mechanical files (STEP, DWG/DXF, IGES, PDF drawing); outline, holes, cut-outs, keep-outs and height limits come from them, and the fit is checked in 3D before G1.

@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.51 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.52 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -119,6 +119,8 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Outputs for the factory:** BOM and PnP as CSV, PnP also as `.txt`; a short supplier BOM to share (parts, quantities, alternates); on request a JLCPCB-format BOM (only with LCSC/Asia sourcing, never for Aerospace) and a detailed Excel BOM with price, stock and totals (section 09).
 - **Aerospace BOM for FMECA:** authorized distributor, CoC/lot, qualification (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF with source; IC errata checked (AVI-11, AVI-12).
 - **Full clearance table** (section 01): trace, copper, via, annular ring, PTH/NPTH, hole-to-hole, hole-to-copper, pad, mask, silkscreen and edge, a little above the JLCPCB/PCBWay limits so there is no extra cost.
+- **Your name on the documents:** the AI asks your name or nickname for Designer / Checked by; it never writes "AI" (INT-49).
+- **Publish only your project:** before your project's first commit the AI adds `project/project.gitignore` so the template files stay out of your repository (AI-12).
 - **A short summary before every approval** (MGR-18): done, decisions, risks, next; a block diagram and key parts list before the schematic, a board sketch before the PCB, cost and stock before the outputs.
 - **Routing checked by two reviewers:** two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).

@@ -18,8 +18,8 @@ File: [hfa-title-block.kicad_wks](hfa-title-block.kicad_wks), the drawing sheet 
 | Company | company or owner (optional) |
 | Comment 1 | project code (`project_code`), e.g. `DR00627` |
 | Comment 2 | variant letter, or `—` |
-| Comment 3 | designer |
-| Comment 4 | reviewer |
+| Comment 3 | designer: the user's name or nickname (INT-49), never "AI" |
+| Comment 4 | checked by: the user's name, or the reviewer name the user gives |
 
 Sheet name and "Sheet x/y" fill themselves.
 

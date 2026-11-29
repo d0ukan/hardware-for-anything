@@ -21,7 +21,7 @@ The communication preference does not reduce engineering verification, critical 
 
 ### Start · Project identity
 
-- [ ] **INT-49** — Once the project idea is clear (INT-55), ask: **project name, project code and revision** (e.g. name "Sensor board", code `DR00627`, revision `R01`). The user defines the code format; do not impose the example format. If there is a variant, ask for its letter (A, B, …). Record the name with `projectctl.py set project_name`, the code with `set project_code`, the revision with `set design_revision`. This question cannot be deferred; no export without a code.
+- [ ] **INT-49** — Once the project idea is clear (INT-55), ask: **project name, project code, revision and the name or nickname to write as Designer** (and as Checked by, or another reviewer name the user gives); never write "AI" or a model name in title blocks or documents. Example: name "Sensor board", code `DR00627`, revision `R01`, designer "Dogu". The user defines the code format; do not impose the example format. If there is a variant, ask for its letter (A, B, …). Record the name with `projectctl.py set project_name`, the code with `set project_code`, the revision with `set design_revision`. This question cannot be deferred; no export without a code.
 - [ ] **INT-50** — All outputs are named with this identity (section 09): `<code>-<rev>` → `DR00627-R01`, for a variant `<code>-<letter>V-<rev>` → `DR00627-AV-R01`. `python scripts/projectctl.py name [--variant A]` gives the prefix.
 
 ### Start · EDA tool and AI connection
