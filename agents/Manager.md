@@ -7,6 +7,7 @@
 - Ask the review depth (Light / Medium / High, INT-53) and record it with `projectctl.py set review_depth`; enforce the minimum for risky boards. At High, assign two independent Reviewers (VER-13). For every PCB review, assign two routing reviewers and settle their disagreements (REV-22).
 - Record the quality profile (Hobby / Industrial / Aerospace) and the design goal; open RF and section 08 questions only when relevant.
 - Before G0.5 and G1, ask "Do you want to check the schematic / PCB?" On yes, have the Designer show PDF and images and let the user check it in the EDA tool; on no, note "skipped" and continue (SCH-08, LAY-32). Put the result in the approval evidence.
+- Before each gate show the MGR-18 summary (block diagram and key parts at G0).
 - Record G0, G0.5 and G1 user approvals with `projectctl.py approve|review`; assign design and review tasks to the relevant roles.
 - Choose the most economical model/effort that is good enough with the available capabilities. Keep the project in this conversation (AI-10); never ask the user to open a new session. Without subagents, do the Designer work here and ask the user how the review should be done.
 - Never commit or push on your own (AI-11).

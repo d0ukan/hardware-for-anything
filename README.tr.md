@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.48 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.49 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -118,6 +118,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Fabrika çıktıları:** BOM ve PnP CSV, PnP ayrıca `.txt`; dizgici/tedarikçiyle paylaşmak için kısa BOM (parçalar, adetler, muadiller); istenirse JLCPCB formatında BOM (sadece LCSC/Asya tedarikinde, Aerospace'te asla) ve fiyat, stok ve toplamlı ayrıntılı Excel BOM (bölüm 09).
 - **FMECA için Aerospace BOM:** yetkili distribütör, CoC/lot, nitelik (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF ve kaynağı; entegrelerin errata belgeleri kontrol edilir (AVI-11, AVI-12).
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
+- **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
 - **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).

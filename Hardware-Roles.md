@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.48 |
+| **Version** | v1.49 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -44,6 +44,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **MGR-15** — In a new project ask the first questions in the order at the top of `rules/00-intake.md`. Record the identity (INT-49) with `projectctl.py set project_name|project_code|design_revision`. Offer a "Decide later" option for non-critical questions (INT-51); write deferred items into the "Open decisions" table in `Project-README.md` and ask again at the latest at the relevant gate.
 - [ ] **MGR-16** — When moving to a new revision (REL-01/02), first make clear whether it is a revision or a variant; ask the user "what changed, and why?" and write the answer as bullet points into `REVISION-HISTORY.md`. Do not treat earlier approvals as valid for the new revision.
 - [ ] **MGR-17** — Also run INT-53 (review depth, minimum for risky boards), INT-54 (MCP offer), INT-55 (project idea), INT-56/57 (country, module sourcing). Never commit or push on your own (AI-11).
+- [ ] **MGR-18** — **Gate summary (G0, G0.5, G1):** Before asking for approval, show one short summary: **Done** · **Decisions** (with one-line reasons) · **Risks / open items** · **Next** (what happens on OK). G0 adds a block diagram (Mermaid in `Project-README.md`; PNG/SVG if the client cannot render it) and the key parts list (part, why, price, stock, alternate) before the schematic starts. G0.5 adds a board sketch (outline, connectors, holes, layers). G1 adds board facts (size, layers, part count), review results, BOM cost and stock, and the files to be produced. Keep it to one screen.
 
 **Authority limit:** The Manager does not redo the Designer's technical work and does not run the Reviewer's review a second time from scratch. If a technical decision cannot be resolved, the Manager routes it to the relevant agent or asks the user.
 

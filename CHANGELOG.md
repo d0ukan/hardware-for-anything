@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.49 — 2026-11-30
+
+- MGR-18: one-screen gate summary before G0, G0.5 and G1 (done, decisions, risks, next). G0 adds a block diagram and the key parts list before the schematic; G0.5 a board sketch; G1 board facts, review results, BOM cost/stock and the output files.
+- INT-26: a block diagram is always drawn; `Project-README.md` has a Mermaid block diagram placeholder.
+
 ## v1.48 — 2026-11-27
 
 - Section 01 table completed and re-checked against the JLCPCB and PCBWay capability pages: V-cut edge, via annular ring, PTH hole and ring, NPTH hole, hole-to-hole, via/PTH/NPTH to copper, pad to pad, solder mask expansion and dam, silkscreen line/height and silk-to-pad. Defaults stay a little above the limits.

@@ -45,7 +45,7 @@
 
 ### G0.5 · PCB Input Approval
 
-- [ ] Record PCB properties and mechanical decisions in a single short summary in `Project-README.md`.
+- [ ] Record PCB properties and mechanical decisions in a single short summary in `Project-README.md` and show it with the MGR-18 gate summary.
 - [ ] If it conflicts with the schematic, re-evaluate only the affected requirement and design area. If needed, update the G0 approval and the related schematic review.
 - [ ] Record the revision of the PCB inputs and the real user approval. Do not regenerate approved, unchanged decisions and verification evidence.
 - [ ] Ask again the non-critical decisions deferred under INT-51 (PCB-17…21); if there is no answer, record the safe default.

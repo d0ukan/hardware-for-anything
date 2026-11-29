@@ -182,8 +182,8 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 
 ### Design start condition — Design Input Approval
 
-- [ ] **INT-26** — Define a short system architecture, functional blocks, interfaces and, if needed, a power budget suited to the project complexity. For simple designs a few-bullet summary is enough; create a block diagram and separate reports only if they add value.
+- [ ] **INT-26** — Define a short system architecture, functional blocks, interfaces and, if needed, a power budget suited to the project complexity. Always draw a block diagram (blocks, interfaces, power paths) for the G0 summary (MGR-18); separate reports only if they add value.
 - [ ] **INT-39** — In multi-PCB projects, record board IDs and inter-board/external interfaces in a single short interface table. Get approval for module, connector and diagnostic preferences before starting schematic/component selection.
-- [ ] Present project-specific requirements and decisions to the user as a single short project summary.
+- [ ] Present project-specific requirements and decisions to the user as a single short project summary (MGR-18).
 - [ ] Clearly state unanswered critical topics and proposed assumptions.
 - [ ] Start the design after getting the user's approval. If approved information changes later, re-evaluate the related design decisions.

@@ -116,6 +116,16 @@ In a multi-PCB project, record each board's properties by board ID. For full ass
 
 ## Architecture and design decisions
 
+Block diagram (MGR-18):
+
+```mermaid
+flowchart LR
+    PWR["Power input (TBD)"] --> REG["Regulator (TBD)"] --> MCU["Main IC (TBD)"]
+    MCU --> IO["Interfaces (TBD)"]
+```
+
+Key parts: TBD (part · why · price · stock · alternate).
+
 | ID | Decision / requirement | Source or user approval |
 | :--- | :--- | :--- |
 
