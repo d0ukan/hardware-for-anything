@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.55 — 2026-11-30
+
+- The main BOM is always delivered as CSV (checked) + XLSX + PDF with the same rows. XLSX and PDF carry the REL-05 title block (logo/icon, project code, revision, variant, date, designer, checked by, signature); the XLSX also has price, stock and totals. The separate on-request detailed Excel BOM is merged into it.
+
 ## v1.54 — 2026-11-30
 
 - PCB-06: first ask whether rounded corners are wanted and, if so, which radius; no fixed default radius is applied without the user's answer.
