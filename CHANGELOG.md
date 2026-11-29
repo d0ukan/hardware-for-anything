@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.50 — 2026-11-30
+
+- PCB-26: ask how the board is mounted (screws, standoffs, enclosure slot/snap-fit, DIN rail/card guide, board-to-board, adhesive/none). For screws: size and hole (M3 → Ø3.2 mm default), plated or not, holes placed by the AI (corners, ≥ 4 mm from edge, extra every ~100 mm), by the user or by the enclosure; keep-out around each hole. Multi-PCB stacking and rigid-flex bend/stiffener questions included. INT-19 points to it.
+
 ## v1.49 — 2026-11-30
 
 - MGR-18: one-screen gate summary before G0, G0.5 and G1 (done, decisions, risks, next). G0 adds a block diagram and the key parts list before the schematic; G0.5 a board sketch; G1 board facts, review results, BOM cost/stock and the output files.
