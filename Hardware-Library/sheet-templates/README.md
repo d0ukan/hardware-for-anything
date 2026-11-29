@@ -21,7 +21,7 @@ File: [hfa-title-block.kicad_wks](hfa-title-block.kicad_wks), the drawing sheet 
 | Comment 3 | designer: the user's name or nickname (INT-49), never "AI" |
 | Comment 4 | checked by: the user's name, or the reviewer name the user gives |
 
-Sheet name and "Sheet x/y" fill themselves.
+Sheet name and "Sheet x/y" fill themselves. The title block is compact: 100 × 25 mm, 4 mm rows, 1.2 mm text (title 2 mm); the logo goes at the right of the title row.
 
 Written to the KiCad 7+ drawing sheet format and not yet opened in every KiCad version. If KiCad reports an error or the layout looks wrong, fix it in the Drawing Sheet Editor (`pl_editor`) and save it back here.
 

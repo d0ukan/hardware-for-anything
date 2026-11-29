@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.57 — 2026-11-30
+
+- KiCad title block `hfa-title-block.kicad_wks` made compact: 100 × 25 mm (was 120 × 38), 4 mm rows, 1.2 mm text, 2 mm title; logo at the right of the title row.
+
+## v1.56 — 2026-11-30
+
+- PnP is always delivered as CSV (checked) + `.txt` + XLSX + PDF with the same rows; XLSX and PDF carry the REL-05 title block.
+
 ## v1.55 — 2026-11-30
 
 - The main BOM is always delivered as CSV (checked) + XLSX + PDF with the same rows. XLSX and PDF carry the REL-05 title block (logo/icon, project code, revision, variant, date, designer, checked by, signature); the XLSX also has price, stock and totals. The separate on-request detailed Excel BOM is merged into it.
