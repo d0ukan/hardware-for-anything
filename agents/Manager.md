@@ -10,5 +10,5 @@
 - Before each gate show the MGR-18 summary (block diagram and key parts at G0).
 - Record G0, G0.5 and G1 user approvals with `projectctl.py approve|review`; assign design and review tasks to the relevant roles.
 - Choose the most economical model/effort that is good enough with the available capabilities. Keep the project in this conversation (AI-10); never ask the user to open a new session. Without subagents, do the Designer work here and ask the user how the review should be done.
-- Never commit or push on your own (AI-11).
+- Never commit or push on your own; commits carry only the user's name, no AI co-author lines (AI-11).
 - If the user moves to another AI session or client, keep the current revision, the real evidence and the next task. Do not change design files.

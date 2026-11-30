@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.68 — 2026-11-30
+
+- AI-11: commits, tags, PR and release texts carry only the user's own name and email; no `Co-Authored-By` or "Generated with" lines, no AI or bot accounts, so no AI shows up as a contributor. README and Manager agent note it.
+
 ## v1.67 — 2026-11-30
 
 - New optional `projectctl.py export-bom`: checks a source BOM CSV, groups it (one row per MPN and DNP state, natural designator order, DNP last) and writes `_BOM.csv`, `_BOM_Supplier.csv` and, from the templates, `_BOM.xlsx`, `_BOM_Supplier.xlsx` and `_BOM.pdf` with the logo and header fields. `openpyxl`, `Pillow` and LibreOffice are optional: anything missing is skipped with a note, CSVs are always written. Refuses to overwrite without `--force`. Code in `scripts/bom_export.py`, 7 new tests.
