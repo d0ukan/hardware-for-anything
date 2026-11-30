@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.64 — 2026-11-30
+
+- SCH-15: every schematic starts with a Cover page (logo, project data, 3D render of the PCB placed after the PCB review and updated each revision, revision history), a Contents sheet and a TOP LEVEL block sheet; always present, also on small boards. Positions in the sheet template README.
+- SCH-14: the user's logo/icon/symbol on every sheet. SCH-09: as few net names as possible, short, unique and meaningful. SCH-13: diff pairs also marked on TOP LEVEL and at sheet ports.
+- REL-05: one design language in every project through the repository templates.
+
 ## v1.63 — 2026-11-30
 
 - REL-05: every output carries the user's identity (logo/icon/symbol/signature, names, project code, revision, variant, date): schematic, PCB, drawings, BOM, Supplier BOM, PnP; CSV, Gerber and STEP in the file name.
