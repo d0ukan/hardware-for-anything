@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.63 — 2026-11-30
+
+- REL-05: every output carries the user's identity (logo/icon/symbol/signature, names, project code, revision, variant, date): schematic, PCB, drawings, BOM, Supplier BOM, PnP; CSV, Gerber and STEP in the file name.
+- Excel is the main BOM, Supplier BOM and PnP file; CSV is the plain copy next to it. New templates `Manufacturing/templates/bom.xlsx`, `bom-supplier.xlsx`, `pnp.xlsx` with the logo box, header fields, tinted columns, formulas and print setup.
+
 ## v1.62 — 2026-11-30
 
 - Section 09 BOM layout for BOM and Supplier BOM: header with the user's logo, icon, symbol or signature in the top left box; one row per unique part with grouped, naturally sorted designators; standard description (`CAP_CER_100nF_50V_X7R_10%_0402`); Manufacturer#1 / #2 columns plus lifecycle, stock, price, supplier, DNP, notes (AVI-11 columns for Aerospace); tinted manufacturer columns, alternating rows, `N/A` for no alternate, totals, PDF landscape with repeated header.
