@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.58 — 2026-11-30
+
+- LAY-15: a trace keeps its net-class width from pad to pad, also through vias and layer changes; any width change needs a recorded reason (pad neck-down, inner-layer current, per-layer impedance). LAY-29 and REV-22 check it, and DRC enforces it (min = max width per net class; KiCad example `Hardware-Library/drc-rules/hfa-netclass-width.kicad_dru`).
+- PCB-19/20, LAY-30: designators in one style on one chosen side (default above, fixed fallback order), 0°/90° only; function labels for status/debug LEDs and buttons, optionally inverse contrast.
+- PCB-27, GND-08: ask how dead copper is handled (remove by default, or keep stitched to GND); after every repour no unexplained voids, slivers or starved thermals. REV-21 checks silk style, LED labels and polygons.
+
 ## v1.57 — 2026-11-30
 
 - KiCad title block `hfa-title-block.kicad_wks` made compact: 100 × 25 mm (was 120 × 38), 4 mm rows, 1.2 mm text, 2 mm title; logo at the right of the title row.

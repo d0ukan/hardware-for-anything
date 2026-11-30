@@ -1,0 +1,25 @@
+(version 1)
+# hardware-for-anything: one trace width per net class (LAY-15).
+# Copy these rules into <project>.kicad_dru (Board Setup > Custom Rules)
+# and set the widths to your net classes. In KiCad later rules win.
+# Add one fixed-width rule per net class; diff pairs use their own rules.
+
+(rule "Signal width fixed"
+  (condition "A.Type == 'track' && A.NetClass == 'Signal'")
+  (constraint track_width (min 0.2mm) (max 0.2mm)))
+
+(rule "Power width fixed"
+  (condition "A.Type == 'track' && A.NetClass == 'Power'")
+  (constraint track_width (min 0.5mm) (max 0.5mm)))
+
+# Wider power traces on inner layers for current (optional).
+(rule "Power width inner"
+  (layer inner)
+  (condition "A.Type == 'track' && A.NetClass == 'Power'")
+  (constraint track_width (min 0.7mm) (max 0.7mm)))
+
+# Allowed neck-down: only inside a part courtyard, at the pad,
+# never below the manufacturer minimum (section 01).
+(rule "Neck-down at pads"
+  (condition "A.Type == 'track' && A.intersectsCourtyard('*')")
+  (constraint track_width (min 0.15mm)))

@@ -8,7 +8,7 @@
 - [ ] **GND-05** — Fill suitable free copper areas on all layers with the relevant GND polygons. Preserve isolated nets, dedicated power layers and required clearances to other nets. Polygon gap and via fence next to RF or controlled-impedance lines follow section 05; do not leave an uncalculated pour next to the line, and do not pour copper into the antenna keepout area.
 - [ ] **GND-06** — Use **Thermal Relief** on component pads connected to the GND polygon to ease soldering and assembly. **Exception:** RF component GND pads, high-current pads and exposed/thermal pads use Direct Connect (section 05 RF-05, LAY-02); verify the solderability of these pads separately for the assembly method.
 - [ ] **GND-07** — Use **Direct Connect** for GND via connections to polygons and planes; do not apply Thermal Relief to vias.
-- [ ] **GND-08** — Do not interrupt GND return paths. Remove floating copper islands.
+- [ ] **GND-08** — Do not interrupt GND return paths. Handle islands as chosen at PCB-27 (default: remove; a kept island is stitched to GND with vias). After every repour look at each layer: no unexplained voids or gaps, no slivers or necks narrower than the polygon minimum width, no cut-off GND under a signal, no starved thermal (fewer than 2 spokes). Fix with via/trace moves, stitching vias or polygon priority, not by ignoring it.
 
 ### Polygon connection summary
 
