@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.58 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.59 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -95,6 +95,8 @@ flowchart TB
 ```
 
 ## Project identity and output names
+
+<p align="center"><img src="docs/assets/outputs.svg" alt="Manufacturing package per revision: Gerber, BOM, supplier BOM, PnP, schematic, assembly drawing, fab note, 3D, all with the same title block" width="100%"></p>
 
 After the answer style and the project idea (INT-55), the Manager asks for the project name, project code, revision and any variant (INT-49). You choose the code format. Every output is named from it:
 
@@ -286,6 +288,8 @@ The MCP version, EDA compatibility and real tool functions are verified at proje
 - Altium design files are binary; only one person edits a file at a time.
 
 ## Placement and routing
+
+<p align="center"><img src="docs/assets/layout-rules.svg" alt="Avoid and do examples: trace width across vias, routing, silkscreen, polygons" width="100%"></p>
 
 Section 04 (`rules/04-schematic-layout.md`):
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.59 — 2026-11-30
+
+- README (EN/TR): two new pictures, `docs/assets/layout-rules.svg` (avoid/do for trace width, routing, silkscreen, polygons) and `docs/assets/outputs.svg` (the manufacturing package and the shared title block).
+
 ## v1.58 — 2026-11-30
 
 - LAY-15: a trace keeps its net-class width from pad to pad, also through vias and layer changes; any width change needs a recorded reason (pad neck-down, inner-layer current, per-layer impedance). LAY-29 and REV-22 check it, and DRC enforces it (min = max width per net class; KiCad example `Hardware-Library/drc-rules/hfa-netclass-width.kicad_dru`).

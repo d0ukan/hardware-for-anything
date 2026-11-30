@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.58 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.59 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -95,6 +95,8 @@ flowchart TB
 ```
 
 ## Proje kimliği ve çıktı isimleri
+
+<p align="center"><img src="docs/assets/outputs.tr.svg" alt="Her revizyon için üretim paketi: Gerber, BOM, tedarikçi BOM, PnP, şematik, montaj çizimi, üretim notu, 3D; hepsinde aynı antet" width="100%"></p>
 
 Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kodu, revizyon ve varsa varyantı sorar (INT-49). Kod biçimini kullanıcı belirler. Tüm çıktılar bu kimlikle adlandırılır:
 
@@ -286,6 +288,8 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 - Altium tasarım dosyaları binary'dir; aynı dosyayı aynı anda tek kişi düzenler.
 
 ## Yerleşim ve routing
+
+<p align="center"><img src="docs/assets/layout-rules.tr.svg" alt="Kaçın ve yap örnekleri: via'da yol genişliği, routing, silkscreen, polygon" width="100%"></p>
 
 `Hardware-Rules.md` bölüm 04 (`rules/04-schematic-layout.md`):
 

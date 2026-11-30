@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-label="Her revizyon için tek üretim paketi">
+<rect width="1200" height="430" rx="16" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="600" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle" >Her revizyon için tek üretim paketi</text>
+<rect x="300" y="54" width="600" height="28" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+<text x="600" y="73"  font-size="13" font-weight="600" fill="#57606a" text-anchor="middle" font-family="Consolas, monospace">Manufacturing/&lt;rev&gt;/  ·  önek = &lt;kod&gt;_&lt;rev&gt;_&lt;varyant&gt;</text>
+<rect x="40" y="100" width="235" height="80" rx="12" fill="#ffffff" stroke="#2b7bbf" stroke-width="2.5"/>
+<rect x="40" y="100" width="8" height="80" rx="4" fill="#2b7bbf"/>
+<text x="62" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Gerber + drill</text>
+<text x="62" y="148"  font-size="13" font-weight="600" fill="#2b7bbf" text-anchor="start" font-family="Consolas, monospace">_Gerber.zip</text>
+<text x="62" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Üreticinin istediği katmanlar</text>
+<rect x="290" y="100" width="235" height="80" rx="12" fill="#ffffff" stroke="#2f9e6b" stroke-width="2.5"/>
+<rect x="290" y="100" width="8" height="80" rx="4" fill="#2f9e6b"/>
+<text x="312" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >BOM</text>
+<text x="312" y="148"  font-size="13" font-weight="600" fill="#2f9e6b" text-anchor="start" font-family="Consolas, monospace">CSV · XLSX · PDF</text>
+<text x="312" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >XLSX: fiyat, stok, toplam</text>
+<rect x="540" y="100" width="235" height="80" rx="12" fill="#ffffff" stroke="#2f9e6b" stroke-width="2.5"/>
+<rect x="540" y="100" width="8" height="80" rx="4" fill="#2f9e6b"/>
+<text x="562" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Tedarikçi BOM</text>
+<text x="562" y="148"  font-size="13" font-weight="600" fill="#2f9e6b" text-anchor="start" font-family="Consolas, monospace">_BOM_Supplier.csv</text>
+<text x="562" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Parça, adet, muadil</text>
+<rect x="40" y="192" width="235" height="80" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="40" y="192" width="8" height="80" rx="4" fill="#8c959f"/>
+<text x="62" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >JLCPCB BOM</text>
+<text x="62" y="240"  font-size="13" font-weight="600" fill="#8c959f" text-anchor="start" font-family="Consolas, monospace">_BOM_JLC.csv</text>
+<text x="62" y="260" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Sadece LCSC tedarikinde</text>
+<rect x="290" y="192" width="235" height="80" rx="12" fill="#ffffff" stroke="#6b5bd6" stroke-width="2.5"/>
+<rect x="290" y="192" width="8" height="80" rx="4" fill="#6b5bd6"/>
+<text x="312" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Pick &amp; Place</text>
+<text x="312" y="240"  font-size="13" font-weight="600" fill="#6b5bd6" text-anchor="start" font-family="Consolas, monospace">CSV · TXT · XLSX · PDF</text>
+<text x="312" y="260" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >DNP hariç</text>
+<rect x="540" y="192" width="235" height="80" rx="12" fill="#ffffff" stroke="#d9a441" stroke-width="2.5"/>
+<rect x="540" y="192" width="8" height="80" rx="4" fill="#d9a441"/>
+<text x="562" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Şematik</text>
+<text x="562" y="240"  font-size="13" font-weight="600" fill="#d9a441" text-anchor="start" font-family="Consolas, monospace">_SCH.pdf</text>
+<text x="562" y="260" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Aynı sayfa şablonu</text>
+<rect x="40" y="284" width="235" height="80" rx="12" fill="#ffffff" stroke="#d9a441" stroke-width="2.5"/>
+<rect x="40" y="284" width="8" height="80" rx="4" fill="#d9a441"/>
+<text x="62" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Montaj çizimi</text>
+<text x="62" y="332"  font-size="13" font-weight="600" fill="#d9a441" text-anchor="start" font-family="Consolas, monospace">_ASSY.pdf</text>
+<text x="62" y="352" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Pin 1, polarite, DNP</text>
+<rect x="290" y="284" width="235" height="80" rx="12" fill="#ffffff" stroke="#2b7bbf" stroke-width="2.5"/>
+<rect x="290" y="284" width="8" height="80" rx="4" fill="#2b7bbf"/>
+<text x="312" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Üretim notu</text>
+<text x="312" y="332"  font-size="13" font-weight="600" fill="#2b7bbf" text-anchor="start" font-family="Consolas, monospace">_FAB.md / .pdf</text>
+<text x="312" y="352" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Stack-up, kaplama, IPC sınıfı</text>
+<rect x="540" y="284" width="235" height="80" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="540" y="284" width="8" height="80" rx="4" fill="#8c959f"/>
+<text x="562" y="310" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >3D model</text>
+<text x="562" y="332"  font-size="13" font-weight="600" fill="#8c959f" text-anchor="start" font-family="Consolas, monospace">.step</text>
+<text x="562" y="352" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >İstenirse</text>
+<text x="980.0" y="94" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" >Her PDF ve XLSX'te aynı antet</text>
+<rect x="800" y="104" width="360" height="256" rx="10" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+<rect x="816" y="120" width="80" height="60" rx="8" fill="#eef1f4" stroke="#8c959f" stroke-dasharray="4 3"/>
+<text x="856" y="156" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#57606a" text-anchor="middle" >LOGO</text>
+<text x="922" y="132" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Proje · Kod</text>
+<line x1="910" y1="152" x2="1144" y2="152" stroke="#d0d7de"/>
+<text x="922" y="178" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start" >Rev · Varyant · Sayfa x/y</text>
+<line x1="910" y1="198" x2="1144" y2="198" stroke="#d0d7de"/>
+<text x="922" y="224" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start" >Tasarlayan: Dogu</text>
+<line x1="910" y1="244" x2="1144" y2="244" stroke="#d0d7de"/>
+<text x="922" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start" >Kontrol: …</text>
+<line x1="910" y1="290" x2="1144" y2="290" stroke="#d0d7de"/>
+<text x="922" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start" >Tarih · İmza</text>
+<rect x="40" y="384" width="725" height="30" rx="8" fill="#e7f5ee" stroke="#2f9e6b"/>
+<text x="402" y="404" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a6b46" text-anchor="middle" >✓ Teslimden önce her dosya kontrol edilir: isimler, varyantlar, DNP, çakışma, dil (bölüm 09)</text>
+</svg>
