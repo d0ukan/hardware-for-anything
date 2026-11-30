@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.65 — 2026-11-30
+
+- Excel templates rebuilt: bordered header block (logo box, title, project, code, revision, variant, date, document no, designed, checked, signature, company, build qty, currency), bordered table from row 10, number formats, totals row, A4 landscape print with file name and page footer.
+- Section 09: copy and fill the templates, never rebuild them; delete unused rows; short supplier link text with hyperlink; short notes; CSV-to-template fallback when the AI cannot write XLSX.
+- SCH-15: the cover 3D render is an angled view (about 30–40° tilt, 20–30° turn, perspective), not straight from the top; `_PCB-3D-iso.png` added to LAY-32.
+
 ## v1.64 — 2026-11-30
 
 - SCH-15: every schematic starts with a Cover page (logo, project data, 3D render of the PCB placed after the PCB review and updated each revision, revision history), a Contents sheet and a TOP LEVEL block sheet; always present, also on small boards. Positions in the sheet template README.

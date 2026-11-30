@@ -21,6 +21,8 @@
 
 `<prefix>` = output of `projectctl.py name [--variant X]`.
 
+**Fill the templates, never rebuild them:** copy `Manufacturing/templates/bom.xlsx`, `bom-supplier.xlsx` or `pnp.xlsx`, rename with `<prefix>` and fill the identity fields and the table (first data row 10). Do not change borders, fills, fonts, column order or the header block. Delete unused template rows so the totals row sits right under the last part. `Supplier / link`: short text (e.g. `LCSC C14663`) with the URL as hyperlink. `Notes`: one or two short lines; longer reasoning goes to `Project-README.md` or `REVIEW_LOG.md`. Any AI and OS: write the XLSX with a spreadsheet library if available (Python `openpyxl`); if the AI cannot write XLSX (e.g. web chat), give the CSV and tell the user to paste it into the template table at row 10. Export the PDF from the filled XLSX.
+
 **BOM layout (BOM and Supplier BOM; CSV, XLSX and PDF have the same rows):**
 - **Header (XLSX/PDF):** top left box holds the user's logo, icon, symbol or signature (INT-25, PCB-17; left empty-framed if none given, never a made-up logo); right of it: project, code, revision, variant, report date, designer, checked by (REL-05).
 - **One row per unique part:** same MPN and DNP state grouped; designators in natural order (C2 before C10), comma-separated and wrapped; `Qty` = designator count; `#` = row number. Rows sorted by designator letter (C, D, J, L, Q, R, U …), then value. DNP rows last, grey.

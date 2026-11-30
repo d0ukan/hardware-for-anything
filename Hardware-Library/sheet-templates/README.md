@@ -31,7 +31,7 @@ The same title block is on every sheet. The first three sheets look the same in 
 
 | Sheet | Content and position |
 | :--- | :--- |
-| Cover | Logo/icon box 40 × 25 mm at 5,5 · project name 8 mm bold centered at y 45 · `code  Rev  Variant` 4 mm at y 57 · company and date 3 mm at y 65 · 3D render box 160 × 85 mm centered, y 75–160 (top 3D render after the PCB review) · revision history table bottom left |
+| Cover | Logo/icon box 40 × 25 mm at 5,5 · project name 8 mm bold centered at y 45 · `code  Rev  Variant` 4 mm at y 57 · company and date 3 mm at y 65 · 3D render box 160 × 85 mm centered, y 75–160 (angled 3D render after the PCB review, SCH-15) · revision history table bottom left |
 | Contents | Table: sheet no · sheet name · content, 2.5 mm text; general notes under it |
 | TOP LEVEL | One sheet symbol (block) per functional sheet, power flowing left to right, interface nets named on the links |
 
