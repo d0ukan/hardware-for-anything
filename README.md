@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.66 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.67 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -330,6 +330,7 @@ python scripts/projectctl.py status
 python scripts/projectctl.py check-layout
 python scripts/projectctl.py check-export
 python scripts/projectctl.py check-bom
+python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --logo logo.png --info "Designed=Dogu" --info "Build qty=5"
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -364,7 +365,9 @@ python scripts/projectctl.py revoke G1     # reset an approval to PENDING
 - **Deliverables:** every item in `deliverables` (`<code>-..._BOM.csv`, `_Gerber.zip`, …) must exist in the release.
 - **`check-bom`:** BOM/PnP match, Qty, DNP, MPN, `R1-R3` ranges, numeric coordinates; warns on missing alternates. Gives a clear error for semicolon-separated or non-UTF-8 CSV files.
 
-On a new project `check-layout`, `check-export` and `check-release` fail; that is expected. The tool checks that records are consistent; it does not prove an approval is genuine or the board is electrically correct, and it does not create Gerber/BOM/PnP files.
+On a new project `check-layout`, `check-export` and `check-release` fail; that is expected. The tool checks that records are consistent; it does not prove an approval is genuine or the board is electrically correct, and it does not create Gerber or PnP files.
+
+**`export-bom` (optional helper):** turns one checked BOM CSV into the release BOM set in the section 09 layout: grouped rows, natural designator order, DNP last, supplier BOM with only designator, manufacturer, MPN, qty and alternates. CSVs need nothing extra; the Excel files from the templates need `pip install openpyxl` (logo: `pip install pillow`); the PDF needs LibreOffice. Missing parts are skipped with a note, never an error, so every AI and OS still works; without a terminal the AI fills the templates by hand. It refuses to overwrite existing files unless `--force`.
 
 ## Large files
 

@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.66 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.67 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -330,6 +330,7 @@ python scripts/projectctl.py status
 python scripts/projectctl.py check-layout
 python scripts/projectctl.py check-export
 python scripts/projectctl.py check-bom
+python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --logo logo.png --info "Designed=Dogu" --info "Build qty=5"
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -364,7 +365,9 @@ python scripts/projectctl.py revoke G1     # onayı PENDING'e döndürür
 - **Teslim listesi:** `deliverables` içindeki her çıktı (`<kod>-..._BOM.csv`, `_Gerber.zip` …) release'te bulunmalıdır.
 - **`check-bom`:** BOM ile PnP eşleşmesi, Qty, DNP, MPN, `R1-R3` aralıkları, sayısal koordinatlar; muadil eksikse uyarır. Noktalı virgüllü veya UTF-8 olmayan CSV'de açık hata verir.
 
-Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının başarısız olması normaldir. Araç kayıtların tutarlılığını doğrular; onayın gerçekliğini veya kartın elektriksel doğruluğunu kanıtlamaz ve Gerber/BOM/PnP üretmez.
+Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının başarısız olması normaldir. Araç kayıtların tutarlılığını doğrular; onayın gerçekliğini veya kartın elektriksel doğruluğunu kanıtlamaz ve Gerber veya PnP üretmez.
+
+**`export-bom` (isteğe bağlı yardımcı):** kontrol edilmiş tek bir BOM CSV'sinden bölüm 09 düzeninde release BOM setini üretir: gruplu satırlar, doğal designator sırası, DNP en altta, sadece designator, üretici, MPN, adet ve muadil içeren tedarikçi BOM. CSV'ler için ek bir şey gerekmez; şablondan Excel için `pip install openpyxl` (logo için `pip install pillow`), PDF için LibreOffice gerekir. Eksik olan atlanır ve not düşülür, hata vermez; böylece her AI ve işletim sisteminde çalışır. Terminal yoksa AI şablonları elle doldurur. Var olan dosyaların üzerine `--force` olmadan yazmaz.
 
 ## Büyük dosyalar
 

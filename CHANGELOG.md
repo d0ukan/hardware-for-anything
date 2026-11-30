@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.67 — 2026-11-30
+
+- New optional `projectctl.py export-bom`: checks a source BOM CSV, groups it (one row per MPN and DNP state, natural designator order, DNP last) and writes `_BOM.csv`, `_BOM_Supplier.csv` and, from the templates, `_BOM.xlsx`, `_BOM_Supplier.xlsx` and `_BOM.pdf` with the logo and header fields. `openpyxl`, `Pillow` and LibreOffice are optional: anything missing is skipped with a note, CSVs are always written. Refuses to overwrite without `--force`. Code in `scripts/bom_export.py`, 7 new tests.
+- BOM template totals: total parts count fitted parts only; cost label shows the build quantity.
+- Section 09: rows sorted by designator letter, then by the first designator number.
+
 ## v1.66 — 2026-11-30
 
 - LAY-06: test points grouped by function in an easy-to-reach area, aligned in a row or grid with equal spacing (≥ 2.54 mm or fixture pitch), labelled with net names in the same reading direction, a GND point in every group. REV-21 checks it.

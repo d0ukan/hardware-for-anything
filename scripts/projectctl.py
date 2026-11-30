@@ -5,6 +5,9 @@ approve, revoke, review, block, unblock) only update project/workflow-state.json
 after validating it. The manifest command only writes Manufacturing/<rev>/MANIFEST.sha256.
 The name command prints the output file prefix, e.g. DR00627-R01 or DR00627-AV-R01.
 check-bom checks BOM/PnP files; next prints the next missing step and its command.
+export-bom writes the release BOM files (grouped CSV always; XLSX/PDF from the
+templates when openpyxl / LibreOffice are installed) into Manufacturing/<rev>/;
+it never touches design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -883,6 +886,18 @@ def build_parser():
     p.add_argument("bom", nargs="?", type=Path)
     p.add_argument("--pnp", type=Path)
 
+    p = sub.add_parser("export-bom", parents=[common],
+                       help="Write <prefix>_BOM.csv/.xlsx/.pdf and _BOM_Supplier.csv/.xlsx from a checked BOM CSV")
+    p.add_argument("bom", type=Path, help="Source BOM CSV (bom.csv template columns; one row per part or grouped)")
+    p.add_argument("--variant", help="Variant letter, e.g. A")
+    p.add_argument("--out", type=Path, help="Output folder (default: Manufacturing/<rev>/)")
+    p.add_argument("--logo", type=Path, help="User's logo/icon/signature image for the header box (PNG/JPG)")
+    p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE",
+                   help='Header field, repeatable: "Designed=Dogu", "Checked=…", "Build qty=5", "Currency=USD", '
+                        '"Company=…", "Signature=…", "Document no=…", "Date=2026-11-30", "Variant=Full"')
+    p.add_argument("--no-pdf", action="store_true", help="Do not convert the XLSX to PDF")
+    p.add_argument("--force", action="store_true", help="Overwrite existing output files")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -890,6 +905,40 @@ def build_parser():
         p = sub.add_parser(name, parents=[common])
         p.add_argument("issue_id")
     return parser
+
+
+def export_bom(args, state, manufacturing):
+    """Check the source BOM, then write the grouped release BOM files (section 09)."""
+    try:  # python scripts/projectctl.py (scripts/ on sys.path) or import scripts.projectctl
+        import bom_export
+    except ImportError:
+        from scripts import bom_export
+
+    errors, warnings = bom_problems(args.bom)
+    if _print_problems("SOURCE BOM", errors, warnings):
+        return 1
+    info = {"Project": state.get("project_name"), "Code": state.get("project_code"),
+            "Revision": state.get("design_revision"), "Variant": args.variant or "—",
+            "Date": _today()}
+    for item in args.info:
+        key, sep, value = item.partition("=")
+        if not sep or not key.strip():
+            raise InputError(f"--info needs FIELD=VALUE, got {item!r}.")
+        value = value.strip()
+        info[key.strip()] = int(value) if key.strip() == "Build qty" and value.isdigit() else value
+    out = args.out or release_dir(manufacturing, state["design_revision"])
+    try:
+        written, notes = bom_export.export(args.bom, out, output_name(state, args.variant), info, _read_csv,
+                                           _designators, args.logo, not args.no_pdf, args.force)
+    except (FileExistsError, ValueError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for path in written:
+        print(f"WROTE: {path}")
+    bom_csv = next(p for p in written if p.name.endswith("_BOM.csv"))
+    errors, warnings = bom_problems(bom_csv)
+    return _print_problems("EXPORTED BOM", errors, warnings) or 0
 
 
 def _print_problems(label, errors, warnings=()):
@@ -990,6 +1039,9 @@ def main(argv=None):
         if cmd == "name":
             print(output_name(state, args.variant))
             return 0
+
+        if cmd == "export-bom":
+            return export_bom(args, state, manufacturing)
 
         if cmd == "manifest":
             folder = release_dir(manufacturing, state["design_revision"])
