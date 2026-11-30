@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.61 — 2026-11-30
+
+- Supplier BOM is delivered as Excel (`_BOM_Supplier.xlsx`, with the title block) plus CSV.
+
 ## v1.60 — 2026-11-30
 
 - Supplier BOM (`_BOM_Supplier.csv`) trimmed to what is shared: Designator, Manufacturer, MPN, Qty, plus Alternate Manufacturer and Alternate MPN only when a part has an alternate.

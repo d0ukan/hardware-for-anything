@@ -16,7 +16,7 @@
 <rect x="540" y="100" width="235" height="80" rx="12" fill="#ffffff" stroke="#2f9e6b" stroke-width="2.5"/>
 <rect x="540" y="100" width="8" height="80" rx="4" fill="#2f9e6b"/>
 <text x="562" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" >Supplier BOM</text>
-<text x="562" y="148"  font-size="13" font-weight="600" fill="#2f9e6b" text-anchor="start" font-family="Consolas, monospace">_BOM_Supplier.csv</text>
+<text x="562" y="148"  font-size="13" font-weight="600" fill="#2f9e6b" text-anchor="start" font-family="Consolas, monospace">_BOM_Supplier · XLSX · CSV</text>
 <text x="562" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#57606a" text-anchor="start" >Parts, qty, alternates</text>
 <rect x="40" y="192" width="235" height="80" rx="12" fill="#ffffff" stroke="#8c959f" stroke-width="2.5"/>
 <rect x="40" y="192" width="8" height="80" rx="4" fill="#8c959f"/>
