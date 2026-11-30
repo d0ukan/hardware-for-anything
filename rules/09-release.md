@@ -11,7 +11,7 @@
 | :--- | :--- | :--- |
 | Gerber + drill | `<prefix>_Gerber.zip` | Layer set the manufacturer requires |
 | BOM | `<prefix>_BOM.csv` + `<prefix>_BOM.xlsx` + `<prefix>_BOM.pdf` | Per variant, always all three with the same rows. CSV: the checked file, plain data. XLSX and PDF: the same table under the REL-05 title block (logo/icon, project name and code, revision, variant, date, designer, checked by, signature, page x/y); the XLSX also has unit price, qty × build qty, line total, stock, supplier link and check date, with the BOM total at the bottom. Real prices and stock only, with source and date; leave a cell empty and say so if it could not be checked |
-| Supplier BOM | `<prefix>_BOM_Supplier.xlsx` + `<prefix>_BOM_Supplier.csv` | Per variant, to share with the assembler or supplier; XLSX with the REL-05 title block, CSV for upload portals: only `Designator, Manufacturer, MPN, Qty`, plus `Alternate Manufacturer, Alternate MPN` when any part has an alternate (DFM-14); fitted parts only; no price, stock or internal notes |
+| Supplier BOM | `<prefix>_BOM_Supplier.xlsx` + `<prefix>_BOM_Supplier.csv` | Per variant, to share with the assembler or supplier; XLSX with the REL-05 title block, CSV for upload portals: columns in the BOM layout below (designator, manufacturer, MPN, qty, alternate if any, DFM-14); fitted parts only; no price, stock or internal notes |
 | JLCPCB BOM | `<prefix>_BOM_JLC.csv` | Only if JLCPCB assembles with LCSC (Asia) sourcing (INT-18, INT-56); never in the Aerospace profile (no CoC/lot traceability): `Comment, Designator, Footprint, LCSC Part #` |
 | Pick & Place | `<prefix>_PnP.csv` + `.txt` + `.xlsx` + `.pdf` | Per variant, always all four with the same rows; DNP excluded. CSV is the checked file; `.txt` is the same data tab-separated (many PCBA houses ask for it); XLSX and PDF carry the REL-05 title block. `.pos` only on request |
 | Schematic | `<prefix>_SCH.pdf` | Revision and date in the title block |
@@ -20,3 +20,11 @@
 | 3D model | `<prefix>.step` | If requested |
 
 `<prefix>` = output of `projectctl.py name [--variant X]`.
+
+**BOM layout (BOM and Supplier BOM; CSV, XLSX and PDF have the same rows):**
+- **Header (XLSX/PDF):** top left box holds the user's logo, icon, symbol or signature (INT-25, PCB-17; left empty-framed if none given, never a made-up logo); right of it: project, code, revision, variant, report date, designer, checked by (REL-05).
+- **One row per unique part:** same MPN and DNP state grouped; designators in natural order (C2 before C10), comma-separated and wrapped; `Qty` = designator count; `#` = row number. Rows sorted by designator letter (C, D, J, L, Q, R, U …), then value. DNP rows last, grey.
+- **Description in one form:** `TYPE_SUBTYPE_VALUE_RATINGS_PACKAGE`, e.g. `CAP_CER_100nF_50V_X7R_10%_0402`, `RES_TF_10k_1%_0.1W_0402`, `IC_LDO_3V3_500mA_SOT-23-5`.
+- **BOM columns (XLSX/PDF):** `#, Designator, Description, Package, Qty, Manufacturer#1, Manufacturer#1 PN, Manufacturer#2, Manufacturer#2 PN, Lifecycle, Stock, Unit price, Line total, Supplier / link, Checked, DNP, Notes`; `LCSC Part #` with Asia sourcing; the AVI-11 columns in the Aerospace profile. CSV keeps the `bom.csv` template names (`Alternate MPN` = Manufacturer#2 PN).
+- **Supplier BOM columns:** `#, Designator, Manufacturer#1, Manufacturer#1 PN, Qty`, plus `Manufacturer#2, Manufacturer#2 PN` when any part has an alternate.
+- **Style (XLSX/PDF):** bold grey header row, frozen with filters; Manufacturer#1 columns one light tint, Manufacturer#2 another; alternating row shading, thin borders, wrapped text, fitted widths; `N/A` where a part has no alternate (never empty); totals at the bottom (unique lines, total parts, BOM cost in the main BOM). PDF: landscape, fit to width, header row repeated on every page.

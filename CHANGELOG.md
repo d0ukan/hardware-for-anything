@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.62 — 2026-11-30
+
+- Section 09 BOM layout for BOM and Supplier BOM: header with the user's logo, icon, symbol or signature in the top left box; one row per unique part with grouped, naturally sorted designators; standard description (`CAP_CER_100nF_50V_X7R_10%_0402`); Manufacturer#1 / #2 columns plus lifecycle, stock, price, supplier, DNP, notes (AVI-11 columns for Aerospace); tinted manufacturer columns, alternating rows, `N/A` for no alternate, totals, PDF landscape with repeated header.
+
 ## v1.61 — 2026-11-30
 
 - Supplier BOM is delivered as Excel (`_BOM_Supplier.xlsx`, with the title block) plus CSV.

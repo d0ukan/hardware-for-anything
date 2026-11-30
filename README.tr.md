@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.61 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.62 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -119,7 +119,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Kenar mesafesi ve via tenting sorulur** (PCB-24, PCB-25): varsayılan parça–kenar 3 mm; via'lar varsayılan kapalı (tented), güç via'ları daha büyük ve açık olabilir.
 - **Temiz silkscreen ve tam 3D:** silkscreen pad'e binmez (DRC hatası olarak ve render ile kontrol edilir); her parçanın 3D modeli olur. Eksik model sana bildirilir ve sorulur: STEP'i sen mi paylaşırsın, AI kurulu CAD programında mı çizer, yoksa (onayınla) FreeCAD + MCP kurup orada mı çizer (LAY-30, LAY-34).
 - **Test noktaları başta sorulur** (INT-58): yok, elle ölçüm padi (varsayılan 1.5 × 1.5 mm SMD, küçük kartta 1.0 mm) veya pogo pinli fikstür (≥ 1.0 mm pad, 2.54 mm aralık, tek yüz, hizalama delikleri); ayrıca hangi hatlarda olacağı.
-- **Fabrika çıktıları:** BOM CSV + Excel + PDF (Excel ve PDF'te senin antetin, logon ve imzan; Excel'de ayrıca fiyat, stok ve toplam); PnP CSV + `.txt` + Excel + PDF; dizgici/tedarikçiyle paylaşmak için Excel + CSV kısa BOM (sadece designator, üretici, MPN, adet ve varsa muadil); JLCPCB formatında BOM sadece LCSC/Asya tedarikinde, Aerospace'te asla (bölüm 09).
+- **Fabrika çıktıları:** BOM CSV + Excel + PDF (Excel ve PDF'te senin antetin, logon ve imzan; Excel'de ayrıca fiyat, stok ve toplam); PnP CSV + `.txt` + Excel + PDF; dizgici/tedarikçiyle paylaşmak için Excel + CSV kısa BOM (sadece designator, üretici, MPN, adet ve varsa muadil); tüm BOM'lar tek düzende: parça başına bir satır ve gruplu designator'lar, standart açıklama (`CAP_CER_100nF_50V_X7R_10%_0402`), Manufacturer#1 / #2 kolonları, sol üstte logon, ikonun veya imzan olan başlık (bölüm 09); JLCPCB formatında BOM sadece LCSC/Asya tedarikinde, Aerospace'te asla (bölüm 09).
 - **FMECA için Aerospace BOM:** yetkili distribütör, CoC/lot, nitelik (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF ve kaynağı; entegrelerin errata belgeleri kontrol edilir (AVI-11, AVI-12).
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
 - **Dokümanlarda senin adın ve logon:** AI Designer / Checked by için adını veya takma adını sorar ve logon/ikonun, imzan veya doküman numaranla birlikte şematiğin ve her PDF/çizimin antetine koyar; asla "AI" yazmaz (INT-49, SCH-14, REL-05).
