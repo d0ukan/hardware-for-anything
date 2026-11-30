@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.60 — 2026-11-30
+
+- Supplier BOM (`_BOM_Supplier.csv`) trimmed to what is shared: Designator, Manufacturer, MPN, Qty, plus Alternate Manufacturer and Alternate MPN only when a part has an alternate.
+
 ## v1.59 — 2026-11-30
 
 - README (EN/TR): two new pictures, `docs/assets/layout-rules.svg` (avoid/do for trace width, routing, silkscreen, polygons) and `docs/assets/outputs.svg` (the manufacturing package and the shared title block).
