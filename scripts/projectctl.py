@@ -7,7 +7,9 @@ The name command prints the output file prefix, e.g. DR00627-R01 or DR00627-AV-R
 check-bom checks BOM/PnP files; next prints the next missing step and its command.
 export-bom writes the release BOM files (grouped CSV always; XLSX/PDF from the
 templates when openpyxl / LibreOffice are installed) into Manufacturing/<rev>/;
-it never touches design files.
+export-pnp does the same for a PnP/CPL export from any EDA tool; collect-outputs
+copies Gerber/drill, STEP and PDFs exported by any EDA tool into the standard
+names (optionally exporting them first with kicad-cli). They never touch design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -898,6 +900,35 @@ def build_parser():
     p.add_argument("--no-pdf", action="store_true", help="Do not convert the XLSX to PDF")
     p.add_argument("--force", action="store_true", help="Overwrite existing output files")
 
+    p = sub.add_parser("export-pnp", parents=[common],
+                       help="Write <prefix>_PnP.csv/.txt/.xlsx/.pdf from a PnP/CPL/.pos export of any EDA tool")
+    p.add_argument("pnp", type=Path, nargs="+", help="PnP export(s): KiCad .pos/.csv, Altium, EasyEDA, OrCAD/Allegro, "
+                   "Eagle/Fusion .mnt/.mnb or any CSV/TXT with designator, X, Y, rotation, side columns")
+    p.add_argument("--bom", type=Path, help="Checked BOM CSV: removes DNP parts, adds description/package, "
+                   "and checks BOM against PnP")
+    p.add_argument("--layer", choices=("Top", "Bottom"), help="Side for files without a side column (e.g. .mnt)")
+    p.add_argument("--variant", help="Variant letter, e.g. A")
+    p.add_argument("--out", type=Path, help="Output folder (default: Manufacturing/<rev>/)")
+    p.add_argument("--logo", type=Path, help="User's logo/icon/signature image for the header box (PNG/JPG)")
+    p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE", help="Header field, repeatable")
+    p.add_argument("--no-pdf", action="store_true", help="Do not convert the XLSX to PDF")
+    p.add_argument("--force", action="store_true", help="Overwrite existing output files")
+
+    p = sub.add_parser("collect-outputs", parents=[common],
+                       help="Copy EDA exports into the standard names: _Gerber.zip, .step, _SCH.pdf, _ASSY.pdf, _FAB")
+    p.add_argument("--gerber", type=Path, help="Folder with the Gerber + drill files, or a .zip (any EDA)")
+    p.add_argument("--step", type=Path, help="3D model .step/.stp")
+    p.add_argument("--sch", type=Path, help="Schematic PDF")
+    p.add_argument("--assy", type=Path, help="Assembly drawing PDF")
+    p.add_argument("--fab", type=Path, help="Fab note (.md or .pdf)")
+    p.add_argument("--render", type=Path, nargs="+", metavar="PNG",
+                   help="3D images in order iso [top [bottom]]; go to Review/<rev>/ (LAY-32, SCH-15 cover)")
+    p.add_argument("--kicad-pcb", type=Path, help="Optional: export Gerber, drill, STEP and 3D renders with kicad-cli")
+    p.add_argument("--kicad-sch", type=Path, help="Optional: export the schematic PDF with kicad-cli")
+    p.add_argument("--variant", help="Variant letter, e.g. A")
+    p.add_argument("--out", type=Path, help="Release folder (default: Manufacturing/<rev>/)")
+    p.add_argument("--force", action="store_true", help="Overwrite existing output files")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -909,23 +940,11 @@ def build_parser():
 
 def export_bom(args, state, manufacturing):
     """Check the source BOM, then write the grouped release BOM files (section 09)."""
-    try:  # python scripts/projectctl.py (scripts/ on sys.path) or import scripts.projectctl
-        import bom_export
-    except ImportError:
-        from scripts import bom_export
-
+    bom_export = _import("bom_export")
     errors, warnings = bom_problems(args.bom)
     if _print_problems("SOURCE BOM", errors, warnings):
         return 1
-    info = {"Project": state.get("project_name"), "Code": state.get("project_code"),
-            "Revision": state.get("design_revision"), "Variant": args.variant or "—",
-            "Date": _today()}
-    for item in args.info:
-        key, sep, value = item.partition("=")
-        if not sep or not key.strip():
-            raise InputError(f"--info needs FIELD=VALUE, got {item!r}.")
-        value = value.strip()
-        info[key.strip()] = int(value) if key.strip() == "Build qty" and value.isdigit() else value
+    info = _header_info(args, state)
     out = args.out or release_dir(manufacturing, state["design_revision"])
     try:
         written, notes = bom_export.export(args.bom, out, output_name(state, args.variant), info, _read_csv,
@@ -939,6 +958,107 @@ def export_bom(args, state, manufacturing):
     bom_csv = next(p for p in written if p.name.endswith("_BOM.csv"))
     errors, warnings = bom_problems(bom_csv)
     return _print_problems("EXPORTED BOM", errors, warnings) or 0
+
+
+def _import(name):
+    try:  # python scripts/projectctl.py (scripts/ on sys.path) or import scripts.projectctl
+        return __import__(name)
+    except ImportError:
+        return getattr(__import__(f"scripts.{name}"), name)
+
+
+def _header_info(args, state):
+    """XLSX header fields from the state, then --info FIELD=VALUE."""
+    info = {"Project": state.get("project_name"), "Code": state.get("project_code"),
+            "Revision": state.get("design_revision"), "Variant": args.variant or "—", "Date": _today()}
+    for item in args.info:
+        key, sep, value = item.partition("=")
+        if not sep or not key.strip():
+            raise InputError(f"--info needs FIELD=VALUE, got {item!r}.")
+        value = value.strip()
+        info[key.strip()] = int(value) if key.strip() == "Build qty" and value.isdigit() else value
+    return info
+
+
+def _bom_lookup(bom_path):
+    """Designator -> {dnp, description, package} from a BOM CSV."""
+    _, rows = _read_csv(bom_path)
+    lookup = {}
+    for _, row in rows:
+        entry = {"dnp": (row.get("DNP") or "").lower() in DNP_TRUE,
+                 "description": row.get("Description") or row.get("Comment") or "",
+                 "package": row.get("Package") or row.get("Footprint") or ""}
+        for ref in _designators(row.get("Designator")):
+            lookup[ref] = entry
+    return lookup
+
+
+def export_pnp(args, state, manufacturing):
+    """Normalize a PnP export of any EDA tool into the release PnP files (section 09)."""
+    bom_export, release_export = _import("bom_export"), _import("release_export")
+    lookup = None
+    if args.bom:
+        errors, warnings = bom_problems(args.bom)
+        if _print_problems("BOM", errors, warnings):
+            return 1
+        lookup = _bom_lookup(args.bom)
+    out = args.out or release_dir(manufacturing, state["design_revision"])
+    template = bom_export.TEMPLATES / "pnp.xlsx"
+    try:
+        written, notes = release_export.export_pnp(
+            args.pnp, out, output_name(state, args.variant), _header_info(args, state), bom_export.natural_key,
+            lookup, args.layer, args.logo, not args.no_pdf, args.force,
+            fill_xlsx=lambda path, info, rows, logo: bom_export._fill_xlsx(template, path, info, rows, logo, "pnp"),
+            to_pdf=bom_export.to_pdf)
+    except (FileExistsError, ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for path in written:
+        print(f"WROTE: {path}")
+    pnp_csv = written[0]
+    if args.bom:
+        errors, warnings = bom_problems(args.bom, pnp_csv)
+    else:
+        warnings = ["no --bom given: DNP parts and the BOM/PnP match were not checked."]
+        _, rows = _read_csv(pnp_csv)
+        errors = [f"{pnp_csv.name}:{line}: Layer must be Top or Bottom (use --layer)."
+                  for line, row in rows if row.get("Layer") not in ("Top", "Bottom")]
+    return _print_problems("EXPORTED PnP", errors, warnings) or 0
+
+
+def collect_outputs(args, state, manufacturing):
+    """Copy exports of any EDA tool into the standard release names (optionally kicad-cli first)."""
+    release_export = _import("release_export")
+    sources = {k: v for k, v in (("gerber", args.gerber), ("step", args.step), ("sch", args.sch),
+                                 ("assy", args.assy), ("fab", args.fab)) if v}
+    for role, path in zip(("render-iso", "render-top", "render-bottom"), args.render or []):
+        sources[role] = path
+    notes = []
+    if args.kicad_pcb or args.kicad_sch:
+        work = release_export.make_work_dir()
+        try:
+            found, notes = release_export.kicad_export(args.kicad_pcb, args.kicad_sch, work)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+            raise InputError(str(exc)) from exc
+        for role, path in found.items():
+            sources.setdefault(role, path)  # files given by hand win
+    if not sources:
+        raise InputError("Nothing to collect: give --gerber/--step/--sch/--assy/--fab/--render "
+                         "or --kicad-pcb/--kicad-sch.")
+    rev = state["design_revision"]
+    out = args.out or release_dir(manufacturing, rev)
+    review = default_repo_root(args.state) / "Review" / rev
+    try:
+        written, more = release_export.collect(sources, out, review, output_name(state, args.variant), args.force)
+    except (FileExistsError, ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes + more:
+        print(f"NOTE: {note}")
+    for path in written:
+        print(f"WROTE: {path}")
+    print("Next: look at every file (REL-05), then run check-bom and manifest.")
+    return 0
 
 
 def _print_problems(label, errors, warnings=()):
@@ -1042,6 +1162,10 @@ def main(argv=None):
 
         if cmd == "export-bom":
             return export_bom(args, state, manufacturing)
+        if cmd == "export-pnp":
+            return export_pnp(args, state, manufacturing)
+        if cmd == "collect-outputs":
+            return collect_outputs(args, state, manufacturing)
 
         if cmd == "manifest":
             folder = release_dir(manufacturing, state["design_revision"])

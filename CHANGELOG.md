@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.69 — 2026-11-30
+
+- New optional `projectctl.py export-pnp`: reads the PnP export of any EDA tool (KiCad `.pos`/`.csv`, Altium, EasyEDA incl. UTF-16, OrCAD/Allegro, Eagle/Fusion `.mnt`/`.mnb`, generic CSV/TXT; mm/mil/inch), removes DNP parts with `--bom`, adds description and package, checks BOM against PnP and writes `_PnP.csv/.txt/.xlsx/.pdf` from the template.
+- New optional `projectctl.py collect-outputs`: stores Gerber + drill (zipped, basic layer check), STEP, SCH/ASSY PDFs, fab note and 3D images from any EDA tool under the section 09 names; `--kicad-pcb`/`--kicad-sch` export them first with `kicad-cli`.
+- XLSX outputs: the logo box stays an empty frame when no logo is given.
+- Code in `scripts/release_export.py`, 9 new tests.
+
 ## v1.68 — 2026-11-30
 
 - AI-11: commits, tags, PR and release texts carry only the user's own name and email; no `Co-Authored-By` or "Generated with" lines, no AI or bot accounts, so no AI shows up as a contributor. README and Manager agent note it.

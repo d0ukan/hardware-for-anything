@@ -7,7 +7,7 @@ Empty starter files. In the project, copy them into `Manufacturing/<rev>/`, rena
 | `bom.csv` | `<prefix>_BOM.csv` | One per variant. A part with `DNP` = `Yes` is not fitted. `Alternate MPN` holds at least 1 drop-in alternate part (DFM-14); if none, `Notes` = "no alternate". The `Comment`, `Designator`, `Footprint`, `LCSC Part #` columns match the JLCPCB upload. User-supplied parts: `Supplier`, `Notes` = "USER-SUPPLIED", `DNP` = `Yes` (DFM-16). `Lifecycle` / `Stock` / `Checked`: status, supplier stock and check date (DFM-17). |
 | `bom.xlsx` | `<prefix>_BOM.xlsx` | Main BOM file; copy and fill, never rebuild (section 09). Bordered header block: top left box for the user's logo, icon, symbol or signature; fields project, code, revision, variant, date, document no, designed, checked, signature, company, build qty, currency; table from row 10; tinted Manufacturer#1/#2 columns, line total formula, totals row, landscape print with repeated header. Layout: section 09. |
 | `bom-supplier.xlsx` | `<prefix>_BOM_Supplier.xlsx` | Supplier BOM, same header and style. |
-| `pnp.xlsx` | `<prefix>_PnP.xlsx` | Pick & Place, same header and style. |
+| `pnp.xlsx` | `<prefix>_PnP.xlsx` | Pick & Place, same header and style. `projectctl.py export-pnp` fills it from the PnP export of any EDA tool. |
 | `pnp.csv` | `<prefix>_PnP.csv` | Units mm, angles in degrees. `Layer` = `Top` / `Bottom`. DNP parts are not listed. Check the manufacturer's rotation reference on the order screen. |
 | `schematic-outputs.md` | `<prefix>_SCH.pdf` and attachments | Schematic output list |
 | `assembly-drawing.md` | `<prefix>_ASSY.pdf` | Draftsman-style assembly drawing |

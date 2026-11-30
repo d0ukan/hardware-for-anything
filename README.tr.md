@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.68 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.69 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -331,6 +331,8 @@ python scripts/projectctl.py check-layout
 python scripts/projectctl.py check-export
 python scripts/projectctl.py check-bom
 python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --logo logo.png --info "Designed=Dogu" --info "Build qty=5"
+python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufacturing/R01/DR00627-R01_BOM.csv --logo logo.png
+python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -365,9 +367,11 @@ python scripts/projectctl.py revoke G1     # onayı PENDING'e döndürür
 - **Teslim listesi:** `deliverables` içindeki her çıktı (`<kod>-..._BOM.csv`, `_Gerber.zip` …) release'te bulunmalıdır.
 - **`check-bom`:** BOM ile PnP eşleşmesi, Qty, DNP, MPN, `R1-R3` aralıkları, sayısal koordinatlar; muadil eksikse uyarır. Noktalı virgüllü veya UTF-8 olmayan CSV'de açık hata verir.
 
-Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının başarısız olması normaldir. Araç kayıtların tutarlılığını doğrular; onayın gerçekliğini veya kartın elektriksel doğruluğunu kanıtlamaz ve Gerber veya PnP üretmez.
+Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının başarısız olması normaldir. Araç kayıtların tutarlılığını doğrular; onayın gerçekliğini veya kartın elektriksel doğruluğunu kanıtlamaz ve tasarımdan Gerber veya PnP üretmez (aşağıdaki isteğe bağlı yardımcılar sadece EDA'nın çıkardığı dosyaları dönüştürür ve adlandırır).
 
 **`export-bom` (isteğe bağlı yardımcı):** kontrol edilmiş tek bir BOM CSV'sinden bölüm 09 düzeninde release BOM setini üretir: gruplu satırlar, doğal designator sırası, DNP en altta, sadece designator, üretici, MPN, adet ve muadil içeren tedarikçi BOM. CSV'ler için ek bir şey gerekmez; şablondan Excel için `pip install openpyxl` (logo için `pip install pillow`), PDF için LibreOffice gerekir. Eksik olan atlanır ve not düşülür, hata vermez; böylece her AI ve işletim sisteminde çalışır. Terminal yoksa AI şablonları elle doldurur. Var olan dosyaların üzerine `--force` olmadan yazmaz.
+
+**`export-pnp` ve `collect-outputs` (isteğe bağlı yardımcılar, her EDA aracı):** `export-pnp` KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) veya designator, X, Y, rotasyon ve taraf kolonları olan herhangi bir CSV/TXT pick-and-place çıktısını okur (mm, mil veya inch; başlık satırları ve UTF-16 sorun değil). `--bom` ile DNP parçaları çıkarır, açıklama ve kılıfı BOM'dan alır ve BOM ile PnP'nin tuttuğunu kontrol eder; `_PnP.csv/.txt/.xlsx/.pdf` yazar (önce Top, doğal sıra). Rotasyonlar EDA'nın verdiği gibi kalır; montajcının önizlemesinde kontrol et. `collect-outputs` EDA'nın çıkardıklarını (Gerber + drill klasörü veya zip, STEP, şematik/montaj PDF'i, fab notu, 3D görseller) standart isimlerle koyar: `_Gerber.zip` (üst/alt bakır, outline veya drill eksikse uyarır), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, 3D görseller `Review/<rev>/` içine. Sadece KiCad'de dosyaları kendisi de çıkarabilir (`--kicad-pcb`, `--kicad-sch`, `kicad-cli` kullanır; render için KiCad 9+). İkisi de tasarım dosyalarını açmaz ve değiştirmez.
 
 ## Büyük dosyalar
 

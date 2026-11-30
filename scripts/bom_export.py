@@ -99,8 +99,13 @@ def supplier_rows(rows):
 
 
 # ---------------------------------------------------------------- XLSX
-def _value(row, col):
-    for name in XLSX_MAP.get(col, ()):
+PNP_MAP = {"Designator": ("Designator",), "Description": ("Description",), "Package": ("Package",),
+           "Mid X (mm)": ("Mid X",), "Mid Y (mm)": ("Mid Y",), "Rotation (°)": ("Rotation",), "Layer": ("Layer",)}
+NUMERIC = ("Stock", "Unit price", "Qty", "Mid X (mm)", "Mid Y (mm)", "Rotation (°)")
+
+
+def _value(row, col, mapping=None):
+    for name in (mapping or XLSX_MAP).get(col, ()):
         text = (row.get(name) or "").strip()
         if text:
             return text
@@ -125,6 +130,7 @@ def _header_cells(ws):
 
 
 def _fill_xlsx(template, out_path, info, rows, logo, kind):
+    """Fill a copy of an XLSX template (kind: bom, supplier, pnp) and save it to out_path."""
     import openpyxl
     from openpyxl.styles import Font, PatternFill
 
@@ -137,7 +143,9 @@ def _fill_xlsx(template, out_path, info, rows, logo, kind):
             cell.value = None  # clear placeholders that were not given
     cols = [ws.cell(FIRST_ROW - 1, c).value for c in range(1, ws.max_column + 1)]
     cols = [c for c in cols if c]
-    last_template = ws.max_row - 1  # row above the totals row
+    has_totals = ws.cell(ws.max_row, 1).value == "Total"
+    last_template = ws.max_row - 1 if has_totals else ws.max_row  # last prepared data row
+    mapping = PNP_MAP if kind == "pnp" else XLSX_MAP
     # extra input columns (e.g. AVI-11) go to the right, styled like the header
     extras = []
     if kind == "bom":
@@ -181,16 +189,16 @@ def _fill_xlsx(template, out_path, info, rows, logo, kind):
                     cell.font = Font(color="0563C1", underline="single")
             elif col in ("Manufacturer#2", "Manufacturer#2 PN"):
                 cell.value = _value(row, col) if has_alternate(row) else "N/A"
-            elif col in ("Stock", "Unit price", "Qty"):
-                text = _value(row, col)
+            elif col in NUMERIC:
+                text = _value(row, col, mapping)
                 num = _number(text)
                 cell.value = num if num is not None else (text or None)
                 if col == "Qty" and num is not None:
                     cell.value = int(num)
-            elif col == "DNP":
+            elif col == "DNP" and kind != "pnp":
                 cell.value = "DNP" if dnp else None
             else:
-                cell.value = _value(row, col) or None
+                cell.value = _value(row, col, mapping) or None
             if dnp:
                 cell.fill = grey
         for k, name in enumerate(extras, 1):
@@ -200,15 +208,16 @@ def _fill_xlsx(template, out_path, info, rows, logo, kind):
     unused = last_template - used
     if unused > 0:
         ws.delete_rows(used + 1, unused)
-    totals = used + 1
+    totals = used + 1 if has_totals else used
     pattern = re.compile(r"(\$?[A-Z]+)\$?\d+:(\$?[A-Z]+)\$?\d+")
-    for cell in ws[totals]:
+    for cell in (ws[totals] if has_totals else ()):
         if isinstance(cell.value, str) and cell.value.startswith("="):
             cell.value = pattern.sub(lambda m: f"{m.group(1)}{FIRST_ROW}:{m.group(2)}{used}", cell.value)
     last_col = openpyxl.utils.get_column_letter(len(cols) + len(extras))
     ws.auto_filter.ref = f"A{FIRST_ROW - 1}:{last_col}{used}"
     ws.print_area = f"A1:{last_col}{totals}"
     note = None
+    ws["A1"].value = None  # template hint; the box stays an empty frame without a logo (section 09)
     if logo:
         try:
             from openpyxl.drawing.image import Image
