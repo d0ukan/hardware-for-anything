@@ -25,7 +25,7 @@
 - [ ] **LAY-03** — Place sensitive analog circuits, noisy digital circuits and switching power supply areas appropriately.
 - [ ] **LAY-04** — Preserve the reference planes and return paths of signal traces.
 - [ ] **LAY-05** — Avoid unnecessary 90° corners during routing; prefer 45° transitions where possible. Use mitered or curved bends on RF traces (section 05, RF-06).
-- [ ] **LAY-06** — Provide accessible test points for supply rails and critical signals, with the nets and pad size from INT-58; keep them clear of tall parts and silkscreen.
+- [ ] **LAY-06** — Provide accessible test points for supply rails and critical signals, with the nets and pad size from INT-58; keep them clear of tall parts and silkscreen. **Tidy and readable:** group them by function (power rails together, debug/UART together, signals together) in an easy-to-reach area, near the board edge or the related block, all on one side where possible; inside a group, in a straight row or grid, same size, same spacing (≥ 2.54 mm pitch, the fixture pitch if one is used); each pad labelled with its net name (`3V3`, `GND`, `TX`) on the silkscreen, same side and same reading direction (LAY-30). Put a GND test point in every group.
 - [ ] **LAY-07** — Show component references, Pin 1 and polarity marks on the silkscreen, legible and not overlapping pads.
 
 ### Placement

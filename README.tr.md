@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.65 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.66 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -115,6 +115,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Komponentler tek yüzde mi, iki yüzde mi** PCB'den önce sorulur (PCB-22); varsayılan tek yüz (daha ucuz).
 - **Yerleşim yoğunluğu** da sorulur (PCB-23): Yüksek (sıkı) · Orta (dengeli, varsayılan) · Düşük (ferah). Boyut sınırı veya kutu varsa yoğunluk otomatik ona göre olur ve sana söylenir.
 - **Montaj sorulur** (PCB-26): vida, spacer, kutu yuvası, DIN ray, kart üstüne kart veya hiçbiri; vida ölçüsü, kaplamalı mı, delikleri AI mı koysun, sen mi verirsin, kutu mu belirler; çoklu PCB'de birleşme şekli, flex'te bükülme ve stiffener. STEP / DWG / DXF dosyan varsa kart ona göre yapılır (dış hat, delikler, kesikler, yükseklik) ve 3D'de kontrol edilir.
+- **Düzenli test pad'leri** (LAY-06): işleve göre gruplu, eşit aralıklı sıra veya ızgara halinde, her biri net adıyla etiketli, her grupta bir GND noktası.
 - **Temiz yol, silk ve polygon:** yol pad'den pad'e tek genişlikte kalır, via geçişinde de; DRC bunu zorlar (LAY-15, KiCad kural örneği `Hardware-Library/drc-rules/` içinde); designator'lar seçilen tek tarafta, aynı stil ve aynı açıda, görünür seçtiysen hepsi görünür; tüm silk yazılar aynı yönden okunur; LED ve butonlara gerçek işlevini yazan etiket, istersen ters kontrast (PCB-19/20); dead copper seçimine göre silinir veya via ile bağlanır, sebepsiz boşluk kalmaz (PCB-27, GND-08). Reviewer'lar bunların hepsini kontrol eder.
 - **Kenar mesafesi ve via tenting sorulur** (PCB-24, PCB-25): varsayılan parça–kenar 3 mm; via'lar varsayılan kapalı (tented), güç via'ları daha büyük ve açık olabilir.
 - **Temiz silkscreen ve tam 3D:** silkscreen pad'e binmez (DRC hatası olarak ve render ile kontrol edilir); her parçanın 3D modeli olur. Eksik model sana bildirilir ve sorulur: STEP'i sen mi paylaşırsın, AI kurulu CAD programında mı çizer, yoksa (onayınla) FreeCAD + MCP kurup orada mı çizer (LAY-30, LAY-34).

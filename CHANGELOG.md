@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.66 — 2026-11-30
+
+- LAY-06: test points grouped by function in an easy-to-reach area, aligned in a row or grid with equal spacing (≥ 2.54 mm or fixture pitch), labelled with net names in the same reading direction, a GND point in every group. REV-21 checks it.
+
 ## v1.65 — 2026-11-30
 
 - Excel templates rebuilt: bordered header block (logo box, title, project, code, revision, variant, date, document no, designed, checked, signature, company, build qty, currency), bordered table from row 10, number formats, totals row, A4 landscape print with file name and page footer.

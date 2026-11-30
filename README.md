@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.65 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.66 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -115,6 +115,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Parts on one side or both** is asked before layout (PCB-22); default one side (cheaper).
 - **Component density** is asked too (PCB-23): High (compact) · Medium (balanced, default) · Low (spacious). A size limit or enclosure sets it automatically, and you are told.
 - **Mounting is asked** (PCB-26): screws, standoffs, enclosure slot, DIN rail, board-to-board or none; screw size, plated or not, holes placed by the AI, by you or by the enclosure; stacking for multi-PCB, bend and stiffeners for flex. Give your STEP / DWG / DXF files and the board follows them (outline, holes, cut-outs, height), checked in 3D.
+- **Tidy test points** (LAY-06): grouped by function, in a row or grid with equal spacing, each labelled with its net name, a GND point in every group.
 - **Clean traces, silk and polygons:** a trace keeps one width from pad to pad, also across vias, enforced by DRC (LAY-15, KiCad rule example in `Hardware-Library/drc-rules/`); designators all on one chosen side, same style and same rotation, all shown if you chose visible; all silk text reads the same way; LEDs and buttons labelled with their real function, optionally in inverse contrast (PCB-19/20); dead copper removed or stitched as you choose, no unexplained voids (PCB-27, GND-08). Reviewers check each of these.
 - **Edge distance and via tenting are asked** (PCB-24, PCB-25): default 3 mm parts-to-edge; vias tented by default, power vias may be larger and untented.
 - **Clean silkscreen and full 3D:** no silk on pads (checked as a DRC error plus a render), and every part gets a 3D model. Missing models are reported to you with a choice: you share the STEP, the AI draws it in your CAD tool, or (with your OK) in FreeCAD via an MCP (LAY-30, LAY-34).
