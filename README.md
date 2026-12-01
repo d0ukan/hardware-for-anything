@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.69 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.70 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -110,6 +110,8 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - The AI asks "What would you like to build? Or shall I suggest some ideas?" If you want ideas, it offers 3–5 ideas based on your earlier projects and interests (INT-55). It never starts a project you did not pick.
 - Early questions include the **size limit** (max L × W × H incl. connectors, or "as small as possible" / "no limit", INT-19) and the **layer count**: your target, or the AI picks the lowest suitable count (2, 4, 6 …) and says why (INT-20).
 - **Check the design yourself (optional):** after the schematic review the AI asks "The schematic is done. Do you want to check it?" On yes it shows the schematic as PDF and images and asks you to open it in your EDA tool; on no it continues. The same for the PCB with 3D images before G1 (SCH-08, LAY-32).
+- **Placement first, routing after your OK:** the AI does not place and route in one go. It asks your placement preference, places the parts only, then shows top, bottom, side and angled 3D images with a short summary and its own suggestions (e.g. "move J2 to the left edge for a shorter power path"). Routing starts only after you say the placement is OK (LAY-35).
+- **Show, then ask:** at every important step (main parts, schematic, stack-up, placement, critical routing, polygons, outputs) the AI shows images or files with a short summary and its suggestions and continues after your OK. You choose how closely to follow: every important step (default), only the main checks, or only the gates (AI-02).
 - **Schematics a human can read** (SCH-09…12): real wires inside blocks, power symbols for supplies, few net labels, no overlapping text, left-to-right flow. The AI checks a PNG of its own drawing, runs ERC and lists the nets; the Reviewer returns REWORK if it is hard to read (REV-15).
 - Every component gets at least one drop-in alternate where possible (DFM-14).
 - **Parts on one side or both** is asked before layout (PCB-22); default one side (cheaper).
@@ -300,7 +302,7 @@ Section 04 (`rules/04-schematic-layout.md`):
 | :--- | :--- | :--- |
 | Schematic | SCH-01…SCH-16 | Blocks, datasheets, power tree (PI), per-pin decoupling, SI preparation, constraint marking, 0 Ω / DNP options, user check, readability, diff pairs, sheet template and order, PCB notes |
 | General | LAY-01…LAY-07 | Decoupling, power traces, partitioning, reference plane, 45°, test points, silkscreen |
-| Placement | LAY-08…LAY-13 | Reference layout, placement order, input protection, switching loop, crystal, thermal, alignment |
+| Placement | LAY-08…LAY-13, LAY-35 | Reference layout, placement order, input protection, switching loop, crystal, thermal, alignment; placement shown to you first, routing only after your OK |
 | Routing | LAY-14…LAY-24 | Routing order, net classes and IPC-2152, layer use, split planes, clock spacing (3W center-to-center), analog ground, power distribution, high voltage, pad entry/teardrops, shortest direct path, approved free-angle routing |
 | SI / PI | LAY-25…LAY-29 | Decoupling loop, critical length, impedance matching, length/delay matching, final check |
 | Silkscreen, 3D and changes | LAY-30…LAY-34 | Overlap-free silkscreen on each side; applying the marking decisions; user PCB check; schematic change during layout; 3D model for every part |

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.70 — 2026-12-01
+
+- New LAY-35: placement first, then routing. The AI asks the user's placement preference, places only, shows 2D top/bottom with ratsnest plus angled, top, bottom and side 3D images with a summary and its own marked suggestions, and starts routing only after the user's OK. DES-04, AGENTS.md, Designer agent and the flow diagram follow it.
+- AI-02: show, then ask at every important step (images/files, summary, marked suggestions, continue after the user's OK); the user picks every important step (default), only the main checks or only the gates.
+
 ## v1.69 — 2026-11-30
 
 - New optional `projectctl.py export-pnp`: reads the PnP export of any EDA tool (KiCad `.pos`/`.csv`, Altium, EasyEDA incl. UTF-16, OrCAD/Allegro, Eagle/Fusion `.mnt`/`.mnb`, generic CSV/TXT; mm/mil/inch), removes DNP parts with `--bom`, adds description and package, checks BOM against PnP and writes `_PnP.csv/.txt/.xlsx/.pdf` from the template.

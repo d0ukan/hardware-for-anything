@@ -806,7 +806,8 @@ def next_step(state, folder, changed=None):
          "Manager", "Ask if the user wants to check the schematic (SCH-08); record the user's G0.5 approval; then layout",
          f'python scripts/projectctl.py approve G0.5 --revision {pcb} --evidence "<approval reference>"'),
         (state["reviews"]["pcb"], "PCB review", "PASS", design, "design",
-         "Reviewer", "Review the PCB; commit the design; record the result",
+         "Designer/Reviewer", "Place first and route only after the user's placement OK (LAY-35); then review the "
+         "PCB, commit the design and record the result",
          f'python scripts/projectctl.py review pcb PASS --revision {design} --evidence "REVIEW_LOG.md#..."'),
     ]
     for record, label, status, rev, scope, who, what, cmd in ordered:

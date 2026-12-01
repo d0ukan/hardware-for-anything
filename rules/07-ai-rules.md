@@ -2,7 +2,7 @@
 ## 07 · AI working rules
 
 - [ ] **AI-01** — Before design, complete the Project Intake (G0) process in section 00; before PCB design, complete the PCB Intake (G0.5) process in section 00B. Ask the user about missing or conflicting requirements; do not start a stage before its inputs are approved.
-- [ ] **AI-02** — Do not make component, net, footprint, stack-up or design rule changes without user approval.
+- [ ] **AI-02** — Do not make component, net, footprint, stack-up or design rule changes without user approval. **Show, then ask, at every important step:** before moving on from an important result (block diagram and main parts, schematic sheets, outline and stack-up, placement LAY-35, critical routing, polygons/GND, release outputs), show it as images or files (PNG, PDF, 3D render, table) with a short summary and your own suggestions marked as suggestions, then continue only after the user's OK. Ask once how closely the user wants to follow: **every important step** (default) · **only the main checks** (SCH-08, LAY-35, LAY-32, G1) · **only the gates**; record the answer in `Project-README.md` and follow it. Gates and LAY-35 are always asked.
 - [ ] **AI-03** — Report to the user, with justification, design choices that may increase cost.
 - [ ] **AI-04** — For a completed design, report the applied rules, any exceptions and the verification results.
 - [ ] **AI-05** — Mark a checklist item complete only when it is actually verified. Leave items that cannot be verified open.

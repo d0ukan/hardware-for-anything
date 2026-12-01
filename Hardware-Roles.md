@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.69 |
+| **Version** | v1.70 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -53,7 +53,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **DES-01** — Select components according to the approved project requirements and the `Hardware-Rules.md` rules.
 - [ ] **DES-02** — Carry out the complete schematic design; verify pin connections, power structure, component values and required protections.
 - [ ] **DES-03** — Create or obtain the required schematic symbols, footprints and 3D CAD/STEP models. Verify they match the datasheet, package dimensions, pin numbers and Pin 1 orientation.
-- [ ] **DES-04** — After G0.5 approval and a passing `python scripts/projectctl.py check-layout`, complete the approved PCB technology, outline, stack-up, design rules, placement, routing, polygons and GND design. Create a CHASSIS_GND ring only on an explicit user preference.
+- [ ] **DES-04** — After G0.5 approval and a passing `python scripts/projectctl.py check-layout`, complete the approved PCB technology, outline, stack-up, design rules, placement, routing, polygons and GND design. Placement and routing are two steps: show the placement and route only after the user's OK (LAY-35). Create a CHASSIS_GND ring only on an explicit user preference.
 - [ ] **DES-05** — Run ERC, DRC and other applicable automatic checks; check your own design before passing it to the Reviewer.
 - [ ] **DES-06** — Fix the errors found during review; record the scope of the changes and the design revision.
 - [ ] **DES-07** — Deliver the native EDA project and required library files in an orderly, complete and reusable form.
@@ -133,7 +133,10 @@ flowchart TD
     SR -->|"PASS"| US["Optional user schematic check (SCH-08)"]
     US -->|"Changes"| S
     US -->|"OK / skipped"| G05{"Manager: G0.5 PCB input approval"}
-    G05 -->|"Approved"| D["Designer: PCB layout"]
+    G05 -->|"Approved"| P["Designer: placement only"]
+    P --> UPL["User placement check with images + AI suggestions (LAY-35)"]
+    UPL -->|"Changes"| P
+    UPL -->|"OK"| D["Designer: routing, polygons, DRC"]
     D --> R["Reviewer: PCB review"]
     R -->|"REWORK"| D
     R -->|"PASS"| UP["Optional user PCB check (LAY-32)"]
