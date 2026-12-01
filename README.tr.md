@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.70 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.71 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -111,6 +111,8 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - Başta **boyut sınırı** (konnektörler dahil en fazla en × boy × yükseklik, ya da "mümkün olduğunca küçük" / "sınır yok", INT-19) ve **katman sayısı** sorulur: senin hedefin, ya da AI uygun en düşük sayıyı (2, 4, 6 …) seçip nedenini söyler (INT-20).
 - **Tasarımı sen de kontrol edebilirsin (isteğe bağlı):** şematik review'dan sonra AI "Şematik bitti, kontrol etmek ister misin?" diye sorar. Evet dersen şematiği PDF ve görsel olarak gösterir, EDA programında açıp bakmanı ister; hayır dersen devam eder. G1'den önce PCB için aynısı 3D görsellerle yapılır (SCH-08, LAY-32).
 - **Önce yerleşim, routing senin onayınla:** AI yerleşim ve routing'i tek seferde yapmaz. Yerleşim tercihini sorar, sadece parçaları yerleştirir, sonra üstten, alttan, yandan ve açılı 3D görselleri kısa bir özet ve kendi önerileriyle gösterir (ör. "güç yolu kısalsın diye J2'yi sol kenara al"). Routing ancak sen yerleşime okey dedikten sonra başlar (LAY-35).
+- **Daha hızlı ve az token'lı routing (karma):** yerleşim onayıyla birlikte AI routing yöntemini de sorar. Autorouter varsa varsayılan: kritik netleri (güç, switching, kristal, RF, diferansiyel çift) AI elle çizer ve kilitler, kalanını Freerouting (ücretsiz, yerel) veya EDA programının kendi router'ı çizer; sonra cleanup, DRC ve iki routing reviewer hepsini denetler. Sorunlar görselle gösterilir ve AI "ben mi düzelteyim, sen mi?" diye sorar; sadece kötü kısım yeniden çizilir. Bulut router'lar sadece sen istersen (LAY-14, REV-22).
+- **Proje başında araç sürümleri kontrol edilir:** EDA programı, MCP sunucusu ve Freerouting son sürümle karşılaştırılır; güncelleme sadece senin onayınla (INT-54).
 - **Önce göster, sonra sor:** her önemli adımda (ana parçalar, şematik, stack-up, yerleşim, kritik routing, polygonlar, çıktılar) AI görsel veya dosya gösterir, kısa özet ve önerilerini söyler, senin okeyinle devam eder. Ne kadar yakından takip edeceğini sen seçersin: her önemli adım (varsayılan), sadece ana kontroller veya sadece onay kapıları (AI-02).
 - **İnsanın okuyabileceği şematik** (SCH-09…12): blok içinde gerçek tel, beslemeler için güç sembolü, az net etiketi, üst üste binmeyen yazılar, soldan sağa akış. AI kendi çiziminin PNG'sine bakar, ERC çalıştırır ve net listesini verir; okunmuyorsa Reviewer REWORK verir (REV-15).
 - Her komponente mümkünse en az 1 drop-in muadil bulunur (DFM-14).
@@ -281,7 +283,7 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 - `stable` dalı, v2.9 veya üstü kullan.
 - Token tasarrufu için `KICAD_MCP_TOOLBOXES=core` ile başla.
 - Reviewer için `KICAD_MCP_OPERATING_MODE=readonly`, yalnız export için `manufacturing`.
-- Autorouter (Freerouting) yalnızca kritik olmayan netlerde `routeNets`/`excludeNets` ile (LAY-14).
+- Karma routing (LAY-14): kritik netler elle çizilip kilitlenir, kalanı autorouter (Freerouting) `autoroute` ve `routeNets`/`excludeNets` ile çizer; önce `check_freerouting`.
 - Şematik düzenlerken dosya KiCad'de açık olmasın.
 - `KICAD_MCP_DEV=1` logu `logs/` klasörüne yazar; klasör `.gitignore` içindedir.
 
@@ -335,6 +337,7 @@ python scripts/projectctl.py check-bom
 python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --logo logo.png --info "Designed=Dogu" --info "Build qty=5"
 python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufacturing/R01/DR00627-R01_BOM.csv --logo logo.png
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
+python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -374,6 +377,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`export-bom` (isteğe bağlı yardımcı):** kontrol edilmiş tek bir BOM CSV'sinden bölüm 09 düzeninde release BOM setini üretir: gruplu satırlar, doğal designator sırası, DNP en altta, sadece designator, üretici, MPN, adet ve muadil içeren tedarikçi BOM. CSV'ler için ek bir şey gerekmez; şablondan Excel için `pip install openpyxl` (logo için `pip install pillow`), PDF için LibreOffice gerekir. Eksik olan atlanır ve not düşülür, hata vermez; böylece her AI ve işletim sisteminde çalışır. Terminal yoksa AI şablonları elle doldurur. Var olan dosyaların üzerine `--force` olmadan yazmaz.
 
 **`export-pnp` ve `collect-outputs` (isteğe bağlı yardımcılar, her EDA aracı):** `export-pnp` KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) veya designator, X, Y, rotasyon ve taraf kolonları olan herhangi bir CSV/TXT pick-and-place çıktısını okur (mm, mil veya inch; başlık satırları ve UTF-16 sorun değil). `--bom` ile DNP parçaları çıkarır, açıklama ve kılıfı BOM'dan alır ve BOM ile PnP'nin tuttuğunu kontrol eder; `_PnP.csv/.txt/.xlsx/.pdf` yazar (önce Top, doğal sıra). Rotasyonlar EDA'nın verdiği gibi kalır; montajcının önizlemesinde kontrol et. `collect-outputs` EDA'nın çıkardıklarını (Gerber + drill klasörü veya zip, STEP, şematik/montaj PDF'i, fab notu, 3D görseller) standart isimlerle koyar: `_Gerber.zip` (üst/alt bakır, outline veya drill eksikse uyarır), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, 3D görseller `Review/<rev>/` içine. Sadece KiCad'de dosyaları kendisi de çıkarabilir (`--kicad-pcb`, `--kicad-sch`, `kicad-cli` kullanır; render için KiCad 9+). İkisi de tasarım dosyalarını açmaz ve değiştirmez.
+
+**`autoroute` (isteğe bağlı yardımcı, her EDA aracı):** senin (veya MCP sunucusunun) çıkardığı Specctra `.dsn` üzerinde Freerouting'i arayüzsüz çalıştırır ve geri alınacak `.ses` dosyasını yazar; kaç net'in çizildiğini ve via sayısını raporlar. Java 21+ ve Freerouting JAR gerekir (`--jar`, `FREEROUTING_JAR` veya `~/.kicad-mcp/freerouting.jar`); hiçbir şey indirmez, eksik olanı açıklar. Sadece kötü kısmı yeniden çizmek için: o parçaları sil, kalanını kilitle, DSN'i tekrar çıkar ve yeniden çalıştır.
 
 ## Büyük dosyalar
 

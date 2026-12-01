@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.70 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.71 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -111,6 +111,8 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - Early questions include the **size limit** (max L × W × H incl. connectors, or "as small as possible" / "no limit", INT-19) and the **layer count**: your target, or the AI picks the lowest suitable count (2, 4, 6 …) and says why (INT-20).
 - **Check the design yourself (optional):** after the schematic review the AI asks "The schematic is done. Do you want to check it?" On yes it shows the schematic as PDF and images and asks you to open it in your EDA tool; on no it continues. The same for the PCB with 3D images before G1 (SCH-08, LAY-32).
 - **Placement first, routing after your OK:** the AI does not place and route in one go. It asks your placement preference, places the parts only, then shows top, bottom, side and angled 3D images with a short summary and its own suggestions (e.g. "move J2 to the left edge for a shorter power path"). Routing starts only after you say the placement is OK (LAY-35).
+- **Faster routing with fewer tokens (hybrid):** with your placement OK the AI also asks how to route. Default when an autorouter is available: the AI routes the critical nets (power, switching, crystal, RF, diff pairs) by hand and locks them, Freerouting (free, local) or your EDA tool's own router does the rest, then cleanup, DRC and the two routing reviewers check everything. Problems are shown as images and the AI asks whether it fixes them or you do; only the bad part is re-routed. Cloud routers only if you ask (LAY-14, REV-22).
+- **Tool versions checked at project start:** EDA tool, MCP server and Freerouting are compared with their latest release; updates only with your OK (INT-54).
 - **Show, then ask:** at every important step (main parts, schematic, stack-up, placement, critical routing, polygons, outputs) the AI shows images or files with a short summary and its suggestions and continues after your OK. You choose how closely to follow: every important step (default), only the main checks, or only the gates (AI-02).
 - **Schematics a human can read** (SCH-09…12): real wires inside blocks, power symbols for supplies, few net labels, no overlapping text, left-to-right flow. The AI checks a PNG of its own drawing, runs ERC and lists the nets; the Reviewer returns REWORK if it is hard to read (REV-15).
 - Every component gets at least one drop-in alternate where possible (DFM-14).
@@ -281,7 +283,7 @@ The MCP version, EDA compatibility and real tool functions are verified at proje
 - Use the `stable` branch, v2.9 or newer.
 - Start with `KICAD_MCP_TOOLBOXES=core` to save tokens.
 - Reviewer: `KICAD_MCP_OPERATING_MODE=readonly`; export only: `manufacturing`.
-- Use the autorouter (Freerouting) only on non-critical nets via `routeNets`/`excludeNets` (LAY-14).
+- Hybrid routing (LAY-14): critical nets by hand and locked, the rest with the autorouter (Freerouting) via `autoroute` with `routeNets`/`excludeNets`; `check_freerouting` first.
 - Keep the schematic closed in KiCad while it is edited.
 - `KICAD_MCP_DEV=1` writes session logs to `logs/`, which is in `.gitignore`.
 
@@ -335,6 +337,7 @@ python scripts/projectctl.py check-bom
 python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --logo logo.png --info "Designed=Dogu" --info "Build qty=5"
 python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufacturing/R01/DR00627-R01_BOM.csv --logo logo.png
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
+python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -374,6 +377,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`export-bom` (optional helper):** turns one checked BOM CSV into the release BOM set in the section 09 layout: grouped rows, natural designator order, DNP last, supplier BOM with only designator, manufacturer, MPN, qty and alternates. CSVs need nothing extra; the Excel files from the templates need `pip install openpyxl` (logo: `pip install pillow`); the PDF needs LibreOffice. Missing parts are skipped with a note, never an error, so every AI and OS still works; without a terminal the AI fills the templates by hand. It refuses to overwrite existing files unless `--force`.
 
 **`export-pnp` and `collect-outputs` (optional helpers, any EDA tool):** `export-pnp` reads the pick-and-place export of KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) or any CSV/TXT with designator, X, Y, rotation and side columns (mm, mil or inch; title lines and UTF-16 are fine). With `--bom` it removes DNP parts, takes description and package from the BOM and checks that BOM and PnP match; it writes `_PnP.csv/.txt/.xlsx/.pdf` (Top first, natural order). Rotations are kept as the EDA exported them; check the assembler's preview. `collect-outputs` takes what your EDA exported (Gerber + drill folder or zip, STEP, schematic/assembly PDF, fab note, 3D images) and stores it under the standard names: `_Gerber.zip` (warns if top/bottom copper, outline or drill are missing), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, and the 3D images in `Review/<rev>/`. Only with KiCad can it export them itself (`--kicad-pcb`, `--kicad-sch`, uses `kicad-cli`; renders need KiCad 9+). Neither tool opens or changes design files.
+
+**`autoroute` (optional helper, any EDA tool):** runs Freerouting headless on a Specctra `.dsn` you (or the MCP server) exported and writes the `.ses` to import back; reports how many nets got routes and the via count. Needs Java 21+ and the Freerouting JAR (`--jar`, `FREEROUTING_JAR` or `~/.kicad-mcp/freerouting.jar`); it downloads nothing and explains what is missing. To re-route only a bad part: delete those segments, lock the rest, export the DSN again and re-run.
 
 ## Large files
 

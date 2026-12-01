@@ -9,7 +9,9 @@ export-bom writes the release BOM files (grouped CSV always; XLSX/PDF from the
 templates when openpyxl / LibreOffice are installed) into Manufacturing/<rev>/;
 export-pnp does the same for a PnP/CPL export from any EDA tool; collect-outputs
 copies Gerber/drill, STEP and PDFs exported by any EDA tool into the standard
-names (optionally exporting them first with kicad-cli). They never touch design files.
+names (optionally exporting them first with kicad-cli). autoroute runs the Freerouting
+autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-14).
+They never touch design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -930,6 +932,16 @@ def build_parser():
     p.add_argument("--out", type=Path, help="Release folder (default: Manufacturing/<rev>/)")
     p.add_argument("--force", action="store_true", help="Overwrite existing output files")
 
+    p = sub.add_parser("autoroute", parents=[common],
+                       help="Run Freerouting on a Specctra .dsn from any EDA tool and write the .ses (LAY-14)")
+    p.add_argument("dsn", type=Path, help="Specctra DSN exported from the EDA tool, critical nets already routed "
+                   "and locked")
+    p.add_argument("--ses", type=Path, help="Output session file (default: next to the DSN)")
+    p.add_argument("--jar", type=Path, help="freerouting JAR (default: FREEROUTING_JAR or ~/.kicad-mcp/freerouting.jar)")
+    p.add_argument("--passes", type=int, default=20, help="Maximum routing passes (default 20)")
+    p.add_argument("--timeout", type=int, default=600, help="Seconds before giving up (default 600)")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing .ses")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -1062,6 +1074,21 @@ def collect_outputs(args, state, manufacturing):
     return 0
 
 
+def autoroute_cmd(args):
+    """Run Freerouting on a DSN; the EDA tool imports the SES and the checks follow (LAY-14)."""
+    autoroute = _import("autoroute")
+    try:
+        ses, notes = autoroute.run(args.dsn, args.ses, args.jar, args.passes, args.timeout, args.force)
+    except ValueError as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    print(f"WROTE: {ses}")
+    print("Next: import the .ses in the EDA tool, run track cleanup and DRC, repour polygons, check LAY-15/17/23, "
+          "then the routing review (REV-22).")
+    return 0
+
+
 def _print_problems(label, errors, warnings=()):
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -1167,6 +1194,8 @@ def main(argv=None):
             return export_pnp(args, state, manufacturing)
         if cmd == "collect-outputs":
             return collect_outputs(args, state, manufacturing)
+        if cmd == "autoroute":
+            return autoroute_cmd(args)
 
         if cmd == "manifest":
             folder = release_dir(manufacturing, state["design_revision"])

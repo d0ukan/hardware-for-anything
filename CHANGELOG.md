@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.71 — 2026-12-02
+
+- LAY-14: routing method asked with the placement OK (LAY-35): hybrid (default with an autorouter: critical nets by hand and locked, the rest by Freerouting or the EDA tool's own router; cloud routers only on request), all by the AI, or the user routes. After autorouting: cleanup, DRC, LAY-15/17/23, repour, REV-22; findings shown as images, the user chooses who fixes, only the bad part is re-routed.
+- REV-22 covers autorouted nets; INT-54: tool versions (EDA, MCP, Freerouting) checked at every project start, updates only with the user's OK.
+- New optional `projectctl.py autoroute <board.dsn>`: runs Freerouting headless on a Specctra DSN from any EDA tool, writes the SES and reports routed nets and vias; downloads nothing. Code in `scripts/autoroute.py`, 6 new tests.
+
 ## v1.70 — 2026-12-01
 
 - New LAY-35: placement first, then routing. The AI asks the user's placement preference, places only, shows 2D top/bottom with ratsnest plus angled, top, bottom and side 3D images with a summary and its own marked suggestions, and starts routing only after the user's OK. DES-04, AGENTS.md, Designer agent and the flow diagram follow it.
