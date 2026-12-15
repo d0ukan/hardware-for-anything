@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.75 — 2026-12-15
+
+- LAY-30: designators must not sit under a part and must be closest to their own part; they are placed with the parts, before routing (LAY-35). New `projectctl.py check-silk <board.kicad_pcb>` finds such texts and gives a free position for each; `scripts/silkcheck.py`, 8 new tests. REV-21 and the review checklist use it.
+- INT-60: three start modes: quick, balanced (default) and detailed.
+
 ## v1.74 — 2026-12-15
 
 - New INT-60: quick or detailed start. Quick asks about 7 topics and shows the rest as one table of defaults; safety questions, gates and the placement check are never skipped.

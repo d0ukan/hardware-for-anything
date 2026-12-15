@@ -18,7 +18,7 @@ Short checklist; details are in the relevant `rules/` section. Write findings in
 - [ ] Routing: shortest path, no split planes, power/HV rules (LAY-14…24)
 - [ ] SI/PI: decoupling loop, impedance, length/delay matching (LAY-25…29, DIF/HS/RF)
 - [ ] Pairs routed coupled; pair table matches the board (REV-17)
-- [ ] Silkscreen without overlaps (LAY-30); DRC clean (VER-02)
+- [ ] Silkscreen without overlaps, no text under a part or next to the wrong part, `check-silk` run (LAY-30); DRC clean (VER-02)
 
 ## Manufacturing (rules/09)
 - [ ] File names match the prefix, each variant has its own BOM/PnP (REL-03)

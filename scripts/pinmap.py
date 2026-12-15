@@ -39,7 +39,7 @@ def _sexpr(text):
                 raise ValueError("Netlist is damaged: unexpected ')'.")
             stack.pop()
         else:
-            stack[-1].append(word or re.sub(r"\\(.)", r"\1", quoted))
+            stack[-1].append(word or re.sub(r"\\(.)", lambda m: {"n": "\n"}.get(m[1], m[1]), quoted))
     if len(stack) != 1:
         raise ValueError("Netlist is damaged or cut off: missing ')'.")
     return root

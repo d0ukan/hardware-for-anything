@@ -12,7 +12,8 @@ copies Gerber/drill, STEP and PDFs exported by any EDA tool into the standard
 names (optionally exporting them first with kicad-cli). autoroute runs the Freerouting
 autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-14).
 pinmap writes the firmware pin table
-and C header from a netlist (SCH-17). They never touch design files.
+and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen text on a KiCad
+board and suggests a free position (LAY-30). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -951,6 +952,12 @@ def build_parser():
     p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
     p.add_argument("--force", action="store_true", help="Overwrite existing files")
 
+    p = sub.add_parser("check-silk", parents=[common],
+                       help="Find silkscreen text on pads, under parts or on other text, with a free position (LAY-30)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+    p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
+    p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -1113,6 +1120,31 @@ def pinmap_cmd(args, state):
     return 0
 
 
+def check_silk(args):
+    """Silkscreen text check with suggested positions (LAY-30)."""
+    silkcheck = _import("silkcheck")
+    order = tuple(s.strip().lower() for s in args.order.split(",") if s.strip())
+    if not order or set(order) - set(silkcheck.SIDES):
+        raise InputError(f"--order takes: {', '.join(silkcheck.SIDES)}.")
+    try:
+        problems, total, notes = silkcheck.check(args.board, order, args.inside)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for value, side, reasons, spot, kind in problems:
+        if spot:
+            fix = f"move {spot[0]}: x={spot[2]} y={spot[3]} rot={spot[1]}"
+        else:
+            fix = "no free place: needs more room" if kind == "ref" else "move by hand"
+        print(f"{value!r} ({side}): {'; '.join(reasons)} -> {fix}")
+    if problems:
+        print(f"SILK: {len(problems)} of {total} texts are hard to read. Apply the moves, then run again, DRC and look at a render.")
+        return 1
+    print(f"SILK OK: {total} texts. Still run DRC and look at a render (LAY-30).")
+    return 0
+
+
 def _print_problems(label, errors, warnings=()):
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -1220,6 +1252,8 @@ def main(argv=None):
             return collect_outputs(args, state, manufacturing)
         if cmd == "autoroute":
             return autoroute_cmd(args)
+        if cmd == "check-silk":
+            return check_silk(args)
         if cmd == "pinmap":
             return pinmap_cmd(args, state)
 

@@ -7,7 +7,7 @@
 | Project name / purpose | TBD |
 | Project code / revision / variants (INT-49) | TBD — e.g. `DR00627` / `R01` / A, B |
 | Output prefix (`projectctl.py name`) | TBD — e.g. `DR00627-R01`, `DR00627-AV-R01` |
-| Start mode (Quick / Detailed, INT-60) | TBD |
+| Start mode (Quick / Balanced / Detailed, INT-60) | TBD |
 | Quality profile (Hobby / Industrial / Aerospace, INT-47) | TBD |
 | Design goal (Cost / Balanced / Performance, INT-48) | TBD |
 | Review depth (Light / Medium / High, INT-53) | TBD |
