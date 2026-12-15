@@ -9,7 +9,7 @@
 
 ## Check
 
-- [ ] Title block complete on every sheet (SCH-14); fixed sheet order (SCH-15)
+- [ ] Title block complete on every sheet (SCH-14); PDF in the fixed sheet order, cover first, revision history last (SCH-15)
 - [ ] DNP parts marked in the schematic
 - [ ] Net names readable; differential pairs noted and named per SCH-13, DIF-09
 - [ ] ERC result recorded as Reviewer evidence

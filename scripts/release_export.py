@@ -269,6 +269,14 @@ def _zip_dir(folder, zip_path):
 
 
 # ------------------------------------------------------------- KiCad (optional)
+def _schpdf():
+    try:
+        import schpdf
+    except ImportError:
+        from scripts import schpdf
+    return schpdf
+
+
 def find_kicad_cli():
     path = shutil.which("kicad-cli")
     if path:
@@ -318,7 +326,12 @@ def kicad_export(pcb, sch, work, renders=True):
                     break
     if sch:
         pdf = work / "sch.pdf"
-        _run([cli, "sch", "export", "pdf", "--output", str(pdf), str(sch)])
+        try:
+            _schpdf().kicad_pdf(cli, _run, sch, pdf)
+        except ValueError as exc:  # still a complete PDF, only not in SCH-15 order
+            if not pdf.exists():
+                _run([cli, "sch", "export", "pdf", "--output", str(pdf), str(sch)])
+            notes.append(f"Schematic PDF order not fixed: {exc}")
         found["sch"] = pdf
     return found, notes
 

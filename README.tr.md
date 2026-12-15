@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.75 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.76 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -124,7 +124,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Kenar mesafesi ve via tenting sorulur** (PCB-24, PCB-25): varsayılan parça–kenar 3 mm; via'lar varsayılan kapalı (tented), güç via'ları daha büyük ve açık olabilir.
 - **Temiz silkscreen ve tam 3D:** yazı pad'e binmez, parçanın altında kalmaz, yanlış parçanın yanında durmaz (DRC, `check-silk` komutu ve render ile kontrol edilir); her parçanın 3D modeli olur. Modeller kütüphaneden, üreticiden veya model sitelerinden (SnapMagic, Ultra Librarian, LCSC …) gelir ve datasheet ile karşılaştırılır. Eksik model sana bildirilir ve sorulur: STEP'i sen mi paylaşırsın, AI kurulu CAD programında mı çizer, yoksa (onayınla) FreeCAD + MCP kurup orada mı çizer (LAY-30, LAY-34).
 - **Test noktaları başta sorulur** (INT-58): yok, elle ölçüm padi (varsayılan 1.5 × 1.5 mm SMD, küçük kartta 1.0 mm) veya pogo pinli fikstür (≥ 1.0 mm pad, 2.54 mm aralık, tek yüz, hizalama delikleri); ayrıca hangi hatlarda olacağı.
-- **Her şematikte Kapak, İçindekiler ve TOP LEVEL** (SCH-15): logon, proje bilgileri ve bitmiş PCB'nin açılı (yandan-üstten) 3D görüntüsüyle kapak; içindekiler tablosu; üst seviye blok sayfası. Her projede aynı şablonlar, tüm projeler aynı görünümde.
+- **Tek ve sıralı şematik PDF'i** (SCH-08, SCH-15): şematik bitince her zaman tek PDF alırsın: kapak (logon, proje bilgileri, açılı 3D görüntü), içindekiler, blok diyagram, TOP LEVEL, devre sayfaları ve en sonda revizyon geçmişi. Her projede aynı şablonlar, tüm projeler aynı görünümde.
 - **Her çıktıda senin kimliğin:** logo/ikon/sembol/imza, adın, proje kodu, revizyon, varyant ve tarih şematikte, PCB'de, BOM'da, PnP'de ve her PDF'te (REL-05); `Manufacturing/templates/` içinde kenarlıklı başlık bloklu hazır Excel şablonları (`bom.xlsx`, `bom-supplier.xlsx`, `pnp.xlsx`); AI bunları kopyalayıp doldurur, baştan yapmaz. XLSX yazamayan ortamda (ör. web sohbet) CSV verir, sen şablona yapıştırırsın. Ana dosya Excel, yanında CSV de verilir.
 - **Fabrika çıktıları:** BOM CSV + Excel + PDF (Excel ve PDF'te senin antetin, logon ve imzan; Excel'de ayrıca fiyat, stok ve toplam); PnP CSV + `.txt` + Excel + PDF; dizgici/tedarikçiyle paylaşmak için Excel + CSV kısa BOM (sadece designator, üretici, MPN, adet ve varsa muadil); tüm BOM'lar tek düzende: parça başına bir satır ve gruplu designator'lar, standart açıklama (`CAP_CER_100nF_50V_X7R_10%_0402`), Manufacturer#1 / #2 kolonları, sol üstte logon, ikonun veya imzan olan başlık (bölüm 09); JLCPCB formatında BOM sadece LCSC/Asya tedarikinde, Aerospace'te asla (bölüm 09).
 - **FMECA için Aerospace BOM:** yetkili distribütör, CoC/lot, nitelik (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF ve kaynağı; entegrelerin errata belgeleri kontrol edilir (AVI-11, AVI-12).
@@ -143,11 +143,11 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).
 - **Adım adım, önce şematik sonra PCB:** şematik kısa PCB notlarıyla biter. PCB sırasında şematik hatası bulunursa AI şematiğe döner, düzeltir, neyin neden değiştiğini sana anlatır (şematik kontrolü seçtiysen gösterip onayını bekler), Reviewer'a tekrar kontrol ettirir ve PCB'ye devam eder (SCH-16, LAY-33).
-- **Standart şematik sayfaları:** her sayfa aynı şablonu kullanır (yatay A4, KiCad `.kicad_wks` `Hardware-Library/sheet-templates/` içinde); başlık kutusu eksiksizdir (ad, kod, revizyon, varyant, sayfa x/y, tarih, tasarlayan, kontrol eden) ve sayfa sırası sabittir: kapak → güç → regülatörler → MCU → arayüzler → konnektörler (SCH-14, SCH-15, REV-18).
+- **Standart şematik sayfaları:** her sayfa aynı şablonu kullanır (yatay A4, KiCad `.kicad_wks` `Hardware-Library/sheet-templates/` içinde); başlık kutusu eksiksizdir (ad, kod, revizyon, varyant, sayfa x/y, tarih, tasarlayan, kontrol eden) ve sayfa sırası sabittir: kapak → içindekiler → blok diyagram → TOP LEVEL → güç → regülatörler → MCU → arayüzler → konnektörler → revizyon geçmişi (SCH-14, SCH-15, REV-18).
 
 ```mermaid
 flowchart LR
-    s1["1 · Kapak<br/>blok diyagram · geçmiş"] --> s2["2 · Güç girişi<br/>koruma"] --> s3["3 · Regülatörler<br/>raylar"] --> s4["4 · MCU<br/>ana IC"] --> s5["5… · Arayüzler<br/>RF · sensör"] --> s6["Son · Konnektörler<br/>mekanik · test noktası"]
+    s1["1 · Kapak"] --> s2["2 · İçindekiler"] --> s3["3 · Blok<br/>diyagram"] --> s4["4 · TOP<br/>LEVEL"] --> s5["5… · Güç, MCU,<br/>arayüz, konnektör"] --> s6["Son · Revizyon<br/>geçmişi"]
 ```
 
 - **Diferansiyel hatlar belli ve çift olarak çizilir:** şematikte yan yana çizilir, yanına "USB D+/D− · 90 Ω diff" gibi not yazılır ve EDA'nın çift olarak tanıyacağı isim verilir; PCB'de diferansiyel çift aracıyla sabit aralıkla çizilir, çift tablosu (empedans, uzunluk farkı) Reviewer'a verilir (SCH-13, DIF-09…11, REV-17).
@@ -346,6 +346,7 @@ python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufactu
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
+python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
@@ -392,6 +393,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan.
 
 **`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
+
+**`sch-pdf` (isteğe bağlı yardımcı):** kapakla başlayan tek şematik PDF'i. KiCad her zaman ana sayfayı başa koyar; bu komut `kicad-cli` ile çıkarır ve sayfaları numara sırasına dizer. Başka EDA aracında PDF'i ve sırayı ver: `sch-pdf dosya.pdf --order 2,3,1,4`. Bazı PDF'ler `pip install pypdf` ister; komut bunu söyler.
 
 ## Büyük dosyalar
 

@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.75 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.76 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -124,7 +124,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Edge distance and via tenting are asked** (PCB-24, PCB-25): default 3 mm parts-to-edge; vias tented by default, power vias may be larger and untented.
 - **Clean silkscreen and full 3D:** no text on pads, under parts or next to the wrong part (DRC, the `check-silk` command and a render), and every part gets a 3D model. Models come from the libraries, the manufacturer or model sites (SnapMagic, Ultra Librarian, LCSC …) and are checked against the datasheet. Missing models are reported to you with a choice: you share the STEP, the AI draws it in your CAD tool, or (with your OK) in FreeCAD via an MCP (LAY-30, LAY-34).
 - **Test points are asked early** (INT-58): none, probe pads (default 1.5 × 1.5 mm SMD, 1.0 mm on small boards) or a pogo-pin fixture (≥ 1.0 mm pads, 2.54 mm spacing, one side, tooling holes); plus which nets.
-- **Cover, Contents and TOP LEVEL in every schematic** (SCH-15): cover with your logo, project data and an angled 3D render of the finished PCB; a contents table; a top-level block sheet. Same templates in every project, so all projects share one look.
+- **One ordered schematic PDF** (SCH-08, SCH-15): when the schematic is done you always get a single PDF: cover (your logo, project data, angled 3D render), contents, block diagram, TOP LEVEL, the circuit sheets, revision history last. Same templates in every project, so all projects share one look.
 - **Your identity on every output:** logo/icon/symbol/signature, your name, project code, revision, variant and date on the schematic, PCB, BOM, PnP and every PDF (REL-05); ready Excel templates in `Manufacturing/templates/` (`bom.xlsx`, `bom-supplier.xlsx`, `pnp.xlsx`) with a bordered header block; the AI copies and fills them, never rebuilds them. Without XLSX support (e.g. web chat) you get the CSV to paste into the template. Excel is the main file, CSV is added next to it.
 - **Outputs for the factory:** BOM as CSV + Excel + PDF (Excel and PDF with your title block, logo and signature; Excel also with price, stock and totals); PnP as CSV + `.txt` + Excel + PDF; a short supplier BOM to share as Excel + CSV (only designator, manufacturer, MPN, qty and alternates if any); every BOM in one clean layout: one row per part with grouped designators, a standard description (`CAP_CER_100nF_50V_X7R_10%_0402`), Manufacturer#1 / #2 columns, header with your logo, icon or signature top left (section 09); a JLCPCB-format BOM only with LCSC/Asia sourcing, never for Aerospace (section 09).
 - **Aerospace BOM for FMECA:** authorized distributor, CoC/lot, qualification (MIL/QML/AEC-Q, VID/SMD), FIT, MTBF with source; IC errata checked (AVI-11, AVI-12).
@@ -143,11 +143,11 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
 - **Only parts you can buy:** no NRND / Last Time Buy / EOL / Obsolete parts without your OK; stock is checked, written into the BOM (`Lifecycle`, `Stock`, `Checked`) and re-checked before G1; `check-bom` warns on risky parts (DFM-17, REV-20).
 - **Step by step, schematic then PCB:** the schematic ends with short PCB notes. If layout finds a schematic problem, the AI goes back to the schematic, fixes it, tells you what changed and why (and shows it for your OK if you chose the schematic check), gets it re-reviewed and continues the PCB (SCH-16, LAY-33).
-- **Standard schematic sheets:** every sheet uses the same template (A4 landscape, KiCad `.kicad_wks` in `Hardware-Library/sheet-templates/`) with a full title block (name, code, revision, variant, sheet x/y, date, designer, reviewer) and a fixed sheet order: cover → power → regulators → MCU → interfaces → connectors (SCH-14, SCH-15, REV-18).
+- **Standard schematic sheets:** every sheet uses the same template (A4 landscape, KiCad `.kicad_wks` in `Hardware-Library/sheet-templates/`) with a full title block (name, code, revision, variant, sheet x/y, date, designer, reviewer) and a fixed sheet order: cover → contents → block diagram → TOP LEVEL → power → regulators → MCU → interfaces → connectors → revision history (SCH-14, SCH-15, REV-18).
 
 ```mermaid
 flowchart LR
-    s1["1 · Cover<br/>block diagram · history"] --> s2["2 · Power input<br/>protection"] --> s3["3 · Regulators<br/>rails"] --> s4["4 · MCU<br/>main IC"] --> s5["5… · Interfaces<br/>RF · sensors"] --> s6["Last · Connectors<br/>mechanical · test points"]
+    s1["1 · Cover"] --> s2["2 · Contents"] --> s3["3 · Block<br/>diagram"] --> s4["4 · TOP<br/>LEVEL"] --> s5["5… · Power, MCU,<br/>interfaces, connectors"] --> s6["Last · Revision<br/>history"]
 ```
 
 - **Differential pairs are clear and routed as pairs:** in the schematic they are drawn side by side with a note like "USB D+/D− · 90 Ω diff" and named so the EDA recognizes them; on the PCB they are routed with the diff pair router at constant spacing, and a pair table (impedance, length difference) goes to the Reviewer (SCH-13, DIF-09…11, REV-17).
@@ -346,6 +346,7 @@ python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufactu
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
+python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
@@ -392,6 +393,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers.
 
 **`check-silk` (optional helper, KiCad boards):** finds silkscreen text on pads, under parts, on other text, at the board edge, on bare copper or closer to another part, and gives a free position for each designator in your PCB-20 order. It only reads the `.kicad_pcb`. Text sizes are estimated, so DRC and a render stay the final check.
+
+**`sch-pdf` (optional helper):** one schematic PDF with the cover first. KiCad always prints the root sheet first; this command exports with `kicad-cli` and puts the pages in page number order. For any other EDA tool give the exported PDF and the order: `sch-pdf file.pdf --order 2,3,1,4`. Some PDFs need `pip install pypdf`; the command says so.
 
 ## Large files
 

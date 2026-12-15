@@ -13,7 +13,8 @@ names (optionally exporting them first with kicad-cli). autoroute runs the Freer
 autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-14).
 pinmap writes the firmware pin table
 and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen text on a KiCad
-board and suggests a free position (LAY-30). They never change design files.
+board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF with the cover
+first (SCH-15). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -958,6 +959,14 @@ def build_parser():
     p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
+    p = sub.add_parser("sch-pdf", parents=[common],
+                       help="One schematic PDF in sheet order, cover first (SCH-08, SCH-15)")
+    p.add_argument("source", type=Path, help="KiCad root .kicad_sch, or a schematic PDF from any EDA tool")
+    p.add_argument("--order", help="For a PDF: its pages in the wanted order, e.g. 2,3,1,4,5")
+    p.add_argument("--variant", help="Variant letter for the file prefix")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing file")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -1145,6 +1154,35 @@ def check_silk(args):
     return 0
 
 
+def sch_pdf(args, state):
+    """Write Review/<rev>/<prefix>_SCH-draft.pdf with the sheets in SCH-15 order."""
+    schpdf, release_export = _import("schpdf"), _import("release_export")
+    out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
+    target = out / f"{output_name(state, args.variant)}_SCH-draft.pdf"
+    if target.exists() and not args.force:
+        raise InputError(f"Already there: {target.name}. Use --force to overwrite.")
+    try:
+        if args.source.suffix.lower() == ".pdf":
+            if not args.order:
+                raise ValueError("Give the page order for a PDF, e.g. --order 2,3,1,4,5.")
+            data = schpdf.reorder(args.source.read_bytes(), [int(n) for n in args.order.split(",")])
+            out.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        else:
+            cli = release_export.find_kicad_cli()
+            if not cli:
+                raise ValueError("kicad-cli not found; export the PDF in the EDA tool and give it with --order.")
+            schpdf.kicad_order(args.source)  # clear error before anything is written
+            out.mkdir(parents=True, exist_ok=True)
+            count = schpdf.kicad_pdf(cli, release_export._run, args.source, target)
+            print(f"NOTE: {count} sheets in page number order.")
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise InputError(str(exc)) from exc
+    print(f"WROTE: {target}")
+    print("Next: look at every page, then show it to the user (SCH-08).")
+    return 0
+
+
 def _print_problems(label, errors, warnings=()):
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -1252,6 +1290,8 @@ def main(argv=None):
             return collect_outputs(args, state, manufacturing)
         if cmd == "autoroute":
             return autoroute_cmd(args)
+        if cmd == "sch-pdf":
+            return sch_pdf(args, state)
         if cmd == "check-silk":
             return check_silk(args)
         if cmd == "pinmap":

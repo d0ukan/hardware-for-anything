@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.76 — 2026-12-15
+
+- SCH-08: a single PDF of the whole schematic is always made and given to the user after the schematic review.
+- SCH-15: sheet order is now cover, contents, block diagram, TOP LEVEL, functional sheets, connectors, revision history last (own sheet, no longer on the cover).
+- New `projectctl.py sch-pdf`: puts the pages in that order (KiCad prints the root sheet first); also re-orders a PDF from any EDA tool. `collect-outputs --kicad-sch` uses it too. `scripts/schpdf.py`, 5 new tests.
+
 ## v1.75 — 2026-12-15
 
 - LAY-30: designators must not sit under a part and must be closest to their own part; they are placed with the parts, before routing (LAY-35). New `projectctl.py check-silk <board.kicad_pcb>` finds such texts and gives a free position for each; `scripts/silkcheck.py`, 8 new tests. REV-21 and the review checklist use it.

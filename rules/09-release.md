@@ -14,7 +14,7 @@
 | Supplier BOM | `<prefix>_BOM_Supplier.xlsx` + `<prefix>_BOM_Supplier.csv` | Per variant, to share with the assembler or supplier; XLSX is the main file (from `bom-supplier.xlsx`) with the REL-05 title block, CSV for upload portals: columns in the BOM layout below (designator, manufacturer, MPN, qty, alternate if any, DFM-14); fitted parts only; no price, stock or internal notes |
 | JLCPCB BOM | `<prefix>_BOM_JLC.csv` | Only if JLCPCB assembles with LCSC (Asia) sourcing (INT-18, INT-56); never in the Aerospace profile (no CoC/lot traceability): `Comment, Designator, Footprint, LCSC Part #` |
 | Pick & Place | `<prefix>_PnP.xlsx` + `.csv` + `.txt` + `.pdf` | Per variant, always all four with the same rows; DNP excluded. XLSX is the main file (from `pnp.xlsx`); CSV is the checked plain copy; `.txt` is the same data tab-separated (many PCBA houses ask for it); XLSX and PDF carry the REL-05 title block. `.pos` only on request |
-| Schematic | `<prefix>_SCH.pdf` | Revision and date in the title block |
+| Schematic | `<prefix>_SCH.pdf` | All sheets in SCH-15 order, cover first, revision history last; revision and date in the title block |
 | Assembly drawing (Draftsman style) | `<prefix>_ASSY.pdf` | Top/bottom, designators, Pin 1/polarity, DNP marked, dimensions; states whether the bottom view is mirrored |
 | Fab note | `<prefix>_FAB.md` or `.pdf` | Stack-up, thickness, finish, color, IPC class, special requests |
 | 3D model | `<prefix>.step` | If requested |
