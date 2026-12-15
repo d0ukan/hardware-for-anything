@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.72 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.73 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -133,7 +133,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Publish only your project:** before your project's first commit the AI adds `project/project.gitignore` so the template files stay out of your repository (AI-12).
 - **Assembly and packages asked first** (INT-18, INT-59): hand soldering, stencil or PCBA; then, as multiple choice, the smallest passive size (01005 … 1206, THT) and the allowed IC packages (leaded, QFN, LGA, BGA, THT).
 - **Block diagram you can check** (INT-26): colored blocks with main parts, voltage and current on power arrows, interface on signal arrows; you approve it before the schematic starts.
-- **Simulation where it pays off** (VER-08): the AI offers to simulate risky blocks (power, filter, stability, RF) with LTspice/ngspice through MCP or the command line, or gives you the circuit for TINA-TI and similar tools ([MCP-SETUP.md](MCP-SETUP.md)).
+- **Simulation where it pays off** (VER-08): the AI offers to simulate risky blocks (power, filter, stability, RF) with LTspice/ngspice, and openEMS in RF / high-speed projects; it installs what is missing after your yes, or gives you the circuit for TINA-TI and similar tools ([MCP-SETUP.md](MCP-SETUP.md)).
 - **A short summary before every approval** (MGR-18): done, decisions, risks, next; a block diagram and key parts list before the schematic, a board sketch before the PCB, cost and stock before the outputs.
 - **Routing checked by two reviewers:** two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).

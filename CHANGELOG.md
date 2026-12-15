@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.73 — 2026-12-15
+
+- HS-04: in RF / high-speed projects the AI offers a field simulation where a calculator is not enough, and installs openEMS and mcp-openems after the user's yes.
+- `MCP-SETUP.md`: openEMS steps added; corrected: Windows has a ready package, no build from source.
+
 ## v1.72 — 2026-12-15
 
 - New INT-59: package preferences asked with the assembly method (INT-18) before choosing parts: smallest passive size and allowed IC packages (leaded, QFN, LGA, BGA, THT), multiple choice with defaults; DFM-09 checks the BOM against them.

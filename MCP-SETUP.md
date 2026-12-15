@@ -78,10 +78,16 @@ Used only for blocks that need it (VER-08). Same rules: offer, install only afte
 | :--- | :--- | :--- |
 | Analog, power, filter, stability, Monte Carlo | [ltspice-mcp](https://github.com/cognitohazard/ltspice-mcp) | LTspice (Windows best; Linux with Wine) or ngspice; Python 3.11+; `uv tool install ltspice-mcp`. Work in progress, may change. |
 | Same, without MCP | ngspice (`ngspice -b file.cir`) or LTspice in batch mode | Any AI that can run a command; KiCad also has ngspice built in |
-| Antenna, RF structures (3D field) | [mcp-openems](https://github.com/RFingAdam/mcp-openems) | Formulas work alone; field simulation needs openEMS built from source, hard on Windows. Small, young project. |
+| RF and high-speed (3D field): antenna, matching, filter, connector launch, via transition, critical line | [openEMS](https://docs.openems.de) + [mcp-openems](https://github.com/RFingAdam/mcp-openems) | Offered in RF / high-speed projects (HS-04); steps below. The MCP server is a small, young project; without it the AI can write and run openEMS Python scripts itself. |
 | TINA-TI, PSpice for TI, vendor power or RF tools | No known MCP server (checked 2026-12) | The AI gives the circuit and settings, you run it and share the plot or values |
 
 Another simulator you already use (Altium, QSPICE, ADS, CST, Ansys …) is fine if the AI can reach it or you share the results.
+
+**openEMS (RF / high-speed only):** the AI installs both parts after your yes.
+
+1. openEMS. Windows: the ready 64-bit ZIP from its [releases](https://github.com/thliebig/openEMS-Project/releases), extracted to e.g. `C:\openEMS`, then the Python packages in it with a matching Python version (v0.37.0: 3.13 or 3.14). Linux and macOS: build from source with the project's `update_openEMS.sh --python`. Current steps: [install guide](https://docs.openems.de/en/latest/install/).
+2. mcp-openems: clone it, `uv pip install -e .` with the same Python, register it in your AI client.
+3. Check with a real call (`import CSXCAD, openEMS`) before any simulation.
 
 **Safety for ltspice-mcp:** it can open any path and its `run_code` tool runs Python with your rights. Set `allowed_paths` to the project folder and `run_code = false` in its config (see its README).
 

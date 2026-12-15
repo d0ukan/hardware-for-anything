@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.72 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.73 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -133,7 +133,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Sadece projen yayınlanır:** projenin ilk commit'inden önce AI `project/project.gitignore` ekler, şablon dosyaları senin repona girmez (AI-12).
 - **Dizgi ve kılıf en başta sorulur** (INT-18, INT-59): el havyası, stencil veya PCBA; ardından çoktan seçmeli olarak en küçük pasif boyutu (01005 … 1206, THT) ve izin verilen IC kılıfları (bacaklı, QFN, LGA, BGA, THT).
 - **Kontrol edebileceğin blok diyagram** (INT-26): ana parçalarıyla renkli bloklar, güç oklarında gerilim ve akım, sinyal oklarında arayüz; şematik başlamadan önce sen onaylarsın.
-- **Gereken yerde simülasyon** (VER-08): AI riskli blokları (güç, filtre, kararlılık, RF) LTspice/ngspice ile MCP veya komut satırından simüle etmeyi önerir; TINA-TI gibi araçlar için devreyi sana hazırlar ([MCP-SETUP.md](MCP-SETUP.md)).
+- **Gereken yerde simülasyon** (VER-08): AI riskli blokları (güç, filtre, kararlılık, RF) LTspice/ngspice ile, RF / yüksek hızlı projelerde openEMS ile simüle etmeyi önerir; eksik programı onayınla kurar; TINA-TI gibi araçlar için devreyi sana hazırlar ([MCP-SETUP.md](MCP-SETUP.md)).
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
 - **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
