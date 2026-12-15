@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.71 |
+| **Version** | v1.72 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -44,7 +44,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **MGR-15** — In a new project ask the first questions in the order at the top of `rules/00-intake.md`. Record the identity (INT-49) with `projectctl.py set project_name|project_code|design_revision`. Offer a "Decide later" option for non-critical questions (INT-51); write deferred items into the "Open decisions" table in `Project-README.md` and ask again at the latest at the relevant gate.
 - [ ] **MGR-16** — When moving to a new revision (REL-01/02), first make clear whether it is a revision or a variant; ask the user "what changed, and why?" and write the answer as bullet points into `REVISION-HISTORY.md`. Do not treat earlier approvals as valid for the new revision.
 - [ ] **MGR-17** — Also run INT-53 (review depth, minimum for risky boards), INT-54 (MCP offer), INT-55 (project idea), INT-56/57 (country, module sourcing). Never commit or push on your own (AI-11).
-- [ ] **MGR-18** — **Gate summary (G0, G0.5, G1):** Before asking for approval, show one short summary: **Done** · **Decisions** (with one-line reasons) · **Risks / open items** · **Next** (what happens on OK). G0 adds a block diagram (Mermaid in `Project-README.md`; PNG/SVG if the client cannot render it) and the key parts list (part, why, price, stock, alternate) before the schematic starts. G0.5 adds a board sketch (outline, connectors, holes, layers). G1 adds board facts (size, layers, part count), review results, BOM cost and stock, and the files to be produced. Keep it to one screen.
+- [ ] **MGR-18** — **Gate summary (G0, G0.5, G1):** Before asking for approval, show one short summary: **Done** · **Decisions** (with one-line reasons) · **Risks / open items** · **Next** (what happens on OK). G0 adds the block diagram (INT-26; PNG/SVG if the client cannot render Mermaid), the simulation offer (VER-08) and the key parts list (part, why, price, stock, alternate) before the schematic starts. G0.5 adds a board sketch (outline, connectors, holes, layers). G1 adds board facts (size, layers, part count), review results, BOM cost and stock, and the files to be produced. Keep it to one screen.
 
 **Authority limit:** The Manager does not redo the Designer's technical work and does not run the Reviewer's review a second time from scratch. If a technical decision cannot be resolved, the Manager routes it to the relevant agent or asks the user.
 
@@ -85,7 +85,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **REV-12** — If applicable, verify that the programming/flash/debug method, the approved connector, pin mapping, power and access requirements match the design. If no real hardware test was done, do not report it as complete.
 - [ ] **REV-13** — When reviewing through an MCP/EDA tool, use only read and check tools; do not change the design. In KiCad MCP use `KICAD_MCP_OPERATING_MODE=readonly`; in Altium MCP use only read tools such as `get_*`, `check_*`, `run_drc`, ERC, `preview_eco`, `compare_netlist`. In KiCad run `audit_via_nets` (if available) against via-net shifts.
 - [ ] **REV-14** — Check the output set (section 09): file names match project code/revision/variant, each variant has its own BOM and PnP, DNP parts are absent from PnP, `_ASSY.pdf` marks designators/Pin 1/DNP, alternates (DFM-14) are footprint/pinout compatible, silkscreen has no overlaps (LAY-30).
-- [ ] **REV-15** — Check that a human can read the schematic (SCH-09…12): real wires inside blocks, power symbols, no overlapping text, clear signal flow, ERC clean or explained, and a net list that matches the drawing. If it is hard to read, return REWORK even when it is electrically correct.
+- [ ] **REV-15** — Check that a human can read the schematic (SCH-09…12): real wires inside blocks, power symbols, no overlapping text, clear signal flow, room around many-pin parts (SCH-10; trace a few nets by eye from the PNG), ERC clean or explained, and a net list that matches the drawing. If it is hard to read, return REWORK even when it is electrically correct.
 - [ ] **REV-16** — For each user-supplied module or part (DFM-16, INT-57): the footprint matches the exact product the user buys (pinout, pitch, row spacing, Pin 1), the socket/header is stocked at the PCBA house, the part is DNP in the BOM (marked USER-SUPPLIED with its local source), omitted from the PnP, and the silkscreen shows orientation.
 - [ ] **REV-17** — For each differential pair: the schematic shows it as a pair with a note (SCH-13), the EDA recognizes it as a pair (DIF-09), it is routed coupled with constant spacing and symmetric vias (DIF-10), and the pair table (DIF-11) matches the board and the interface limits.
 - [ ] **REV-18** — Every schematic sheet uses the standard template with a complete title block and follows the fixed sheet order (SCH-14, SCH-15). A missing or wrong field (code, revision, sheet x/y) means REWORK.

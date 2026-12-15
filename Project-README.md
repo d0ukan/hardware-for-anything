@@ -28,6 +28,7 @@
 | Requirements revision | TBD |
 | PCB input revision | TBD |
 | Manufacturer / assembly method (INT-17, INT-18) | TBD |
+| Smallest passive size / allowed IC packages (INT-59) | TBD |
 | Country / region (INT-56) | TBD |
 | Target quantity / cost | TBD |
 | Sourcing strategy | TBD |
@@ -116,12 +117,18 @@ In a multi-PCB project, record each board's properties by board ID. For full ass
 
 ## Architecture and design decisions
 
-Block diagram (MGR-18):
+Block diagram (INT-26, MGR-18):
 
 ```mermaid
 flowchart LR
-    PWR["Power input (TBD)"] --> REG["Regulator (TBD)"] --> MCU["Main IC (TBD)"]
-    MCU --> IO["Interfaces (TBD)"]
+    PWR["Power input<br/>TBD"] -->|"TBD V · TBD A"| REG["Regulator<br/>TBD"] -->|"TBD V · TBD A"| MCU["Main IC<br/>TBD"]
+    MCU <-->|"interface TBD"| IO["Interface / sensor<br/>TBD"]
+    classDef power fill:#fde2e1,stroke:#b42318,color:#111
+    classDef ctrl fill:#dbeafe,stroke:#1d4ed8,color:#111
+    classDef io fill:#dcfce7,stroke:#15803d,color:#111
+    class PWR,REG power
+    class MCU ctrl
+    class IO io
 ```
 
 Key parts: TBD (part · why · price · stock · alternate).

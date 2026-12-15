@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.72 — 2026-12-15
+
+- New INT-59: package preferences asked with the assembly method (INT-18) before choosing parts: smallest passive size and allowed IC packages (leaded, QFN, LGA, BGA, THT), multiple choice with defaults; DFM-09 checks the BOM against them.
+- SCH-10/12, REV-15: long straight wires, spacing and free room around many-pin parts, pins ordered by function, large symbols split into units; checked on a zoomed image.
+- INT-26: block diagram content fixed (parts, voltage/current, interfaces, colors) and approved before the schematic; new template in `Project-README.md`.
+- VER-08: simulation offered once for the blocks that need it, with a token-saving method; `MCP-SETUP.md` gained a Simulation section (ltspice-mcp, ngspice, mcp-openems, tools without MCP); a missing simulator is installed too, after the user's yes.
+
 ## v1.71 — 2026-12-02
 
 - LAY-14: routing method asked with the placement OK (LAY-35): hybrid (default with an autorouter: critical nets by hand and locked, the rest by Freerouting or the EDA tool's own router; cloud routers only on request), all by the AI, or the user routes. After autorouting: cleanup, DRC, LAY-15/17/23, repour, REV-22; findings shown as images, the user chooses who fixes, only the bad part is re-routed.

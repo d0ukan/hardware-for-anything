@@ -70,6 +70,21 @@ Useful settings: `KICAD_MCP_TOOLBOXES=core` saves tokens; `KICAD_MCP_OPERATING_M
 
 **altium-mcp:** download `altium-mcp.dxt` from its releases and install it in Claude Desktop (Settings → Extensions → Advanced → Install Extension). It has no read-only mode; the Reviewer uses only read and check tools (REV-13).
 
+## Simulation (optional)
+
+Used only for blocks that need it (VER-08). Same rules: offer, install only after your yes. The AI first checks whether the simulator itself is installed; the MCP server does not include it. If it is missing, the AI offers to install it too, from the official source (LTspice: `winget install AnalogDevices.LTspice` on Windows, else [analog.com](https://www.analog.com/ltspice); ngspice: your package manager or [ngspice.sourceforge.io](https://ngspice.sourceforge.io)). You accept the license yourself. If you say no, it uses what is there or gives you the circuit.
+
+| Analysis | Tool | Notes |
+| :--- | :--- | :--- |
+| Analog, power, filter, stability, Monte Carlo | [ltspice-mcp](https://github.com/cognitohazard/ltspice-mcp) | LTspice (Windows best; Linux with Wine) or ngspice; Python 3.11+; `uv tool install ltspice-mcp`. Work in progress, may change. |
+| Same, without MCP | ngspice (`ngspice -b file.cir`) or LTspice in batch mode | Any AI that can run a command; KiCad also has ngspice built in |
+| Antenna, RF structures (3D field) | [mcp-openems](https://github.com/RFingAdam/mcp-openems) | Formulas work alone; field simulation needs openEMS built from source, hard on Windows. Small, young project. |
+| TINA-TI, PSpice for TI, vendor power or RF tools | No known MCP server (checked 2026-12) | The AI gives the circuit and settings, you run it and share the plot or values |
+
+Another simulator you already use (Altium, QSPICE, ADS, CST, Ansys …) is fine if the AI can reach it or you share the results.
+
+**Safety for ltspice-mcp:** it can open any path and its `run_code` tool runs Python with your rights. Set `allowed_paths` to the project folder and `run_code = false` in its config (see its README).
+
 ## Check
 
 Ask the AI to list the server's tools and open your project read-only. If that fails, the AI reports BLOCKED with the error and does not pretend the tool works.

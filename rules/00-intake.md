@@ -156,9 +156,18 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 | PCBA | Manufacturer's automated component assembly service |
 | Hybrid | Automated PCBA plus manual assembly of specific components |
 
+- [ ] **INT-59** — **Package preferences:** Ask INT-18 and this **before selecting components**, in one message, as multiple choice; mark the default that fits the assembly method. Inch codes (0603 = metric 1608).
+
+| Question | Options | Default: hand / stencil | Default: PCBA |
+| :--- | :--- | :--- | :--- |
+| Passives (R, C, L), smallest size allowed | 01005 · 0201 · 0402 · 0603 · 0805 · 1206 and larger · THT · AI chooses | 0603 (0805 for a beginner) | 0402 (0603 if space allows) |
+| ICs and other parts, every type allowed | Leaded SMD (SOIC, TSSOP, QFP, SOT) · QFN/DFN · LGA · BGA/WLCSP (balls) · THT/DIP · AI chooses | Leaded, THT; QFN only with stencil or hot air | Leaded, QFN, LGA; BGA only if you say yes |
+
+  Tell the user the cost of a choice in one line: BGA/WLCSP and LGA joints are hidden (reflow and X-ray needed, hard to rework) and a fine pitch may force more layers or via-in-pad; 01005/0201 may need a higher assembly class. The size is a minimum: go larger where voltage, DC bias, power or current needs it. If a needed part exists only in a package that is not allowed, ask before using it and offer an alternative or a ready module. Record both answers in `Project-README.md`; DFM-09 and the Reviewer check the BOM against them.
+
 - [ ] **INT-20** — Ask: **"Do you have a target layer count? Or shall I choose the suitable one (2, 4, 6, 8, 10, 12 …)?"** If the user names a count, use it and warn only if it cannot meet the requirements (e.g. 2 layers with USB 3 or a fine-pitch BGA). If the AI chooses, use the lowest standard count that meets the requirements (section 03) and give the reason in one line: routing density and BGA/fine-pitch parts, controlled impedance or RF needing a solid reference plane, high-speed interfaces, power/current and heat, EMC, and the size limit (INT-19). Even counts are standard; 1 layer only for very simple boards. Confirm the count at G0.5 (PCB-09). Also ask about special PCB thickness, copper thickness or surface finish; otherwise propose the economical defaults in section 03.
 - [ ] **INT-21** — What are the operating environment and temperature range? Are there special requirements for humidity, vibration, dust/water, enclosure or cooling?
-- [ ] **INT-22** — Is single- or double-sided component assembly preferred? Are there limits on the smallest component package, manual soldering and rework?
+- [ ] **INT-22** — Is single- or double-sided component assembly preferred? Are there limits on rework? (Packages: INT-59.)
 - [ ] **INT-31** — Is there a PCB technology, laminate, high power/heat dissipation, flex region, size, special quality or manufacturing constraint that affects the schematic/component selection? If so, record it before G0; finalize details before layout.
 
 ### F · Test, verification and delivery
@@ -182,7 +191,7 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 
 ### Design start condition — Design Input Approval
 
-- [ ] **INT-26** — Define a short system architecture, functional blocks, interfaces and, if needed, a power budget suited to the project complexity. Always draw a block diagram (blocks, interfaces, power paths) for the G0 summary (MGR-18); separate reports only if they add value.
+- [ ] **INT-26** — Define a short system architecture, functional blocks, interfaces and, if needed, a power budget suited to the project complexity. Always draw a **block diagram** for the G0 summary (MGR-18) that the user can check without reading the schematic: one box per block with its function and main part; power left to right with voltage and max current on each arrow; signal arrows with interface and direction (e.g. `I2C 400 kHz`, `USB 2.0 90 Ω`); connectors at the edges; power, control, interface and RF/analog blocks in different colors. At most about 12 boxes; split a larger system into a power and a signal diagram. Keep one Mermaid source in `Project-README.md`, show it as an image, ask **"Is this architecture right?"** before the schematic, and reuse it for TOP LEVEL (SCH-15). Update it when a block changes. Separate reports only if they add value.
 - [ ] **INT-39** — In multi-PCB projects, record board IDs and inter-board/external interfaces in a single short interface table. Get approval for module, connector and diagnostic preferences before starting schematic/component selection.
 - [ ] Present project-specific requirements and decisions to the user as a single short project summary (MGR-18).
 - [ ] Clearly state unanswered critical topics and proposed assumptions.

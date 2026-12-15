@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.71 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.72 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -114,7 +114,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Daha hızlı ve az token'lı routing (karma):** yerleşim onayıyla birlikte AI routing yöntemini de sorar. Autorouter varsa varsayılan: kritik netleri (güç, switching, kristal, RF, diferansiyel çift) AI elle çizer ve kilitler, kalanını Freerouting (ücretsiz, yerel) veya EDA programının kendi router'ı çizer; sonra cleanup, DRC ve iki routing reviewer hepsini denetler. Sorunlar görselle gösterilir ve AI "ben mi düzelteyim, sen mi?" diye sorar; sadece kötü kısım yeniden çizilir. Bulut router'lar sadece sen istersen (LAY-14, REV-22).
 - **Proje başında araç sürümleri kontrol edilir:** EDA programı, MCP sunucusu ve Freerouting son sürümle karşılaştırılır; güncelleme sadece senin onayınla (INT-54).
 - **Önce göster, sonra sor:** her önemli adımda (ana parçalar, şematik, stack-up, yerleşim, kritik routing, polygonlar, çıktılar) AI görsel veya dosya gösterir, kısa özet ve önerilerini söyler, senin okeyinle devam eder. Ne kadar yakından takip edeceğini sen seçersin: her önemli adım (varsayılan), sadece ana kontroller veya sadece onay kapıları (AI-02).
-- **İnsanın okuyabileceği şematik** (SCH-09…12): blok içinde gerçek tel, beslemeler için güç sembolü, az net etiketi, üst üste binmeyen yazılar, soldan sağa akış. AI kendi çiziminin PNG'sine bakar, ERC çalıştırır ve net listesini verir; okunmuyorsa Reviewer REWORK verir (REV-15).
+- **İnsanın okuyabileceği şematik** (SCH-09…12): blok içinde gerçek tel, beslemeler için güç sembolü, az net etiketi, üst üste binmeyen yazılar, soldan sağa akış. AI kendi çiziminin PNG'sine bakar, ERC çalıştırır ve net listesini verir; okunmuyorsa Reviewer REWORK verir (REV-15). Çok pinli parçalardan teller uzun ve düz çıkar, çevresi boş bırakılır; netler birbirine girmez (SCH-10).
 - Her komponente mümkünse en az 1 drop-in muadil bulunur (DFM-14).
 - **Komponentler tek yüzde mi, iki yüzde mi** PCB'den önce sorulur (PCB-22); varsayılan tek yüz (daha ucuz).
 - **Yerleşim yoğunluğu** da sorulur (PCB-23): Yüksek (sıkı) · Orta (dengeli, varsayılan) · Düşük (ferah). Boyut sınırı veya kutu varsa yoğunluk otomatik ona göre olur ve sana söylenir.
@@ -131,6 +131,9 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
 - **Dokümanlarda senin adın ve logon:** AI Designer / Checked by için adını veya takma adını sorar ve logon/ikonun, imzan veya doküman numaranla birlikte şematiğin ve her PDF/çizimin antetine koyar; asla "AI" yazmaz (INT-49, SCH-14, REL-05).
 - **Sadece projen yayınlanır:** projenin ilk commit'inden önce AI `project/project.gitignore` ekler, şablon dosyaları senin repona girmez (AI-12).
+- **Dizgi ve kılıf en başta sorulur** (INT-18, INT-59): el havyası, stencil veya PCBA; ardından çoktan seçmeli olarak en küçük pasif boyutu (01005 … 1206, THT) ve izin verilen IC kılıfları (bacaklı, QFN, LGA, BGA, THT).
+- **Kontrol edebileceğin blok diyagram** (INT-26): ana parçalarıyla renkli bloklar, güç oklarında gerilim ve akım, sinyal oklarında arayüz; şematik başlamadan önce sen onaylarsın.
+- **Gereken yerde simülasyon** (VER-08): AI riskli blokları (güç, filtre, kararlılık, RF) LTspice/ngspice ile MCP veya komut satırından simüle etmeyi önerir; TINA-TI gibi araçlar için devreyi sana hazırlar ([MCP-SETUP.md](MCP-SETUP.md)).
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
 - **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
