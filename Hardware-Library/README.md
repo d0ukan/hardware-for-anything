@@ -6,6 +6,7 @@ Shared, reusable hardware library inside the project. Search the catalogs in the
 | :--- | :--- |
 | `catalog/components.csv` | MPN-based verified component, ready-made module, connector and source entries |
 | `catalog/blocks.csv` | Circuit blocks, their versions and validity conditions |
+| `catalog/lessons.csv` | Mistakes found earlier and what to do next time (VER-14) |
 | `symbols/` | EDA schematic symbols |
 | `footprints/` | EDA PCB footprints |
 | `models3d/` | STEP or EDA-compatible 3D models |

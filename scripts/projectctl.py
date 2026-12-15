@@ -11,7 +11,8 @@ export-pnp does the same for a PnP/CPL export from any EDA tool; collect-outputs
 copies Gerber/drill, STEP and PDFs exported by any EDA tool into the standard
 names (optionally exporting them first with kicad-cli). autoroute runs the Freerouting
 autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-14).
-They never touch design files.
+pinmap writes the firmware pin table
+and C header from a netlist (SCH-17). They never touch design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -942,6 +943,14 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=600, help="Seconds before giving up (default 600)")
     p.add_argument("--force", action="store_true", help="Overwrite an existing .ses")
 
+    p = sub.add_parser("pinmap", parents=[common],
+                       help="Write the firmware pin table and C header from a netlist of any EDA tool (SCH-17)")
+    p.add_argument("netlist", type=Path, help="KiCad .net, Protel netlist, or CSV with Ref, Pin, Pin name, Net")
+    p.add_argument("--ref", action="append", default=[], help="MCU or module, e.g. U1 (repeatable)")
+    p.add_argument("--variant", help="Variant letter for the file prefix")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--force", action="store_true", help="Overwrite existing files")
+
     p = sub.add_parser("name", parents=[common], help="Print the output file prefix")
     p.add_argument("--variant", help="Variant letter, e.g. A -> <code>-AV-<rev>")
 
@@ -1089,6 +1098,21 @@ def autoroute_cmd(args):
     return 0
 
 
+def pinmap_cmd(args, state):
+    """Firmware pin table and C header from the netlist (SCH-17)."""
+    pinmap = _import("pinmap")
+    out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
+    try:
+        paths, notes = pinmap.export(args.netlist, args.ref, out, output_name(state, args.variant), args.force)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for path in paths:
+        print(f"WROTE: {path}")
+    return 0
+
+
 def _print_problems(label, errors, warnings=()):
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -1196,6 +1220,8 @@ def main(argv=None):
             return collect_outputs(args, state, manufacturing)
         if cmd == "autoroute":
             return autoroute_cmd(args)
+        if cmd == "pinmap":
+            return pinmap_cmd(args, state)
 
         if cmd == "manifest":
             folder = release_dir(manufacturing, state["design_revision"])

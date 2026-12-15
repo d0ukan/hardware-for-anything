@@ -9,7 +9,7 @@ This repository is **independent of AI provider, model and client**. The main se
 3. **No file/tool access (web chat).** Work as Manager: ask the questions, keep decisions in the chat in `Project-README.md` table format and give the content the user will paste into their copy. Write `projectctl.py` commands for the user to run and ask for the output; never show a check that did not run as passed. Without EDA access, give schematic blocks, netlist, BOM and layout instructions; the user draws in the EDA tool.
 4. **Web chat flow.** At each stage ask the user only for that stage's files (see `Hardware-Rules.md` "Reading set by stage"). Give back: updated `Project-README.md` tables, `projectctl.py` commands to run and tasks to do in the EDA tool. If the user pastes `projectctl.py next` and `status` output, continue from there.
 5. **Stop conditions (AI-09).** For mains/high voltage, multi-cell lithium batteries, patient-connected medical devices or Aviation DAL A/B, you may continue the design, but require approval from a competent human engineer at the relevant gates and state this clearly.
-6. **First questions.** Short, one step at a time, in the order at the top of `rules/00-intake.md` (INT-46 first, INT-53 last before G0). Install an MCP server only on a yes (INT-54, `MCP-SETUP.md`). Offer "Decide later" for non-critical questions (INT-51).
+6. **First questions.** Short, one step at a time, in the order at the top of `rules/00-intake.md` (INT-46 first, INT-53 last before G0). In a quick start (INT-60) ask only its short list and show the rest as one table of defaults. Install an MCP server only on a yes (INT-54, `MCP-SETUP.md`). Offer "Decide later" for non-critical questions (INT-51).
 
 ## Current state first
 
@@ -34,7 +34,7 @@ This repository is **independent of AI provider, model and client**. The main se
 
 ## Design and library
 
-- First search the verified records in `Hardware-Library/catalog/`. Reuse suitable symbols, footprints, models, technical sources and circuit blocks.
+- First search the verified records in `Hardware-Library/catalog/`, also `lessons.csv` by tag (VER-14). Reuse suitable symbols, footprints, models, technical sources and circuit blocks.
 - If component data and suitability cannot be verified, do not invent them. Record source, MPN, revision and validity conditions.
 - Native EDA design files are kept in `Hardware/`. Only Designer may change the design. Reviewer only records review findings and review evidence.
 - In a multi-PCB project, use board IDs, a shared connector/pinout table and the current system revision; keep the needed mechanical assembly sources under `Mechanical/`. Create only the models and manufacturing files in the approved deliverables scope.

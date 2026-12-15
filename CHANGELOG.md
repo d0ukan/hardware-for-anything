@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.74 — 2026-12-15
+
+- New INT-60: quick or detailed start. Quick asks about 7 topics and shows the rest as one table of defaults; safety questions, gates and the placement check are never skipped.
+- New SCH-17 and `projectctl.py pinmap`: firmware pin table and C header from a KiCad/Protel netlist or CSV; `scripts/pinmap.py`, 5 new tests.
+- New VER-14: lessons learned in `Hardware-Library/catalog/lessons.csv`, searched by tag at the start of each stage. VER-09: guided first test when the boards arrive.
+- LAY-34: 3D model search order with model sites and a datasheet check before anything is drawn.
+- Added to existing questions: delivery date (INT-03), expansion (INT-06), sale and approvals (INT-08), firmware (INT-23), battery run time (INT-52).
+
 ## v1.73 — 2026-12-15
 
 - HS-04: in RF / high-speed projects the AI offers a field simulation where a calculator is not enough, and installs openEMS and mcp-openems after the user's yes.

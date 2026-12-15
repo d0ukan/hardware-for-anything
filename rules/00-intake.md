@@ -1,7 +1,7 @@
 <!-- Part of Hardware-Rules.md (index). Rule IDs are global. -->
 ## 00 · Project Intake — Project start questionnaire
 
-> **MANDATORY — BEFORE STARTING THE DESIGN:** Question order: communication preference (INT-46) → project idea (INT-55) → project identity (INT-49) → EDA tool and MCP offer (INT-04, INT-54) → project purpose (INT-01) → size limit (INT-19) → quality profile (INT-47) → design goal (INT-48) → relevant technical questions → review depth (INT-53, last before G0, once RF/battery/voltage are known). Ask the user the questions below according to the project scope. Do not re-ask information already given. Do not start component selection, schematic or PCB layout until critical requirements and design preferences are clear.
+> **MANDATORY — BEFORE STARTING THE DESIGN:** Question order: communication preference (INT-46) → quick or detailed start (INT-60) → project idea (INT-55) → project identity (INT-49) → EDA tool and MCP offer (INT-04, INT-54) → project purpose (INT-01) → size limit (INT-19) → quality profile (INT-47) → design goal (INT-48) → relevant technical questions → review depth (INT-53, last before G0, once RF/battery/voltage are known). Ask the user the questions below according to the project scope. Do not re-ask information already given. Do not start component selection, schematic or PCB layout until critical requirements and design preferences are clear.
 
 ### Start · Communication preference
 
@@ -14,6 +14,10 @@
 | Detailed | Technical details, calculations, assumptions and rationale for alternatives. |
 
 The communication preference does not reduce engineering verification, critical warnings, real evidence records or user approval gates. Inter-agent task and result summaries are stripped of unnecessary detail in every mode.
+
+### Start · Quick or detailed
+
+- [ ] **INT-60** — Together with INT-46 ask: **"Quick or detailed start?"** Quick (default for Hobby-like requests): few questions, I choose the rest and show it. Detailed: all questions that apply. **Quick:** after idea, identity and EDA ask only these, in at most two messages: (1) what it does, inputs/outputs (INT-01, INT-06); (2) supply and highest voltage, battery? (INT-05, INT-52); (3) size limit (INT-19); (4) profile, goal, quantity (INT-47, INT-48, INT-03); (5) wireless or high-speed? (INT-41); (6) manufacturer, country, assembly and packages (INT-17, INT-56, INT-18, INT-59); (7) review depth (INT-53). Everything else that applies, also where a rule says "ask", becomes a line in **one table: topic · my choice · why**; the user changes lines or says OK. Section 00B works the same way at G0.5. **Never defaulted, always asked when they apply:** mains or above SELV, isolation, battery data (BAT-01), motor/heater or other high-power loads, fixed connector pinouts, AI-09 cases. Gates, LAY-35 and installs still need the user's yes. The user may switch at any time.
 
 ### Start · Project idea
 
@@ -76,7 +80,7 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 - [ ] **INT-01** — **What is the purpose of this project?** What will the PCB do, in which device or system will it be used, and what are its main functions?
 - [ ] **INT-19** — Right after the purpose, ask: **"Is there a size limit?"** Get the maximum envelope as length × width × height in mm, including connectors, mating cables/plugs and the tallest part; or let the user say **"as small as possible"** or **"no limit"**. Also ask board shape, how it is mounted (screws, standoffs, enclosure, details at PCB-26) and any enclosure (ask for its STEP/drawing). Size drives package size, module choice, single/double-sided assembly and layer count, so record it before G0; finalize the details at G0.5 (PCB-05…08). If there is no answer, assume "no limit" and say so.
 - [ ] **INT-02** — Is the design from scratch, or a revision of an existing schematic/PCB? Is there a requirements document, reference design or existing file?
-- [ ] **INT-03** — Is the design for prototype, series production or test/development? What is the estimated production quantity and target PCB/PCBA unit cost?
+- [ ] **INT-03** — Is the design for prototype, series production or test/development? What is the estimated production quantity and target PCB/PCBA unit cost? **When do you need the boards?** The date decides stocked parts, standard options and shipping; say so early if it is not realistic.
 - [ ] **INT-27** — Are there written requirements, customer requirements, ICD, technical specification, reference board or mandatory component list for the project? Which requirements are fixed and which are left to the designer?
 - [ ] **INT-40** — Does the user have additional project-specific design rules, preferences, acceptance criteria or prohibitions? Record them with source and approval in `Project-README.md`; clarify points that conflict with the general rules.
 - [ ] **INT-28** — What is the board's main function/type? Power supply or power distribution, functional control/MCU, analog measurement, digital communication, RF, sensor/interface, motor driver or a mixed board? Open only the relevant technical question group.
@@ -86,9 +90,9 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 ### B · Electrical requirements
 
 - [ ] **INT-05** — Is power supplied by AC, DC, battery, USB or multiple sources? What are the minimum / nominal / maximum input voltage, continuous and peak current/power values, required output rails and limits of the existing power source? If AC, ask frequency and phase; if DC, ask polarity, input ripple and any transient voltage conditions.
-- [ ] **INT-06** — What are the inputs/outputs, connectors, communication interfaces and signal levels? Is there any line requiring differential or controlled impedance?
+- [ ] **INT-06** — What are the inputs/outputs, connectors, communication interfaces and signal levels? Is there any line requiring differential or controlled impedance? **Room to grow?** Should spare MCU pins or an expansion header be brought out, or is a later version with more functions planned?
 - [ ] **INT-07** — What are the measurement accuracy, frequency, sampling rate, current capacity or other performance requirements?
-- [ ] **INT-08** — Is there any ESD, surge, reverse polarity, overvoltage/overcurrent, EMC/EMI or specific test/standard requirement?
+- [ ] **INT-08** — Is there any ESD, surge, reverse polarity, overvoltage/overcurrent, EMC/EMI or specific test/standard requirement? **Will it be sold or given to customers?** If yes, name the likely approvals for the target market (e.g. CE with RED for radio, FCC, UKCA, RoHS) as a point to confirm with a test lab, prefer pre-certified radio modules and plan EMC measures from the start. The AI never states that a board is certified.
 - [ ] **INT-29** — For each input/output, what are the direction, count, normal and maximum values, load type, expected current, timing and power-up/power-down conditions? Is a specific connector and pinout mandatory?
 - [ ] **INT-30** — Are the specifications of external cables, connected devices, power supply, sensors and loads defined? Is compatibility with a reference circuit or existing system required?
 - [ ] **INT-34** — **Which interfaces will the system physically expose to the outside?** For power, data, sensor, RF and other I/O, what are the desired connector type, brand/MPN, pin count, pinout, panel/PCB mounting, cable exit direction and any mating connector/cable harness? Will the user select connectors, or will the AI propose them for approval?
@@ -141,7 +145,7 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 - [ ] **INT-16** — Which is the priority in component selection: cost, performance, quality/traceability, stock availability or long-term availability? If an INT-48 design goal exists, stay consistent with it; do not ask again, only clarify the difference.
 - [ ] **INT-35** — **Are ready-made modules accepted?** For example, may ESP32, nRF, CC1101 or other ready communication/processor/sensor modules be used, or must the design consist of discrete ICs and components? If the user has or specifically prefers a module, ask for the exact MPN/model/revision and datasheet. Do not select a ready module without approval.
 - [ ] **INT-57** — **Module and special-part sourcing:** When a ready module (INT-35), a header/pinned module or any part that the chosen PCBA house does not stock (e.g. not on LCSC/JLCPCB Parts) is decided, ask: **"Where will you buy this? Can you get it in your country (INT-56)?"** If the AI has web access, check local distributors/shops and the Asia channel and give 2–3 options with link, price and stock as of the check date (DFM-11); otherwise ask the user for a link. Offer the mounting choice: pin header / socket (user plugs or hand-solders the module) or castellated/SMD module (PCBA can place it if stocked). Ask for the **exact product the user will buy** (link, photo or pinout): local and clone modules often differ from the original in pin order, pin count, pitch or row spacing. Draw the footprint from that product (DFM-16).
-- [ ] **INT-52** — Will the board run on a battery or charge a battery? If yes, get chemistry, cell count and capacity and enable section 10 (Battery and charging) rules; if no, section 10 is N/A.
+- [ ] **INT-52** — Will the board run on a battery or charge a battery? If yes, get chemistry, cell count and capacity and enable section 10 (Battery and charging) rules; if no, section 10 is N/A. Also ask **how long it must run on one charge** and how often it wakes up; set the sleep current budget from that (BAT-06).
 - [ ] **INT-36** — If a ready module or predefined connector will be used, does the user have **STEP/3D CAD data, footprint, symbol and mechanical drawing**? Verify the module's connection method, pinout, mating connector/header, mounting and mechanical requirements. If there is no model, first search a verified library or the manufacturer source; if needed, ask the user for dimensions/drawing. An approximate envelope model may be used only with explicit approval and cannot be presented as a verified STEP model.
 
 ### E · PCB manufacturing, mechanical design and assembly
@@ -172,7 +176,7 @@ Under no goal are requirements, safety, reliability or verification cut for cost
 
 ### F · Test, verification and delivery
 
-- [ ] **INT-23** — Does the project have an MCU, FPGA or other programmable component? If so, complete the programming/debug selection below. For an analog design with no programming, leave this question group N/A; ask separately about test points, test fixtures and production test when needed.
+- [ ] **INT-23** — Does the project have an MCU, FPGA or other programmable component? If so, complete the programming/debug selection below. Ask **who writes the firmware and with what** (Arduino, ESP-IDF, STM32Cube, Zephyr, nRF Connect …): choose a part it supports and deliver the pin map (SCH-17). For an analog design with no programming, leave this question group N/A; ask separately about test points, test fixtures and production test when needed.
 
 #### Programming, flash and debug — only when needed
 

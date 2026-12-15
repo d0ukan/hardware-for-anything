@@ -18,6 +18,7 @@
 | Assembly drawing (Draftsman style) | `<prefix>_ASSY.pdf` | Top/bottom, designators, Pin 1/polarity, DNP marked, dimensions; states whether the bottom view is mirrored |
 | Fab note | `<prefix>_FAB.md` or `.pdf` | Stack-up, thickness, finish, color, IPC class, special requests |
 | 3D model | `<prefix>.step` | If requested |
+| Pin map | `<prefix>_PinMap.csv` + `<prefix>_pins.h` | If there is firmware (SCH-17) |
 
 `<prefix>` = output of `projectctl.py name [--variant X]`.
 

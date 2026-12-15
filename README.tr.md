@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.73 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.74 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -81,7 +81,7 @@ Dosya ve EDA erişimi olan bir araçta (Claude Code, Codex, Gemini CLI vb.) kend
 flowchart TB
     subgraph r1[" "]
         direction LR
-        a["💬 Anlatım tarzı"] --> b["💡 Proje fikri"] --> c["🏷️ Ad · kod · rev"] --> d["🖥️ EDA + MCP"]
+        a["💬 Anlatım tarzı<br/>hızlı / detaylı"] --> b["💡 Proje fikri"] --> c["🏷️ Ad · kod · rev"] --> d["🖥️ EDA + MCP"]
     end
     subgraph r2[" "]
         direction LR
@@ -122,7 +122,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Düzenli test pad'leri** (LAY-06): işleve göre gruplu, eşit aralıklı sıra veya ızgara halinde, her biri net adıyla etiketli, her grupta bir GND noktası.
 - **Temiz yol, silk ve polygon:** yol pad'den pad'e tek genişlikte kalır, via geçişinde de; DRC bunu zorlar (LAY-15, KiCad kural örneği `Hardware-Library/drc-rules/` içinde); designator'lar seçilen tek tarafta, aynı stil ve aynı açıda, görünür seçtiysen hepsi görünür; tüm silk yazılar aynı yönden okunur; LED ve butonlara gerçek işlevini yazan etiket, istersen ters kontrast (PCB-19/20); dead copper seçimine göre silinir veya via ile bağlanır, sebepsiz boşluk kalmaz (PCB-27, GND-08). Reviewer'lar bunların hepsini kontrol eder.
 - **Kenar mesafesi ve via tenting sorulur** (PCB-24, PCB-25): varsayılan parça–kenar 3 mm; via'lar varsayılan kapalı (tented), güç via'ları daha büyük ve açık olabilir.
-- **Temiz silkscreen ve tam 3D:** silkscreen pad'e binmez (DRC hatası olarak ve render ile kontrol edilir); her parçanın 3D modeli olur. Eksik model sana bildirilir ve sorulur: STEP'i sen mi paylaşırsın, AI kurulu CAD programında mı çizer, yoksa (onayınla) FreeCAD + MCP kurup orada mı çizer (LAY-30, LAY-34).
+- **Temiz silkscreen ve tam 3D:** silkscreen pad'e binmez (DRC hatası olarak ve render ile kontrol edilir); her parçanın 3D modeli olur. Modeller kütüphaneden, üreticiden veya model sitelerinden (SnapMagic, Ultra Librarian, LCSC …) gelir ve datasheet ile karşılaştırılır. Eksik model sana bildirilir ve sorulur: STEP'i sen mi paylaşırsın, AI kurulu CAD programında mı çizer, yoksa (onayınla) FreeCAD + MCP kurup orada mı çizer (LAY-30, LAY-34).
 - **Test noktaları başta sorulur** (INT-58): yok, elle ölçüm padi (varsayılan 1.5 × 1.5 mm SMD, küçük kartta 1.0 mm) veya pogo pinli fikstür (≥ 1.0 mm pad, 2.54 mm aralık, tek yüz, hizalama delikleri); ayrıca hangi hatlarda olacağı.
 - **Her şematikte Kapak, İçindekiler ve TOP LEVEL** (SCH-15): logon, proje bilgileri ve bitmiş PCB'nin açılı (yandan-üstten) 3D görüntüsüyle kapak; içindekiler tablosu; üst seviye blok sayfası. Her projede aynı şablonlar, tüm projeler aynı görünümde.
 - **Her çıktıda senin kimliğin:** logo/ikon/sembol/imza, adın, proje kodu, revizyon, varyant ve tarih şematikte, PCB'de, BOM'da, PnP'de ve her PDF'te (REL-05); `Manufacturing/templates/` içinde kenarlıklı başlık bloklu hazır Excel şablonları (`bom.xlsx`, `bom-supplier.xlsx`, `pnp.xlsx`); AI bunları kopyalayıp doldurur, baştan yapmaz. XLSX yazamayan ortamda (ör. web sohbet) CSV verir, sen şablona yapıştırırsın. Ana dosya Excel, yanında CSV de verilir.
@@ -131,9 +131,13 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
 - **Dokümanlarda senin adın ve logon:** AI Designer / Checked by için adını veya takma adını sorar ve logon/ikonun, imzan veya doküman numaranla birlikte şematiğin ve her PDF/çizimin antetine koyar; asla "AI" yazmaz (INT-49, SCH-14, REL-05).
 - **Sadece projen yayınlanır:** projenin ilk commit'inden önce AI `project/project.gitignore` ekler, şablon dosyaları senin repona girmez (AI-12).
+- **Hızlı veya detaylı başlangıç** (INT-60): hızlıda yaklaşık 7 konu sorulur, kalanı değiştirebileceğin tek bir varsayılanlar tablosunda gösterilir; güvenlik soruları hiç atlanmaz.
 - **Dizgi ve kılıf en başta sorulur** (INT-18, INT-59): el havyası, stencil veya PCBA; ardından çoktan seçmeli olarak en küçük pasif boyutu (01005 … 1206, THT) ve izin verilen IC kılıfları (bacaklı, QFN, LGA, BGA, THT).
 - **Kontrol edebileceğin blok diyagram** (INT-26): ana parçalarıyla renkli bloklar, güç oklarında gerilim ve akım, sinyal oklarında arayüz; şematik başlamadan önce sen onaylarsın.
 - **Gereken yerde simülasyon** (VER-08): AI riskli blokları (güç, filtre, kararlılık, RF) LTspice/ngspice ile, RF / yüksek hızlı projelerde openEMS ile simüle etmeyi önerir; eksik programı onayınla kurar; TINA-TI gibi araçlar için devreyi sana hazırlar ([MCP-SETUP.md](MCP-SETUP.md)).
+- **Yazılım için pin haritası** (SCH-17): pin tablosu ve C header (`_pins.h`) ezberden değil, netlist'ten çıkar.
+- **İlk test birlikte** (VER-09): kart gelince AI adım adım yönlendirir; neyi ölçeceğini ve kaç çıkması gerektiğini söyler.
+- **Hatalardan ders alır** (VER-14): arızalar ve düzeltmeler `Hardware-Library/catalog/lessons.csv` dosyasına yazılır; sonraki projede önce ona bakılır.
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
 - **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
@@ -305,7 +309,7 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 
 | Grup | Kurallar | Kısaca |
 | :--- | :--- | :--- |
-| Şematik | SCH-01…SCH-16 | Bloklar, datasheet, güç ağacı (PI), pin bazlı decoupling, SI hazırlığı, kısıt işaretleme, 0 Ω / DNP opsiyonu, kullanıcı kontrolü, okunurluk, diferansiyel çiftler, sayfa şablonu ve sırası |
+| Şematik | SCH-01…SCH-17 | Bloklar, datasheet, güç ağacı (PI), pin bazlı decoupling, SI hazırlığı, kısıt işaretleme, 0 Ω / DNP opsiyonu, kullanıcı kontrolü, okunurluk, diferansiyel çiftler, sayfa şablonu ve sırası |
 | Genel | LAY-01…LAY-07 | Decoupling, güç hattı, bölgeleme, referans düzlemi, 45°, test point, silkscreen |
 | Yerleşim | LAY-08…LAY-13, LAY-35 | Referans layout, yerleşim sırası, giriş koruması, switching döngüsü, kristal, termal, hizalama; önce yerleşim sana gösterilir, routing ancak senin onayınla |
 | Routing | LAY-14…LAY-24 | Routing sırası, net class ve IPC-2152, katman kullanımı, bölünmüş düzlem, clock aralığı (3W merkezden), analog GND, güç dağıtımı, yüksek gerilim, pad girişi/teardrop, en kısa doğrudan yol, onaylı free-angle |
@@ -341,6 +345,7 @@ python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --
 python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufacturing/R01/DR00627-R01_BOM.csv --logo logo.png
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
+python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -382,6 +387,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`export-pnp` ve `collect-outputs` (isteğe bağlı yardımcılar, her EDA aracı):** `export-pnp` KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) veya designator, X, Y, rotasyon ve taraf kolonları olan herhangi bir CSV/TXT pick-and-place çıktısını okur (mm, mil veya inch; başlık satırları ve UTF-16 sorun değil). `--bom` ile DNP parçaları çıkarır, açıklama ve kılıfı BOM'dan alır ve BOM ile PnP'nin tuttuğunu kontrol eder; `_PnP.csv/.txt/.xlsx/.pdf` yazar (önce Top, doğal sıra). Rotasyonlar EDA'nın verdiği gibi kalır; montajcının önizlemesinde kontrol et. `collect-outputs` EDA'nın çıkardıklarını (Gerber + drill klasörü veya zip, STEP, şematik/montaj PDF'i, fab notu, 3D görseller) standart isimlerle koyar: `_Gerber.zip` (üst/alt bakır, outline veya drill eksikse uyarır), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, 3D görseller `Review/<rev>/` içine. Sadece KiCad'de dosyaları kendisi de çıkarabilir (`--kicad-pcb`, `--kicad-sch`, `kicad-cli` kullanır; render için KiCad 9+). İkisi de tasarım dosyalarını açmaz ve değiştirmez.
 
 **`autoroute` (isteğe bağlı yardımcı, her EDA aracı):** senin (veya MCP sunucusunun) çıkardığı Specctra `.dsn` üzerinde Freerouting'i arayüzsüz çalıştırır ve geri alınacak `.ses` dosyasını yazar; kaç net'in çizildiğini ve via sayısını raporlar. Java 21+ ve Freerouting JAR gerekir (`--jar`, `FREEROUTING_JAR` veya `~/.kicad-mcp/freerouting.jar`); hiçbir şey indirmez, eksik olanı açıklar. Sadece kötü kısmı yeniden çizmek için: o parçaları sil, kalanını kilitle, DSN'i tekrar çıkar ve yeniden çalıştır.
+
+**`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan.
 
 ## Büyük dosyalar
 

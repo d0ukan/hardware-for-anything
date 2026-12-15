@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.73 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.74 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -81,7 +81,7 @@ In a tool with file and EDA access (Claude Code, Codex, Gemini CLI, …) open yo
 flowchart TB
     subgraph r1[" "]
         direction LR
-        a["💬 Answer style"] --> b["💡 Project idea"] --> c["🏷️ Name · code · rev"] --> d["🖥️ EDA + MCP"]
+        a["💬 Answer style<br/>quick / detailed"] --> b["💡 Project idea"] --> c["🏷️ Name · code · rev"] --> d["🖥️ EDA + MCP"]
     end
     subgraph r2[" "]
         direction LR
@@ -122,7 +122,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Tidy test points** (LAY-06): grouped by function, in a row or grid with equal spacing, each labelled with its net name, a GND point in every group.
 - **Clean traces, silk and polygons:** a trace keeps one width from pad to pad, also across vias, enforced by DRC (LAY-15, KiCad rule example in `Hardware-Library/drc-rules/`); designators all on one chosen side, same style and same rotation, all shown if you chose visible; all silk text reads the same way; LEDs and buttons labelled with their real function, optionally in inverse contrast (PCB-19/20); dead copper removed or stitched as you choose, no unexplained voids (PCB-27, GND-08). Reviewers check each of these.
 - **Edge distance and via tenting are asked** (PCB-24, PCB-25): default 3 mm parts-to-edge; vias tented by default, power vias may be larger and untented.
-- **Clean silkscreen and full 3D:** no silk on pads (checked as a DRC error plus a render), and every part gets a 3D model. Missing models are reported to you with a choice: you share the STEP, the AI draws it in your CAD tool, or (with your OK) in FreeCAD via an MCP (LAY-30, LAY-34).
+- **Clean silkscreen and full 3D:** no silk on pads (checked as a DRC error plus a render), and every part gets a 3D model. Models come from the libraries, the manufacturer or model sites (SnapMagic, Ultra Librarian, LCSC …) and are checked against the datasheet. Missing models are reported to you with a choice: you share the STEP, the AI draws it in your CAD tool, or (with your OK) in FreeCAD via an MCP (LAY-30, LAY-34).
 - **Test points are asked early** (INT-58): none, probe pads (default 1.5 × 1.5 mm SMD, 1.0 mm on small boards) or a pogo-pin fixture (≥ 1.0 mm pads, 2.54 mm spacing, one side, tooling holes); plus which nets.
 - **Cover, Contents and TOP LEVEL in every schematic** (SCH-15): cover with your logo, project data and an angled 3D render of the finished PCB; a contents table; a top-level block sheet. Same templates in every project, so all projects share one look.
 - **Your identity on every output:** logo/icon/symbol/signature, your name, project code, revision, variant and date on the schematic, PCB, BOM, PnP and every PDF (REL-05); ready Excel templates in `Manufacturing/templates/` (`bom.xlsx`, `bom-supplier.xlsx`, `pnp.xlsx`) with a bordered header block; the AI copies and fills them, never rebuilds them. Without XLSX support (e.g. web chat) you get the CSV to paste into the template. Excel is the main file, CSV is added next to it.
@@ -131,9 +131,13 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Full clearance table** (section 01): trace, copper, via, annular ring, PTH/NPTH, hole-to-hole, hole-to-copper, pad, mask, silkscreen and edge, a little above the JLCPCB/PCBWay limits so there is no extra cost.
 - **Your name and logo on the documents:** the AI asks your name or nickname for Designer / Checked by and puts it, with your logo/icon, signature or document number, in the title block of the schematic and every PDF/drawing; it never writes "AI" (INT-49, SCH-14, REL-05).
 - **Publish only your project:** before your project's first commit the AI adds `project/project.gitignore` so the template files stay out of your repository (AI-12).
+- **Quick or detailed start** (INT-60): quick asks about 7 topics and shows everything else as one table of defaults you can change; safety questions are never skipped.
 - **Assembly and packages asked first** (INT-18, INT-59): hand soldering, stencil or PCBA; then, as multiple choice, the smallest passive size (01005 … 1206, THT) and the allowed IC packages (leaded, QFN, LGA, BGA, THT).
 - **Block diagram you can check** (INT-26): colored blocks with main parts, voltage and current on power arrows, interface on signal arrows; you approve it before the schematic starts.
 - **Simulation where it pays off** (VER-08): the AI offers to simulate risky blocks (power, filter, stability, RF) with LTspice/ngspice, and openEMS in RF / high-speed projects; it installs what is missing after your yes, or gives you the circuit for TINA-TI and similar tools ([MCP-SETUP.md](MCP-SETUP.md)).
+- **Pin map for firmware** (SCH-17): a pin table and a C header (`_pins.h`) from the netlist, not from memory.
+- **First test together** (VER-09): when the boards arrive the AI guides you step by step, what to measure and what to expect.
+- **Learns from mistakes** (VER-14): faults and corrections go to `Hardware-Library/catalog/lessons.csv`; the next project checks it first.
 - **A short summary before every approval** (MGR-18): done, decisions, risks, next; a block diagram and key parts list before the schematic, a board sketch before the PCB, cost and stock before the outputs.
 - **Routing checked by two reviewers:** two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
@@ -305,7 +309,7 @@ Section 04 (`rules/04-schematic-layout.md`):
 
 | Group | Rules | In short |
 | :--- | :--- | :--- |
-| Schematic | SCH-01…SCH-16 | Blocks, datasheets, power tree (PI), per-pin decoupling, SI preparation, constraint marking, 0 Ω / DNP options, user check, readability, diff pairs, sheet template and order, PCB notes |
+| Schematic | SCH-01…SCH-17 | Blocks, datasheets, power tree (PI), per-pin decoupling, SI preparation, constraint marking, 0 Ω / DNP options, user check, readability, diff pairs, sheet template and order, PCB notes |
 | General | LAY-01…LAY-07 | Decoupling, power traces, partitioning, reference plane, 45°, test points, silkscreen |
 | Placement | LAY-08…LAY-13, LAY-35 | Reference layout, placement order, input protection, switching loop, crystal, thermal, alignment; placement shown to you first, routing only after your OK |
 | Routing | LAY-14…LAY-24 | Routing order, net classes and IPC-2152, layer use, split planes, clock spacing (3W center-to-center), analog ground, power distribution, high voltage, pad entry/teardrops, shortest direct path, approved free-angle routing |
@@ -341,6 +345,7 @@ python scripts/projectctl.py export-bom Review/R01/DR00627-R01_BOM_source.csv --
 python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufacturing/R01/DR00627-R01_BOM.csv --logo logo.png
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
+python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -382,6 +387,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`export-pnp` and `collect-outputs` (optional helpers, any EDA tool):** `export-pnp` reads the pick-and-place export of KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) or any CSV/TXT with designator, X, Y, rotation and side columns (mm, mil or inch; title lines and UTF-16 are fine). With `--bom` it removes DNP parts, takes description and package from the BOM and checks that BOM and PnP match; it writes `_PnP.csv/.txt/.xlsx/.pdf` (Top first, natural order). Rotations are kept as the EDA exported them; check the assembler's preview. `collect-outputs` takes what your EDA exported (Gerber + drill folder or zip, STEP, schematic/assembly PDF, fab note, 3D images) and stores it under the standard names: `_Gerber.zip` (warns if top/bottom copper, outline or drill are missing), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, and the 3D images in `Review/<rev>/`. Only with KiCad can it export them itself (`--kicad-pcb`, `--kicad-sch`, uses `kicad-cli`; renders need KiCad 9+). Neither tool opens or changes design files.
 
 **`autoroute` (optional helper, any EDA tool):** runs Freerouting headless on a Specctra `.dsn` you (or the MCP server) exported and writes the `.ses` to import back; reports how many nets got routes and the via count. Needs Java 21+ and the Freerouting JAR (`--jar`, `FREEROUTING_JAR` or `~/.kicad-mcp/freerouting.jar`); it downloads nothing and explains what is missing. To re-route only a bad part: delete those segments, lock the rest, export the DSN again and re-run.
+
+**`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers.
 
 ## Large files
 
