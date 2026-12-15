@@ -391,6 +391,8 @@ def collect(sources, release, review, prefix, force=False):
                              "Check the manufacturer's layer list (REL-03).")
         else:
             shutil.copyfile(src, dst)
+            if dst.suffix.lower() == ".pdf":
+                _credit().tag_pdf_file(dst)
         written.append(dst)
     return written, notes
 

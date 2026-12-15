@@ -232,6 +232,8 @@ def _fill_xlsx(template, out_path, info, rows, logo, kind):
             note = "logo skipped: install Pillow (pip install pillow) to place images."
         except OSError as exc:
             note = f"logo skipped: {exc}"
+    wb.properties.creator = str(info.get("Designed") or "")
+    wb.properties.keywords = _credit().KEYWORDS
     wb.save(out_path)
     return note
 
@@ -249,6 +251,14 @@ def find_soffice():
     return None
 
 
+def _credit():
+    try:
+        import credit
+    except ImportError:
+        from scripts import credit
+    return credit
+
+
 def to_pdf(xlsx_paths, out_dir):
     soffice = find_soffice()
     if not soffice:
@@ -258,6 +268,10 @@ def to_pdf(xlsx_paths, out_dir):
                        + [str(p) for p in xlsx_paths], check=True, capture_output=True, timeout=180)
     except (OSError, subprocess.SubprocessError) as exc:
         return f"PDF skipped: LibreOffice failed ({exc})."
+    for path in xlsx_paths:
+        pdf = Path(out_dir) / f"{Path(path).stem}.pdf"
+        if pdf.exists():
+            _credit().tag_pdf_file(pdf)
     return None
 
 

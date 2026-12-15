@@ -33,7 +33,11 @@ def pdf(pages, extra=b""):
 def kids(data):
     """Page objects in reading order, through the last xref section."""
     xref = int(re.findall(rb"startxref\s+(\d+)", data)[-1])
-    offset = int(re.search(rb"\n1 1\n(\d{10})", data[xref:]).group(1))
+    found = None
+    while not found:  # follow /Prev to the section that holds object 1
+        found = re.search(rb"\n1 1\n(\d{10})", data[xref:data.index(b"trailer", xref)])
+        xref = xref if found else int(re.search(rb"/Prev (\d+)", data[xref:]).group(1))
+    offset = int(found.group(1))
     body = data[offset:data.index(b"endobj", offset)]
     return [int(n) - 10 for n in re.findall(rb"(\d+) 0 R", body.split(b"/Kids")[1])]
 

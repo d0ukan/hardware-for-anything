@@ -6,14 +6,22 @@ the cover. For other EDA tools an exported PDF and the wanted page order are giv
 Pages are only re-ordered (the content stays byte for byte); design files are only read.
 """
 
+import contextlib
 import io
+import os
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 try:
+    from credit import tag_pdf, update_pdf
     from pinmap import _field, _items, _sexpr
 except ImportError:
+    from scripts.credit import tag_pdf, update_pdf
     from scripts.pinmap import _field, _items, _sexpr
+
+THEME = Path(__file__).resolve().parents[1] / "Hardware-Library" / "sheet-templates" / "hfa-colors.json"
 
 
 def _natural(text):
@@ -62,10 +70,6 @@ def kicad_order(root):
 
 def _reorder_plain(data, order):
     """Append a new page list as an incremental update; None if the PDF is not a simple one."""
-    start = re.search(rb"startxref\s+(\d+)\s+%%EOF\s*$", data)
-    trailer = data.rfind(b"trailer")
-    if not start or trailer < 0 or b"/Encrypt" in data[trailer:] or data[int(start.group(1)):][:4] != b"xref":
-        return None
     nodes = list(re.finditer(rb"(?<!\d)(\d+) 0 obj\s*(<<(?:(?!endobj).)*?/Type\s*/Pages\b.*?)\s*endobj", data, re.S))
     if len({n.group(1) for n in nodes}) != 1:
         return None  # nested page tree
@@ -77,15 +81,7 @@ def _reorder_plain(data, order):
     _check(order, len(pages))
     body = node.group(2)
     body = body[:kids.start(1)] + b" " + b" ".join(pages[i - 1] for i in order) + b" " + body[kids.end(1):]
-    entries = re.search(rb"<<(.*)>>", data[trailer:start.start()], re.S).group(1)
-    entries = re.sub(rb"/Prev\s+\d+", b"", entries)
-    number = node.group(1)
-    data += b"" if data.endswith(b"\n") else b"\n"
-    offset = len(data)
-    data += number + b" 0 obj\n" + body + b"\nendobj\n"
-    xref = len(data)
-    return (data + b"xref\n0 1\n0000000000 65535 f \n" + number + b" 1\n" + b"%010d 00000 n \n" % offset + b"trailer\n<<" + entries
-            + b"/Prev " + start.group(1) + b" >>\nstartxref\n%d\n%%%%EOF\n" % xref)
+    return update_pdf(data, {int(node.group(1)): body})
 
 
 def _check(order, count):
@@ -115,12 +111,35 @@ def reorder(data, order):
     return out.getvalue()
 
 
+@contextlib.contextmanager
+def standard_colors():
+    """Let kicad-cli use the repository color theme (SCH-14) without touching the user's KiCad settings."""
+    home = os.environ.get("KICAD_CONFIG_HOME")
+    bases = [Path(home)] if home else [Path(os.environ.get("APPDATA") or "~/.config").expanduser() / "kicad",
+                                       Path("~/Library/Preferences/kicad").expanduser()]
+    with tempfile.TemporaryDirectory(prefix="hfa-kicad-") as tmp:
+        for version in ("8.0", "9.0", "10.0", "11.0"):
+            colors = Path(tmp) / version / "colors"
+            colors.mkdir(parents=True)
+            shutil.copy(THEME, colors)
+            for base in bases:  # path variables, e.g. of the drawing sheet
+                if (base / version / "kicad_common.json").is_file():
+                    shutil.copy(base / version / "kicad_common.json", colors.parent)
+        os.environ["KICAD_CONFIG_HOME"] = tmp
+        try:
+            yield
+        finally:
+            os.environ.pop("KICAD_CONFIG_HOME")
+            if home:
+                os.environ["KICAD_CONFIG_HOME"] = home
+
+
 def kicad_pdf(cli, run, schematic, target):
     """Export the schematic with kicad-cli and put the sheets in page number order."""
     order = kicad_order(schematic)
-    # fixed colors on white, so the PDF does not depend on the user's KiCad theme (REL-05)
-    run([cli, "sch", "export", "pdf", "--theme", "_builtin_default", "--no-background-color",
-         "--output", str(target), str(schematic)])
-    if order != sorted(order):
-        target.write_bytes(reorder(target.read_bytes(), order))
+    with standard_colors():
+        run([cli, "sch", "export", "pdf", "--theme", THEME.stem, "--no-background-color",
+             "--output", str(target), str(schematic)])
+    data = target.read_bytes()
+    target.write_bytes(tag_pdf(reorder(data, order) if order != sorted(order) else data))
     return len(order)

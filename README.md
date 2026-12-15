@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.77 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.78 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -143,6 +143,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
 - **Only parts you can buy:** no NRND / Last Time Buy / EOL / Obsolete parts without your OK; stock is checked, written into the BOM (`Lifecycle`, `Stock`, `Checked`) and re-checked before G1; `check-bom` warns on risky parts (DFM-17, REV-20).
 - **Step by step, schematic then PCB:** the schematic ends with short PCB notes. If layout finds a schematic problem, the AI goes back to the schematic, fixes it, tells you what changed and why (and shows it for your OK if you chose the schematic check), gets it re-reviewed and continues the PCB (SCH-16, LAY-33).
+- **Schematics you can follow by eye** (SCH-10, SCH-11, SCH-18): straight wires, net names on their wire, fixed colors and font in every project, ICs drawn with their inner function.
 - **Standard schematic sheets:** every sheet uses the same template (A4 landscape, KiCad `.kicad_wks` in `Hardware-Library/sheet-templates/`) with a full title block (name, code, revision, variant, sheet x/y, date, designer, reviewer) and a fixed sheet order: cover → contents → block diagram → TOP LEVEL → power → regulators → MCU → interfaces → connectors → revision history (SCH-14, SCH-15, REV-18).
 
 ```mermaid
@@ -309,7 +310,7 @@ Section 04 (`rules/04-schematic-layout.md`):
 
 | Group | Rules | In short |
 | :--- | :--- | :--- |
-| Schematic | SCH-01…SCH-17 | Blocks, datasheets, power tree (PI), per-pin decoupling, SI preparation, constraint marking, 0 Ω / DNP options, user check, readability, diff pairs, sheet template and order, PCB notes |
+| Schematic | SCH-01…SCH-18 | Blocks, datasheets, power tree (PI), per-pin decoupling, SI preparation, constraint marking, 0 Ω / DNP options, user check, readability, diff pairs, sheet template and order, PCB notes |
 | General | LAY-01…LAY-07 | Decoupling, power traces, partitioning, reference plane, 45°, test points, silkscreen |
 | Placement | LAY-08…LAY-13, LAY-35 | Reference layout, placement order, input protection, switching loop, crystal, thermal, alignment; placement shown to you first, routing only after your OK |
 | Routing | LAY-14…LAY-24 | Routing order, net classes and IPC-2152, layer use, split planes, clock spacing (3W center-to-center), analog ground, power distribution, high voltage, pad entry/teardrops, shortest direct path, approved free-angle routing |
@@ -347,6 +348,8 @@ python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step R
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch
+python scripts/projectctl.py make-symbol Hardware/symbols.json --out Hardware/functional.kicad_sym
+python scripts/projectctl.py check-sch Hardware/board.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
 python scripts/projectctl.py check-release
@@ -399,7 +402,13 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 ![Block diagram example](docs/assets/block-diagram-example.svg)
 
-**Template credit:** drawings, BOM/PnP files and 3D renders made with these templates carry a tiny gray `TA2DOU d0ukan` (the template author). It is never on the board, in Gerber, STEP or CSV files.
+**Template credit:** drawings, BOM/PnP files and 3D renders made with these templates carry a tiny gray `TA2DOU d0ukan` (the template author), also in the file properties (PDF, XLSX, PNG). It is never on the board, in Gerber, STEP or CSV files.
+
+**`check-sch` (optional helper, KiCad):** finds steps in wires that should be straight, detours, net names that hang beside their wire, upside-down GND, text on text and empty IC boxes, with a fix for each.
+
+**`make-symbol` (KiCad):** draws IC symbols that show what is inside, so you need the datasheet less often:
+
+![IC symbols with their inner function](docs/assets/symbol-example.png)
 
 **`sch-pdf` (optional helper):** one schematic PDF with the cover first. KiCad always prints the root sheet first; this command exports with `kicad-cli` and puts the pages in page number order. For any other EDA tool give the exported PDF and the order: `sch-pdf file.pdf --order 2,3,1,4`. Some PDFs need `pip install pypdf`; the command says so.
 

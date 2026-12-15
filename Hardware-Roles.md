@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.77 |
+| **Version** | v1.78 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -61,7 +61,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **DES-09** — After approval, generate Gerber, drill, BOM, Pick & Place (PnP/CPL) and any other requested manufacturing outputs from the same design revision.
 - [ ] **DES-10** — In multi-PCB projects design the boards in separate native EDA areas, with a shared library and an approved interface table. Verify module/connector CAD fit; if requested, prepare the complete mechanical assembly. Create final manufacturing/CAD outputs only for the approved delivery scope and revision.
 - [ ] **DES-11** — Always make the ordered schematic PDF (SCH-08). After the schematic review PASS and after the PCB review PASS, if the user wants to check the design, export the draft PDF and PNG images to `Review/<rev>/` and show them (SCH-08, LAY-32).
-- [ ] **DES-12** — Draw a readable schematic on the standard sheet template in the fixed order (SCH-09…15).
+- [ ] **DES-12** — Draw a readable schematic on the standard sheet template in the fixed order, with functional symbols (SCH-09…15, SCH-18).
 - [ ] **DES-13** — Draw, name and route differential pairs as pairs and fill the pair table (SCH-13, DIF-09…11).
 - [ ] **DES-14** — Add drop-in alternates (DFM-14); handle user-supplied parts per INT-57 and DFM-16.
 - [ ] **DES-15** — Apply the silkscreen decisions without overlaps (PCB-17…21, LAY-30).
@@ -85,7 +85,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **REV-12** — If applicable, verify that the programming/flash/debug method, the approved connector, pin mapping, power and access requirements match the design. If no real hardware test was done, do not report it as complete.
 - [ ] **REV-13** — When reviewing through an MCP/EDA tool, use only read and check tools; do not change the design. In KiCad MCP use `KICAD_MCP_OPERATING_MODE=readonly`; in Altium MCP use only read tools such as `get_*`, `check_*`, `run_drc`, ERC, `preview_eco`, `compare_netlist`. In KiCad run `audit_via_nets` (if available) against via-net shifts.
 - [ ] **REV-14** — Check the output set (section 09): file names match project code/revision/variant, each variant has its own BOM and PnP, DNP parts are absent from PnP, `_ASSY.pdf` marks designators/Pin 1/DNP, alternates (DFM-14) are footprint/pinout compatible, silkscreen has no overlaps (LAY-30).
-- [ ] **REV-15** — Check that a human can read the schematic (SCH-09…12): real wires inside blocks, power symbols, no overlapping text, clear signal flow, room around many-pin parts (SCH-10; trace a few nets by eye from the PNG), ERC clean or explained, a net list that matches the drawing, and MCU pins that support their function (SCH-17). If it is hard to read, return REWORK even when it is electrically correct.
+- [ ] **REV-15** — Check that a human can read the schematic (SCH-09…12): real wires inside blocks, power symbols, no overlapping text, clear signal flow, straight wires and net names on their wire (`check-sch` result), functional ICs (SCH-18), room around many-pin parts (SCH-10; trace a few nets by eye from the PNG), ERC clean or explained, a net list that matches the drawing, and MCU pins that support their function (SCH-17). If it is hard to read, return REWORK even when it is electrically correct.
 - [ ] **REV-16** — For each user-supplied module or part (DFM-16, INT-57): the footprint matches the exact product the user buys (pinout, pitch, row spacing, Pin 1), the socket/header is stocked at the PCBA house, the part is DNP in the BOM (marked USER-SUPPLIED with its local source), omitted from the PnP, and the silkscreen shows orientation.
 - [ ] **REV-17** — For each differential pair: the schematic shows it as a pair with a note (SCH-13), the EDA recognizes it as a pair (DIF-09), it is routed coupled with constant spacing and symmetric vias (DIF-10), and the pair table (DIF-11) matches the board and the interface limits.
 - [ ] **REV-18** — Every schematic sheet uses the standard template with a complete title block and follows the fixed sheet order, also in the PDF: cover first, revision history last (SCH-14, SCH-15). The block diagram comes from `block-diagram` and matches TOP LEVEL (INT-26). A missing or wrong field (code, revision, sheet x/y) means REWORK.

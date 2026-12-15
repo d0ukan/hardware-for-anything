@@ -6,7 +6,7 @@
 
 **Model ve platformdan bağımsız, tekrarlanabilir donanım tasarım projesi; maliyet/performans dengesi proje hedefine göre seçilir.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.77 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.78 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -143,6 +143,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).
 - **Adım adım, önce şematik sonra PCB:** şematik kısa PCB notlarıyla biter. PCB sırasında şematik hatası bulunursa AI şematiğe döner, düzeltir, neyin neden değiştiğini sana anlatır (şematik kontrolü seçtiysen gösterip onayını bekler), Reviewer'a tekrar kontrol ettirir ve PCB'ye devam eder (SCH-16, LAY-33).
+- **Gözle takip edilen şematik** (SCH-10, SCH-11, SCH-18): düz hatlar, telinin üstünde net adları, her projede aynı renk ve font, içi fonksiyonel çizilmiş IC'ler.
 - **Standart şematik sayfaları:** her sayfa aynı şablonu kullanır (yatay A4, KiCad `.kicad_wks` `Hardware-Library/sheet-templates/` içinde); başlık kutusu eksiksizdir (ad, kod, revizyon, varyant, sayfa x/y, tarih, tasarlayan, kontrol eden) ve sayfa sırası sabittir: kapak → içindekiler → blok diyagram → TOP LEVEL → güç → regülatörler → MCU → arayüzler → konnektörler → revizyon geçmişi (SCH-14, SCH-15, REV-18).
 
 ```mermaid
@@ -309,7 +310,7 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 
 | Grup | Kurallar | Kısaca |
 | :--- | :--- | :--- |
-| Şematik | SCH-01…SCH-17 | Bloklar, datasheet, güç ağacı (PI), pin bazlı decoupling, SI hazırlığı, kısıt işaretleme, 0 Ω / DNP opsiyonu, kullanıcı kontrolü, okunurluk, diferansiyel çiftler, sayfa şablonu ve sırası |
+| Şematik | SCH-01…SCH-18 | Bloklar, datasheet, güç ağacı (PI), pin bazlı decoupling, SI hazırlığı, kısıt işaretleme, 0 Ω / DNP opsiyonu, kullanıcı kontrolü, okunurluk, diferansiyel çiftler, sayfa şablonu ve sırası |
 | Genel | LAY-01…LAY-07 | Decoupling, güç hattı, bölgeleme, referans düzlemi, 45°, test point, silkscreen |
 | Yerleşim | LAY-08…LAY-13, LAY-35 | Referans layout, yerleşim sırası, giriş koruması, switching döngüsü, kristal, termal, hizalama; önce yerleşim sana gösterilir, routing ancak senin onayınla |
 | Routing | LAY-14…LAY-24 | Routing sırası, net class ve IPC-2152, katman kullanımı, bölünmüş düzlem, clock aralığı (3W merkezden), analog GND, güç dağıtımı, yüksek gerilim, pad girişi/teardrop, en kısa doğrudan yol, onaylı free-angle |
@@ -347,6 +348,8 @@ python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step R
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch
+python scripts/projectctl.py make-symbol Hardware/symbols.json --out Hardware/functional.kicad_sym
+python scripts/projectctl.py check-sch Hardware/board.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
 python scripts/projectctl.py check-release
@@ -399,7 +402,13 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 ![Blok diyagram örneği](docs/assets/block-diagram-example.svg)
 
-**Şablon imzası:** bu şablonlarla üretilen çizimlerde, BOM/PnP dosyalarında ve 3D görüntülerde minik gri `TA2DOU d0ukan` yazar (şablonun yazarı). Kartın üstünde, Gerber, STEP ve CSV dosyalarında yoktur.
+**Şablon imzası:** bu şablonlarla üretilen çizimlerde, BOM/PnP dosyalarında ve 3D görüntülerde minik gri `TA2DOU d0ukan` yazar (şablonun yazarı); dosya özelliklerinde de vardır (PDF, XLSX, PNG). Kartın üstünde, Gerber, STEP ve CSV dosyalarında yoktur.
+
+**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları ve içi boş IC kutularını bulur; her biri için çözüm yazar.
+
+**`make-symbol` (KiCad):** IC'nin içini fonksiyonel gösteren semboller çizer, datasheet'e daha az bakarsın:
+
+![İçi fonksiyonel IC sembolleri](docs/assets/symbol-example.png)
 
 **`sch-pdf` (isteğe bağlı yardımcı):** kapakla başlayan tek şematik PDF'i. KiCad her zaman ana sayfayı başa koyar; bu komut `kicad-cli` ile çıkarır ve sayfaları numara sırasına dizer. Başka EDA aracında PDF'i ve sırayı ver: `sch-pdf dosya.pdf --order 2,3,1,4`. Bazı PDF'ler `pip install pypdf` ister; komut bunu söyler.
 

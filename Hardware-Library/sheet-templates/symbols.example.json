@@ -1,0 +1,46 @@
+[
+  {
+    "name": "EXAMPLE-BUCK", "ref": "U", "size": [14, 9],
+    "description": "Example only: synchronous buck converter",
+    "left": [[1, "1", "VIN", "power_in"], [4, "2", "EN", "input"], [7, "3", "FB", "input"]],
+    "right": [[4, "4", "SW", "power_out"]],
+    "bottom": [[10, "5", "GND", "power_in"]],
+    "inside": {
+      "CTRL": {"kind": "box", "text": "PWM", "at": [7, 4], "size": [2, 4]},
+      "EA": {"kind": "amp", "text": "0.6 V ref", "at": [4, 6.5]},
+      "HS": {"kind": "nmos", "at": [10, 2.5]},
+      "LS": {"kind": "nmos", "at": [10, 5.5]}
+    },
+    "links": [["VIN", "HS.d", "hv"], ["HS.s", "LS.d"], ["SW", "HS.s", "hv"], ["LS.s", "GND"], ["EN", "CTRL.l4"],
+              ["FB", "EA.-"], ["EA.out", "CTRL.b7", "hv"], ["CTRL.r2.5", "HS.g"], ["CTRL.r5.5", "LS.g"]],
+    "data": ["4.5-36 V in, 2 A", "fsw 1.1 MHz"]
+  },
+  {
+    "name": "EXAMPLE-CAN", "ref": "U", "size": [14, 8],
+    "description": "Example only: CAN transceiver",
+    "left": [[2, "1", "TXD", "input"], [5, "4", "RXD", "output"], [7, "8", "STB", "input"]],
+    "right": [[2, "7", "CANH", "bidirectional"], [5, "6", "CANL", "bidirectional"]],
+    "top": [[11, "3", "VCC", "power_in"]],
+    "bottom": [[11, "2", "GND", "power_in"]],
+    "inside": {
+      "TX": {"kind": "buffer", "at": [5, 2]},
+      "RX": {"kind": "buffer", "at": [5, 5], "flip": true},
+      "BUS": {"kind": "box", "text": "CAN", "at": [8.5, 3.5], "size": [2, 4]}
+    },
+    "links": [["TXD", "TX.in"], ["TX.out", "BUS.l2"], ["BUS.r2", "CANH"], ["RXD", "RX.out"], ["RX.in", "BUS.l5"], ["BUS.r5", "CANL"]],
+    "data": ["5 Mbit/s, 5 V", "STB high = standby"]
+  },
+  {
+    "name": "EXAMPLE-LOADSWITCH", "ref": "U", "size": [12, 6],
+    "description": "Example only: load switch with P-channel FET",
+    "left": [[1, "1", "IN", "power_in"], [4, "3", "ON", "input"]],
+    "right": [[1, "5", "OUT", "power_out"]],
+    "bottom": [[4, "2", "GND", "power_in"]],
+    "inside": {
+      "SW": {"kind": "switch", "at": [7, 1]},
+      "DRV": {"kind": "box", "text": "Driver", "at": [7, 3.5], "size": [4, 2]}
+    },
+    "links": [["IN", "SW.l"], ["SW.r", "OUT"], ["ON", "DRV.l4"], ["DRV.t7", "SW.ctrl"]],
+    "data": ["1.2-5.5 V, 2 A, 30 mOhm"]
+  }
+]

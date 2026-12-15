@@ -14,7 +14,9 @@ autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-
 pinmap writes the firmware pin table
 and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen text on a KiCad
 board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF with the cover
-first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26). They never change design files.
+first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26).
+check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws ICs with their
+inner function (SCH-18). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -959,6 +961,17 @@ def build_parser():
     p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
+    p = sub.add_parser("check-sch", parents=[common], help="Readability check of KiCad schematic sheets (SCH-10, SCH-11, SCH-18)")
+    p.add_argument("sheet", type=Path, help="Root .kicad_sch (sheets below it are checked too)")
+    p.add_argument("--only", action="store_true", help="Check this sheet only")
+    p.add_argument("--ignore", default="", help="Parts whose empty box is fine (MCU, FPGA), e.g. U1,U4")
+
+    p = sub.add_parser("make-symbol", parents=[common], help="Draw KiCad symbols that show the inner function of the IC (SCH-18)")
+    p.add_argument("source", type=Path, nargs="+",
+                   help="JSON, see Hardware-Library/sheet-templates/symbols.example.json")
+    p.add_argument("--out", type=Path, required=True, help="Library to write, e.g. Hardware/functional.kicad_sym")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing library")
+
     p = sub.add_parser("block-diagram", parents=[common],
                        help="Draw the block diagram in the fixed style: SVG, PNG and KiCad sheet (INT-26)")
     p.add_argument("source", type=Path, help="JSON, see Hardware-Library/sheet-templates/block-diagram.example.json")
@@ -1165,6 +1178,48 @@ def check_silk(args):
     return 0
 
 
+def check_sch(args):
+    """Schematic readability (SCH-10, SCH-11, SCH-18)."""
+    schcheck = _import("schcheck")
+    ignore = {s.strip() for s in args.ignore.split(",")}
+    try:
+        sheets = schcheck.check(args.sheet, args.only)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    total = 0
+    for name, problems, notes in sheets:
+        problems = [p for p in problems if not (p[1] == "empty box" and p[0] in ignore)]
+        total += len(problems)
+        if problems or notes:
+            print(f"{name}:")
+        for note in notes:
+            print(f"  NOTE: {note}")
+        for where, what, fix in problems:
+            print(f"  {where}: {what} -> {fix}")
+    if total:
+        print(f"SCH: {total} places are hard to read. Fix them, then run again and ERC, and look at the sheet.")
+        return 1
+    print(f"SCH OK: {len(sheets)} sheets. Still run ERC and look at each sheet (SCH-12).")
+    return 0
+
+
+def make_symbol(args):
+    """Write a KiCad library with functional symbols (SCH-18)."""
+    if args.out.suffix != ".kicad_sym":
+        raise InputError("--out needs a .kicad_sym file name.")
+    if args.out.exists() and not args.force:
+        raise InputError(f"Already there: {args.out.name}. Use --force to overwrite.")
+    try:
+        text, names = _import("symbolbox").library(args.source)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise InputError(str(exc)) from exc
+    print(f"WROTE: {args.out} ({', '.join(names)})")
+    print("Next: check every pin number, name and type against the datasheet, look at the symbol (kicad-cli sym export svg).")
+    return 0
+
+
 def block_diagram(args, state):
     """Write <prefix>_BLOCK.svg/.png and, if asked, the KiCad block diagram sheet."""
     blockdiagram = _import("blockdiagram")
@@ -1209,7 +1264,7 @@ def sch_pdf(args, state):
                 raise ValueError("Give the page order for a PDF, e.g. --order 2,3,1,4,5.")
             data = schpdf.reorder(args.source.read_bytes(), [int(n) for n in args.order.split(",")])
             out.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            target.write_bytes(schpdf.tag_pdf(data))
         else:
             cli = release_export.find_kicad_cli()
             if not cli:
@@ -1338,6 +1393,10 @@ def main(argv=None):
             return sch_pdf(args, state)
         if cmd == "check-silk":
             return check_silk(args)
+        if cmd == "check-sch":
+            return check_sch(args)
+        if cmd == "make-symbol":
+            return make_symbol(args)
         if cmd == "pinmap":
             return pinmap_cmd(args, state)
 

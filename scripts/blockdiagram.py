@@ -565,6 +565,7 @@ def to_png(page, drawing, info, path, logo=None, scale=8):
     """PNG through Pillow; returns a note instead when Pillow or a font is missing."""
     try:
         from PIL import Image, ImageDraw, ImageFont
+        from PIL.PngImagePlugin import PngInfo
     except ImportError:
         return "PNG skipped: needs Pillow (pip install pillow)."
     fonts = {}
@@ -609,7 +610,9 @@ def to_png(page, drawing, info, path, logo=None, scale=8):
             picture.thumbnail((int(logo_box.w * scale), int(logo_box.h * scale)))
             image.paste(picture, (int((logo_box.x + logo_box.w) * scale) - picture.width,
                                   int(logo_box.y * scale)), picture)
-    image.save(path, dpi=(scale * 25.4, scale * 25.4))
+    tag = PngInfo()
+    tag.add_text("Template", CREDIT)
+    image.save(path, dpi=(scale * 25.4, scale * 25.4), pnginfo=tag)
     return None
 
 

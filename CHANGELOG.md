@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.78 — 2026-12-15
+
+- SCH-10/11: straight wires, series parts in one line, net names on their own wire, one font. New `projectctl.py check-sch` finds the faults in KiCad sheets and names the fix.
+- SCH-14: fixed schematic colors in every project (`hfa-colors.json`); `sch-pdf` applies them without touching the user's KiCad settings.
+- SCH-18 (new): ICs show their inner function, discrete parts their real symbol. New `projectctl.py make-symbol` draws such KiCad symbols from a short JSON file.
+- REL-05: the template credit is also written to the PDF, XLSX and PNG properties.
+
 ## v1.77 — 2026-12-15
 
 - INT-26: the block diagram is no longer drawn by hand. New `projectctl.py block-diagram` draws it from a short JSON file in one fixed style (SVG, PNG, KiCad sheet) and refuses loose, crossing or unlabeled arrows and long texts. `scripts/blockdiagram.py`, example input and picture.

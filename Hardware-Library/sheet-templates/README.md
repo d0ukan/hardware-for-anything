@@ -47,6 +47,24 @@ Input: [block-diagram.example.json](block-diagram.example.json). The style is fi
 - Colors: power red · control blue · communication green · RF purple · sensor/analog yellow · memory gray · electromechanical teal · connector white with a black bar. Legend always at the bottom.
 - `kind` sets the color, `rails` the supply tags, `side` (`left`/`right`, optional) the place; signal `type` is `bus`, `control`, `analog` or `rf`, with `"both": true/false` for the arrow direction.
 
+## Colors and font (SCH-11, SCH-14)
+
+[hfa-colors.json](hfa-colors.json) is the KiCad color theme for every project. `sch-pdf` uses it without touching your KiCad settings. To see the same colors in the editor, copy it to `%APPDATA%\kicad\<version>\colors\` (Linux `~/.config/kicad/<version>/colors/`, macOS `~/Library/Preferences/kicad/<version>/colors/`), then Preferences → Schematic Editor → Colors → "HFA Standard".
+
+| Wire | Net name | Sheet port | Global label | Part, pin, reference | Value, pin number | Note | No connect |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| `#15803D` | `#1D4ED8` | `#C2410C` | `#7C3AED` | `#1F2937` | `#5B6572` | `#0E7490` | `#B42318` |
+
+Font: the EDA's own standard font, 1.27 mm.
+
+## Functional IC symbols (SCH-18)
+
+Input: [symbols.example.json](symbols.example.json) (buck, CAN transceiver, load switch; examples, not real parts). Grid 1 unit = 2.54 mm, x to the right, y down from the top left corner of the body.
+
+- Pins per side: `[position, "number", "name", "type"]`. `inside`: `box` (with `text`, `size`), `nmos`, `pmos`, `diode`, `zener`, `res`, `cap`, `switch`, `amp`, `buffer`, `inverter`; `at` is the center, `flip` mirrors it.
+- `links` join pin names and ports: `HS.d`, `EA.out`, `CTRL.l4` (box, left side, row 4; also `r`, `t`, `b`). Straight, or with `"hv"`, `"vh"` or the column of the vertical piece.
+- Crossing lines, long texts and overlaps are refused with a hint.
+
 ## Altium Designer
 
 Use a sheet template with the same fields: `Title`, `Revision`, `Date`, `DocumentNumber` (project code), `Variant`, `DrawnBy`, `CheckedBy`, `SheetNumber`/`SheetTotal`. Set them in Project Options → Parameters so every sheet shows the same values.
