@@ -121,15 +121,15 @@ In a multi-PCB project, record each board's properties by board ID. For full ass
 
 ## Architecture and design decisions
 
-Block diagram (INT-26, MGR-18):
+Block diagram (INT-26, MGR-18): source `Hardware/block-diagram.json`, drawn by `projectctl.py block-diagram`. Only without Python, use this instead:
 
 ```mermaid
 flowchart LR
     PWR["Power input<br/>TBD"] -->|"TBD V · TBD A"| REG["Regulator<br/>TBD"] -->|"TBD V · TBD A"| MCU["Main IC<br/>TBD"]
     MCU <-->|"interface TBD"| IO["Interface / sensor<br/>TBD"]
-    classDef power fill:#fde2e1,stroke:#b42318,color:#111
-    classDef ctrl fill:#dbeafe,stroke:#1d4ed8,color:#111
-    classDef io fill:#dcfce7,stroke:#15803d,color:#111
+    classDef power fill:#FDE8E6,stroke:#b42318,color:#111
+    classDef ctrl fill:#E3EEFF,stroke:#1d4ed8,color:#111
+    classDef io fill:#E2F5EA,stroke:#15803d,color:#111
     class PWR,REG power
     class MCU ctrl
     class IO io

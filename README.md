@@ -6,7 +6,7 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.76 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.77 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -133,7 +133,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Publish only your project:** before your project's first commit the AI adds `project/project.gitignore` so the template files stay out of your repository (AI-12).
 - **Quick, balanced or detailed start** (INT-60): quick asks about 7 topics; balanced (default) adds what you will see on the board (connectors, LEDs, layers, mounting, silkscreen …); detailed asks everything that applies. What is not asked comes as one table of defaults you can change; safety questions are never skipped.
 - **Assembly and packages asked first** (INT-18, INT-59): hand soldering, stencil or PCBA; then, as multiple choice, the smallest passive size (01005 … 1206, THT) and the allowed IC packages (leaded, QFN, LGA, BGA, THT).
-- **Block diagram you can check** (INT-26): colored blocks with main parts, voltage and current on power arrows, interface on signal arrows; you approve it before the schematic starts.
+- **Block diagram you can read at a glance** (INT-26): power path, rails, main IC, communication, sensors, RF, electromechanical parts and connectors, always in the same layout and colors. A script draws it, so there are no loose or crossing arrows. You approve it before the schematic starts.
 - **Simulation where it pays off** (VER-08): the AI offers to simulate risky blocks (power, filter, stability, RF) with LTspice/ngspice, and openEMS in RF / high-speed projects; it installs what is missing after your yes, or gives you the circuit for TINA-TI and similar tools ([MCP-SETUP.md](MCP-SETUP.md)).
 - **Pin map for firmware** (SCH-17): a pin table and a C header (`_pins.h`) from the netlist, not from memory.
 - **First test together** (VER-09): when the boards arrive the AI guides you step by step, what to measure and what to expect.
@@ -346,6 +346,7 @@ python scripts/projectctl.py export-pnp Review/R01/board-pos.csv --bom Manufactu
 python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step Review/R01/board.step --sch Review/R01/sch.pdf
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
+python scripts/projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
 python scripts/projectctl.py check-release
@@ -393,6 +394,12 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers.
 
 **`check-silk` (optional helper, KiCad boards):** finds silkscreen text on pads, under parts, on other text, at the board edge, on bare copper or closer to another part, and gives a free position for each designator in your PCB-20 order. It only reads the `.kicad_pcb`. Text sizes are estimated, so DRC and a render stay the final check.
+
+**`block-diagram`:** draws the block diagram from a short JSON list as SVG, PNG (needs `pip install pillow`) and a KiCad sheet. Other EDA tools use the SVG or PNG.
+
+![Block diagram example](docs/assets/block-diagram-example.svg)
+
+**Template credit:** drawings, BOM/PnP files and 3D renders made with these templates carry a tiny gray `TA2DOU d0ukan` (the template author). It is never on the board, in Gerber, STEP or CSV files.
 
 **`sch-pdf` (optional helper):** one schematic PDF with the cover first. KiCad always prints the root sheet first; this command exports with `kicad-cli` and puts the pages in page number order. For any other EDA tool give the exported PDF and the order: `sch-pdf file.pdf --order 2,3,1,4`. Some PDFs need `pip install pypdf`; the command says so.
 

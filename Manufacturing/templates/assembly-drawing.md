@@ -14,3 +14,5 @@ Draftsman-style PDF. Use Draftsman in Altium, a PDF plot of the Fab layer + draw
 - [ ] Special assembly notes (e.g. hand-soldered parts, coating/staking areas)
 
 This drawing is required if designators are hidden on the silkscreen (PCB-20).
+
+<sub><sup>TA2DOU d0ukan</sup></sub>

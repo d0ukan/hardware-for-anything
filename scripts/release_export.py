@@ -277,6 +277,14 @@ def _schpdf():
     return schpdf
 
 
+def _credit():
+    try:
+        import credit
+    except ImportError:
+        from scripts import credit
+    return credit
+
+
 def find_kicad_cli():
     path = shutil.which("kicad-cli")
     if path:
@@ -320,6 +328,7 @@ def kicad_export(pcb, sch, work, renders=True):
                 try:  # KiCad 9+
                     _run([cli, "pcb", "render", *args, "--quality", "high", "--width", "1920", "--height", "1080",
                           "--output", str(png), str(pcb)])
+                    _credit().stamp_image(png)
                     found[role] = png
                 except RuntimeError:
                     notes.append("3D renders skipped: needs KiCad 9+ (kicad-cli pcb render).")

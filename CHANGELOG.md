@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.77 — 2026-12-15
+
+- INT-26: the block diagram is no longer drawn by hand. New `projectctl.py block-diagram` draws it from a short JSON file in one fixed style (SVG, PNG, KiCad sheet) and refuses loose, crossing or unlabeled arrows and long texts. `scripts/blockdiagram.py`, example input and picture.
+- SCH-15: TOP LEVEL uses the same block names and arrangement as the block diagram.
+- REL-05: same look for every export in every project; the schematic PDF always uses fixed colors on white. Tiny template credit `TA2DOU d0ukan` on drawings, BOM/PnP footers and 3D renders, never on the board or in Gerber, STEP or CSV.
+
 ## v1.76 — 2026-12-15
 
 - SCH-08: a single PDF of the whole schematic is always made and given to the user after the schematic review.

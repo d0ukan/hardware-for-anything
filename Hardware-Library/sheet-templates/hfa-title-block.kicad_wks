@@ -19,4 +19,5 @@
   (tbtext "Checked: ${COMMENT4}" (name "") (pos 48 6) (justify left))
   (tbtext "Date: ${ISSUE_DATE}" (name "") (pos 98 2) (justify left))
   (tbtext "${COMPANY}" (name "") (pos 48 2) (justify left))
+  (tbtext "TA2DOU d0ukan" (name "") (pos 1 0.8 lbcorner) (font (size 0.7 0.7) (color 168 174 184 1)) (justify left) (comment "Template credit (REL-05)"))
 )

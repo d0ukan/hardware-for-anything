@@ -14,7 +14,7 @@ autorouter on a Specctra .dsn exported by any EDA tool and writes the .ses (LAY-
 pinmap writes the firmware pin table
 and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen text on a KiCad
 board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF with the cover
-first (SCH-15). They never change design files.
+first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -959,6 +959,17 @@ def build_parser():
     p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
+    p = sub.add_parser("block-diagram", parents=[common],
+                       help="Draw the block diagram in the fixed style: SVG, PNG and KiCad sheet (INT-26)")
+    p.add_argument("source", type=Path, help="JSON, see Hardware-Library/sheet-templates/block-diagram.example.json")
+    p.add_argument("--kicad", type=Path, metavar="SHEET", help="Also write it as this .kicad_sch sheet")
+    p.add_argument("--variant", help="Variant letter for the file prefix")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--logo", type=Path, help="User's logo for the title box (PNG/JPG)")
+    p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE",
+                   help='Title box field, repeatable: "Designed=Dogu", "Checked=…", "Date=2026-11-30"')
+    p.add_argument("--force", action="store_true", help="Overwrite existing files")
+
     p = sub.add_parser("sch-pdf", parents=[common],
                        help="One schematic PDF in sheet order, cover first (SCH-08, SCH-15)")
     p.add_argument("source", type=Path, help="KiCad root .kicad_sch, or a schematic PDF from any EDA tool")
@@ -1154,6 +1165,37 @@ def check_silk(args):
     return 0
 
 
+def block_diagram(args, state):
+    """Write <prefix>_BLOCK.svg/.png and, if asked, the KiCad block diagram sheet."""
+    blockdiagram = _import("blockdiagram")
+    out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
+    svg = out / f"{output_name(state, args.variant)}_BLOCK.svg"
+    png = svg.with_suffix(".png")
+    if args.kicad and args.kicad.suffix != ".kicad_sch":
+        raise InputError("--kicad needs a .kicad_sch file name.")
+    existing = [p.name for p in (svg, png, args.kicad) if p and p.exists()]
+    if existing and not args.force:
+        raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
+    try:
+        page, drawing = blockdiagram.layout(blockdiagram.load(args.source))
+        info = {k: str(v) for k, v in _header_info(args, state).items() if v}
+        out.mkdir(parents=True, exist_ok=True)
+        svg.write_text(blockdiagram.to_svg(page, drawing, info, args.logo), encoding="utf-8")
+        note = blockdiagram.to_png(page, drawing, info, png, args.logo)
+        if args.kicad:
+            args.kicad.parent.mkdir(parents=True, exist_ok=True)
+            args.kicad.write_text(blockdiagram.to_kicad(page, drawing, info), encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for path in (svg, None if note else png, args.kicad):
+        if path:
+            print(f"WROTE: {path}")
+    if note:
+        print(f"NOTE: {note}")
+    print(f"Next: look at it ({page}), show it to the user and ask if the architecture is right (INT-26).")
+    return 0
+
+
 def sch_pdf(args, state):
     """Write Review/<rev>/<prefix>_SCH-draft.pdf with the sheets in SCH-15 order."""
     schpdf, release_export = _import("schpdf"), _import("release_export")
@@ -1290,6 +1332,8 @@ def main(argv=None):
             return collect_outputs(args, state, manufacturing)
         if cmd == "autoroute":
             return autoroute_cmd(args)
+        if cmd == "block-diagram":
+            return block_diagram(args, state)
         if cmd == "sch-pdf":
             return sch_pdf(args, state)
         if cmd == "check-silk":

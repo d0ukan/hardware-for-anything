@@ -17,3 +17,5 @@
 | Special requests (edge plating, castellation, impedance coupon, etc.) | None / |
 
 Values must match the G0.5 decisions in `Project-README.md`.
+
+<sub><sup>TA2DOU d0ukan</sup></sub>

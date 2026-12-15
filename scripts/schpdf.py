@@ -118,7 +118,9 @@ def reorder(data, order):
 def kicad_pdf(cli, run, schematic, target):
     """Export the schematic with kicad-cli and put the sheets in page number order."""
     order = kicad_order(schematic)
-    run([cli, "sch", "export", "pdf", "--output", str(target), str(schematic)])
+    # fixed colors on white, so the PDF does not depend on the user's KiCad theme (REL-05)
+    run([cli, "sch", "export", "pdf", "--theme", "_builtin_default", "--no-background-color",
+         "--output", str(target), str(schematic)])
     if order != sorted(order):
         target.write_bytes(reorder(target.read_bytes(), order))
     return len(order)

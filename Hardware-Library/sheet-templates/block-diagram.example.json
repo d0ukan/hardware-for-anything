@@ -1,0 +1,42 @@
+{
+  "main": "U1",
+  "blocks": {
+    "J1": {"name": "USB-C", "part": "power + data", "kind": "connector"},
+    "BT1": {"name": "Li-ion cell", "part": "1S 2000 mAh", "kind": "connector"},
+    "U2": {"name": "Charger + path", "part": "BQ24075", "kind": "power"},
+    "U3": {"name": "Buck 3.3 V", "part": "TPS62840", "kind": "power"},
+    "U4": {"name": "Boost 5 V", "part": "TPS61023", "kind": "power"},
+    "U1": {"name": "MCU", "part": "ESP32-S3", "kind": "control", "rails": ["3V3"]},
+    "U5": {"name": "Temp / humidity", "part": "SHT45", "kind": "sensor", "rails": ["3V3"]},
+    "U6": {"name": "Current sense", "part": "INA226", "kind": "sensor", "rails": ["3V3"]},
+    "SW1": {"name": "Buttons", "part": "user, reset", "kind": "electromech"},
+    "K1": {"name": "Relay + driver", "part": "5 V coil", "kind": "electromech", "rails": ["5V"]},
+    "J4": {"name": "Load terminal", "part": "24 V 5 A", "kind": "connector"},
+    "U7": {"name": "CAN transceiver", "part": "TCAN332", "kind": "comm", "rails": ["3V3"]},
+    "J2": {"name": "CAN bus", "part": "M12 5-pin", "kind": "connector"},
+    "U8": {"name": "Flash", "part": "16 MB", "kind": "storage", "rails": ["3V3"]},
+    "J3": {"name": "Antenna", "part": "u.FL", "kind": "connector"}
+  },
+  "power": [
+    {"from": "J1", "to": "U2", "label": "5 V · 3 A"},
+    {"from": "BT1", "to": "U2", "label": "3.7 V"},
+    {"from": "U2", "to": "U3", "label": "VSYS · 1 A"},
+    {"from": "U2", "to": "U4", "label": "VSYS · 1 A"}
+  ],
+  "rails": {
+    "3V3": {"from": "U3", "max": "750 mA"},
+    "5V": {"from": "U4", "max": "500 mA"}
+  },
+  "signals": [
+    {"from": "U1", "to": "U5", "label": "I2C 400 kHz", "type": "bus"},
+    {"from": "U1", "to": "U6", "label": "I2C 400 kHz", "type": "bus"},
+    {"from": "SW1", "to": "U1", "label": "GPIO", "type": "control"},
+    {"from": "U1", "to": "K1", "label": "GPIO", "type": "control"},
+    {"from": "K1", "to": "J4", "label": "Contact", "type": "control"},
+    {"from": "U1", "to": "U7", "label": "CAN TX/RX", "type": "bus"},
+    {"from": "U7", "to": "J2", "label": "CAN 120 Ω diff", "type": "bus"},
+    {"from": "U1", "to": "U8", "label": "Quad SPI", "type": "bus"},
+    {"from": "U1", "to": "J3", "label": "2.4 GHz 50 Ω", "type": "rf"},
+    {"from": "J1", "to": "U1", "label": "USB 2.0 90 Ω diff", "type": "bus"}
+  ]
+}

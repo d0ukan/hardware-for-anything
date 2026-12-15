@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.76 |
+| **Version** | v1.77 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -88,7 +88,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **REV-15** — Check that a human can read the schematic (SCH-09…12): real wires inside blocks, power symbols, no overlapping text, clear signal flow, room around many-pin parts (SCH-10; trace a few nets by eye from the PNG), ERC clean or explained, a net list that matches the drawing, and MCU pins that support their function (SCH-17). If it is hard to read, return REWORK even when it is electrically correct.
 - [ ] **REV-16** — For each user-supplied module or part (DFM-16, INT-57): the footprint matches the exact product the user buys (pinout, pitch, row spacing, Pin 1), the socket/header is stocked at the PCBA house, the part is DNP in the BOM (marked USER-SUPPLIED with its local source), omitted from the PnP, and the silkscreen shows orientation.
 - [ ] **REV-17** — For each differential pair: the schematic shows it as a pair with a note (SCH-13), the EDA recognizes it as a pair (DIF-09), it is routed coupled with constant spacing and symmetric vias (DIF-10), and the pair table (DIF-11) matches the board and the interface limits.
-- [ ] **REV-18** — Every schematic sheet uses the standard template with a complete title block and follows the fixed sheet order, also in the PDF: cover first, revision history last (SCH-14, SCH-15). A missing or wrong field (code, revision, sheet x/y) means REWORK.
+- [ ] **REV-18** — Every schematic sheet uses the standard template with a complete title block and follows the fixed sheet order, also in the PDF: cover first, revision history last (SCH-14, SCH-15). The block diagram comes from `block-diagram` and matches TOP LEVEL (INT-26). A missing or wrong field (code, revision, sheet x/y) means REWORK.
 - [ ] **REV-19** — PCB review: the layout follows the PCB notes (SCH-16). After a schematic change during layout (LAY-33), review only the changed schematic area and its PCB update, and check the user was informed.
 - [ ] **REV-20** — BOM stock and lifecycle (DFM-17): every fitted part has `Lifecycle`, `Stock` and a recent `Checked` date; no NRND/LTB/EOL/Obsolete part without "user approved"; else REWORK.
 - [ ] **REV-21** — PCB checks: silk not on pads, mask openings, parts or other text and each designator next to its own part (LAY-30, `check-silk` result or zoomed images), every part has a 3D model (LAY-34), part-to-edge and part-to-part distances (PCB-23, PCB-24), via tenting and sizes as approved (PCB-25), designators in one style and LED labels (LAY-30, PCB-19/20), test points grouped, aligned and labelled (LAY-06), polygons and islands (GND-08, PCB-27); else REWORK.

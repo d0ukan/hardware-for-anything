@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm" font-family="Arial, Helvetica, sans-serif">
+<rect width="297" height="210" fill="#FFFFFF"/>
+<text x="12.00" y="17.80" font-size="5.03" fill="#1F2937" text-anchor="start" font-weight="700">BLOCK DIAGRAM</text>
+<rect x="12.00" y="22.00" width="273.00" height="49.50" rx="0.8" fill="none" stroke="#C4CAD4" stroke-width="0.2"/>
+<text x="15.00" y="26.25" font-size="2.37" fill="#5B6472" text-anchor="start" font-weight="700">POWER</text>
+<polyline points="49.42,41.50 94.82,41.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="96.58,41.50 94.38,40.58 94.38,42.42" fill="#B42318"/>
+<text x="73.00" y="40.45" font-size="2.37" fill="#1F2937" text-anchor="middle">5 V · 3 A</text>
+<polyline points="49.42,61.00 53.92,61.00 53.92,46.50 94.82,46.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="96.58,46.50 94.38,45.58 94.38,47.42" fill="#B42318"/>
+<text x="75.25" y="45.45" font-size="2.37" fill="#1F2937" text-anchor="middle">3.7 V</text>
+<polyline points="129.51,44.00 132.51,44.00 132.51,35.50 176.52,35.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="178.28,35.50 176.08,34.58 176.08,36.42" fill="#B42318"/>
+<text x="155.40" y="34.45" font-size="2.37" fill="#1F2937" text-anchor="middle">VSYS · 1 A</text>
+<polyline points="129.51,44.00 132.51,44.00 132.51,52.50 176.52,52.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="178.28,52.50 176.08,51.58 176.08,53.42" fill="#B42318"/>
+<text x="155.40" y="51.45" font-size="2.37" fill="#1F2937" text-anchor="middle">VSYS · 1 A</text>
+<polyline points="206.28,35.50 239.52,35.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="241.28,35.50 239.08,34.58 239.08,36.42" fill="#B42318"/>
+<polyline points="206.28,52.50 239.52,52.50" fill="none" stroke="#C2410C" stroke-width="0.7"/>
+<polygon points="241.28,52.50 239.08,51.58 239.08,53.42" fill="#C2410C"/>
+<rect x="16.00" y="37.50" width="33.42" height="13.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="16.00" y="37.50" width="1.60" height="13.00" rx="0.8" fill="#1F2937"/>
+<text x="33.51" y="43.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">USB-C</text>
+<text x="33.51" y="46.95" font-size="2.37" fill="#5B6472" text-anchor="middle">J1 · power + data</text>
+<rect x="96.58" y="37.50" width="32.93" height="13.00" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.45"/>
+<text x="113.05" y="43.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Charger + path</text>
+<text x="113.05" y="46.95" font-size="2.37" fill="#5B6472" text-anchor="middle">U2 · BQ24075</text>
+<rect x="16.00" y="54.50" width="33.42" height="13.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="16.00" y="54.50" width="1.60" height="13.00" rx="0.8" fill="#1F2937"/>
+<text x="33.51" y="60.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Li-ion cell</text>
+<text x="33.51" y="63.95" font-size="2.37" fill="#5B6472" text-anchor="middle">BT1 · 1S 2000 mAh</text>
+<rect x="178.28" y="29.00" width="28.00" height="13.00" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.45"/>
+<text x="192.28" y="34.50" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Buck 3.3 V</text>
+<text x="192.28" y="38.45" font-size="2.37" fill="#5B6472" text-anchor="middle">U3 · TPS62840</text>
+<rect x="178.28" y="46.00" width="28.00" height="13.00" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.45"/>
+<text x="192.28" y="51.50" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Boost 5 V</text>
+<text x="192.28" y="55.45" font-size="2.37" fill="#5B6472" text-anchor="middle">U4 · TPS61023</text>
+<rect x="241.28" y="32.25" width="23.30" height="6.50" rx="0.8" fill="#B42318"/>
+<text x="252.93" y="36.35" font-size="2.37" fill="#FFFFFF" text-anchor="middle" font-weight="700">3V3  750 mA</text>
+<rect x="241.28" y="49.25" width="21.59" height="6.50" rx="0.8" fill="#C2410C"/>
+<text x="252.08" y="53.35" font-size="2.37" fill="#FFFFFF" text-anchor="middle" font-weight="700">5V  500 mA</text>
+<rect x="12.00" y="75.50" width="273.00" height="91.00" rx="0.8" fill="none" stroke="#C4CAD4" stroke-width="0.2"/>
+<text x="15.00" y="79.75" font-size="2.37" fill="#5B6472" text-anchor="start" font-weight="700">SYSTEM</text>
+<polyline points="105.86,92.00 125.84,92.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="127.60,92.00 125.40,91.08 125.40,92.92" fill="#1D4ED8"/>
+<polygon points="104.10,92.00 106.30,91.08 106.30,92.92" fill="#1D4ED8"/>
+<text x="115.85" y="90.95" font-size="2.37" fill="#1F2937" text-anchor="middle">I2C 400 kHz</text>
+<polyline points="105.86,114.00 125.84,114.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="127.60,114.00 125.40,113.08 125.40,114.92" fill="#1D4ED8"/>
+<polygon points="104.10,114.00 106.30,113.08 106.30,114.92" fill="#1D4ED8"/>
+<text x="115.85" y="112.95" font-size="2.37" fill="#1F2937" text-anchor="middle">I2C 400 kHz</text>
+<polyline points="104.10,134.00 125.84,134.00" fill="none" stroke="#475467" stroke-width="0.4"/>
+<polygon points="127.60,134.00 125.40,133.08 125.40,134.92" fill="#475467"/>
+<text x="115.85" y="132.95" font-size="2.37" fill="#1F2937" text-anchor="middle">GPIO</text>
+<polyline points="105.86,154.00 127.60,154.00" fill="none" stroke="#475467" stroke-width="0.4"/>
+<polygon points="104.10,154.00 106.30,153.08 106.30,154.92" fill="#475467"/>
+<text x="115.85" y="152.95" font-size="2.37" fill="#1F2937" text-anchor="middle">GPIO</text>
+<polyline points="52.15,154.00 68.02,154.00" fill="none" stroke="#475467" stroke-width="0.4"/>
+<polygon points="50.39,154.00 52.59,153.08 52.59,154.92" fill="#475467"/>
+<text x="59.20" y="152.95" font-size="2.37" fill="#1F2937" text-anchor="middle">Contact</text>
+<polyline points="167.36,94.00 185.30,94.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="187.06,94.00 184.86,93.08 184.86,94.92" fill="#1D4ED8"/>
+<polygon points="165.60,94.00 167.80,93.08 167.80,94.92" fill="#1D4ED8"/>
+<text x="176.33" y="92.95" font-size="2.37" fill="#1F2937" text-anchor="middle">CAN TX/RX</text>
+<polyline points="223.97,94.00 246.41,94.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="248.17,94.00 245.97,93.08 245.97,94.92" fill="#1D4ED8"/>
+<polygon points="222.21,94.00 224.41,93.08 224.41,94.92" fill="#1D4ED8"/>
+<text x="235.19" y="92.95" font-size="2.37" fill="#1F2937" text-anchor="middle">CAN 120 Ω diff</text>
+<polyline points="167.36,116.00 185.30,116.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="187.06,116.00 184.86,115.08 184.86,116.92" fill="#1D4ED8"/>
+<polygon points="165.60,116.00 167.80,115.08 167.80,116.92" fill="#1D4ED8"/>
+<text x="176.33" y="114.95" font-size="2.37" fill="#1F2937" text-anchor="middle">Quad SPI</text>
+<polyline points="167.36,136.00 246.41,136.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="248.17,136.00 245.97,135.08 245.97,136.92" fill="#7C3AED"/>
+<polygon points="165.60,136.00 167.80,135.08 167.80,136.92" fill="#7C3AED"/>
+<text x="206.88" y="134.95" font-size="2.37" fill="#1F2937" text-anchor="middle">2.4 GHz 50 Ω</text>
+<polyline points="167.36,154.00 246.41,154.00" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="248.17,154.00 245.97,153.08 245.97,154.92" fill="#1D4ED8"/>
+<polygon points="165.60,154.00 167.80,153.08 167.80,154.92" fill="#1D4ED8"/>
+<text x="206.88" y="152.95" font-size="2.37" fill="#1F2937" text-anchor="middle">USB 2.0 90 Ω diff</text>
+<rect x="127.60" y="83.50" width="38.00" height="79.00" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.45"/>
+<text x="146.60" y="120.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">MCU</text>
+<text x="146.60" y="124.15" font-size="2.37" fill="#5B6472" text-anchor="middle">U1 · ESP32-S3</text>
+<rect x="143.16" y="126.00" width="6.88" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="146.60" y="128.35" font-size="2.09" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<rect x="68.02" y="83.50" width="36.08" height="17.00" rx="0.8" fill="#FFF4D6" stroke="#B7791F" stroke-width="0.45"/>
+<text x="86.06" y="89.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Temp / humidity</text>
+<text x="86.06" y="93.15" font-size="2.37" fill="#5B6472" text-anchor="middle">U5 · SHT45</text>
+<rect x="82.62" y="95.00" width="6.88" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="86.06" y="97.35" font-size="2.09" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<rect x="68.02" y="105.50" width="36.08" height="17.00" rx="0.8" fill="#FFF4D6" stroke="#B7791F" stroke-width="0.45"/>
+<text x="86.06" y="111.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Current sense</text>
+<text x="86.06" y="115.15" font-size="2.37" fill="#5B6472" text-anchor="middle">U6 · INA226</text>
+<rect x="82.62" y="117.00" width="6.88" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="86.06" y="119.35" font-size="2.09" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<rect x="68.02" y="127.50" width="36.08" height="13.00" rx="0.8" fill="#E2F6F8" stroke="#0E7490" stroke-width="0.45"/>
+<text x="86.06" y="133.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Buttons</text>
+<text x="86.06" y="136.95" font-size="2.37" fill="#5B6472" text-anchor="middle">SW1 · user, reset</text>
+<rect x="16.00" y="145.50" width="34.39" height="17.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="16.00" y="145.50" width="1.60" height="17.00" rx="0.8" fill="#1F2937"/>
+<text x="33.99" y="153.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Load terminal</text>
+<text x="33.99" y="156.95" font-size="2.37" fill="#5B6472" text-anchor="middle">J4 · 24 V 5 A</text>
+<rect x="68.02" y="145.50" width="36.08" height="17.00" rx="0.8" fill="#E2F6F8" stroke="#0E7490" stroke-width="0.45"/>
+<text x="86.06" y="151.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Relay + driver</text>
+<text x="86.06" y="155.15" font-size="2.37" fill="#5B6472" text-anchor="middle">K1 · 5 V coil</text>
+<rect x="83.33" y="157.00" width="5.45" height="3.20" rx="0.8" fill="none" stroke="#C2410C" stroke-width="0.3"/>
+<text x="86.06" y="159.35" font-size="2.09" fill="#C2410C" text-anchor="middle" font-weight="700">5V</text>
+<rect x="248.17" y="85.50" width="32.83" height="17.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="248.17" y="85.50" width="1.60" height="17.00" rx="0.8" fill="#1F2937"/>
+<text x="265.38" y="93.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">CAN bus</text>
+<text x="265.38" y="96.95" font-size="2.37" fill="#5B6472" text-anchor="middle">J2 · M12 5-pin</text>
+<rect x="187.06" y="85.50" width="35.15" height="17.00" rx="0.8" fill="#E2F5EA" stroke="#15803D" stroke-width="0.45"/>
+<text x="204.63" y="91.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">CAN transceiver</text>
+<text x="204.63" y="95.15" font-size="2.37" fill="#5B6472" text-anchor="middle">U7 · TCAN332</text>
+<rect x="201.19" y="97.00" width="6.88" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="204.63" y="99.35" font-size="2.09" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<rect x="187.06" y="107.50" width="35.15" height="17.00" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.45"/>
+<text x="204.63" y="113.20" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Flash</text>
+<text x="204.63" y="117.15" font-size="2.37" fill="#5B6472" text-anchor="middle">U8 · 16 MB</text>
+<rect x="201.19" y="119.00" width="6.88" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="204.63" y="121.35" font-size="2.09" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<rect x="248.17" y="129.50" width="32.83" height="13.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="248.17" y="129.50" width="1.60" height="13.00" rx="0.8" fill="#1F2937"/>
+<text x="265.38" y="135.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Antenna</text>
+<text x="265.38" y="138.95" font-size="2.37" fill="#5B6472" text-anchor="middle">J3 · u.FL</text>
+<rect x="248.17" y="147.50" width="32.83" height="13.00" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.45"/>
+<rect x="248.17" y="147.50" width="1.60" height="13.00" rx="0.8" fill="#1F2937"/>
+<text x="265.38" y="153.00" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">USB-C</text>
+<text x="265.38" y="156.95" font-size="2.37" fill="#5B6472" text-anchor="middle">J1 · power + data</text>
+<rect x="12.00" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.35"/>
+<text x="20.50" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Power</text>
+<rect x="33.82" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.35"/>
+<text x="42.32" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Control</text>
+<rect x="57.34" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#E2F5EA" stroke="#15803D" stroke-width="0.35"/>
+<text x="65.84" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Communication</text>
+<rect x="91.23" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#FFF4D6" stroke="#B7791F" stroke-width="0.35"/>
+<text x="99.73" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Sensor / analog</text>
+<rect x="127.07" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.35"/>
+<text x="135.57" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Memory / logic</text>
+<rect x="12.00" y="180.90" width="6.00" height="3.20" rx="0.8" fill="#E2F6F8" stroke="#0E7490" stroke-width="0.35"/>
+<text x="20.50" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Electromechanical</text>
+<rect x="50.82" y="180.90" width="6.00" height="3.20" rx="0.8" fill="none" stroke="#1F2937" stroke-width="0.35"/>
+<rect x="50.82" y="180.90" width="1.20" height="3.20" rx="0.8" fill="#1F2937"/>
+<text x="59.32" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Connector</text>
+<polyline points="78.16,182.50 82.66,182.50" fill="none" stroke="#B42318" stroke-width="0.7"/>
+<polygon points="84.66,182.50 82.46,181.58 82.46,183.42" fill="#B42318"/>
+<text x="86.66" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Power</text>
+<polyline points="99.98,182.50 104.48,182.50" fill="none" stroke="#1D4ED8" stroke-width="0.5"/>
+<polygon points="106.48,182.50 104.28,181.58 104.28,183.42" fill="#1D4ED8"/>
+<text x="108.48" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Data bus</text>
+<polyline points="125.71,182.50 130.21,182.50" fill="none" stroke="#475467" stroke-width="0.4"/>
+<polygon points="132.21,182.50 130.01,181.58 130.01,183.42" fill="#475467"/>
+<text x="134.21" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Control / GPIO</text>
+<polyline points="158.75,182.50 163.25,182.50" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="165.25,182.50 163.06,181.58 163.06,183.42" fill="#7C3AED"/>
+<text x="167.25" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">RF</text>
+<rect x="12.00" y="186.40" width="6.00" height="3.20" rx="0.8" fill="none" stroke="#B42318" stroke-width="0.3"/>
+<text x="15.00" y="188.60" font-size="1.68" fill="#B42318" text-anchor="middle" font-weight="700">3V3</text>
+<text x="20.50" y="188.85" font-size="2.37" fill="#5B6472" text-anchor="start">Uses this rail</text>
+<rect x="185.00" y="173.00" width="100.00" height="25.00" rx="0.8" fill="#FFFFFF" stroke="#1F2937" stroke-width="0.3"/>
+<polyline points="185.00,182.00 285.00,182.00" fill="none" stroke="#1F2937" stroke-width="0.2"/>
+<text x="188.00" y="178.70" font-size="3.07" fill="#1F2937" text-anchor="start" font-weight="700">Sensor gateway</text>
+<text x="12.00" y="199.15" font-size="0.98" fill="#A8AEB8" text-anchor="start">TA2DOU d0ukan</text>
+<text x="188.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Code: DR00000</text>
+<text x="238.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Revision: R01</text>
+<text x="188.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Variant: —</text>
+<text x="238.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Date: 2026-12-15</text>
+<text x="188.00" y="195.50" font-size="2.23" fill="#5B6472" text-anchor="start">Designed: Designer</text>
+<text x="238.00" y="195.50" font-size="2.23" fill="#5B6472" text-anchor="start">Checked: Reviewer</text>
+</svg>
