@@ -58,10 +58,26 @@ class AutorouteTests(unittest.TestCase):
             code, out, err = self.cli(str(self.dsn), "--jar", str(self.jar), "--passes", "7")
         self.assertEqual(code, 0, err)
         self.assertIn("--gui.enabled=false", self.cmd)
+        self.assertIn("-da", self.cmd)
+        self.assertIn("--feature_flags.offline_mode=true", self.cmd)
+        self.assertIn("ran offline", out)
         self.assertEqual(self.cmd[self.cmd.index("-mp") + 1], "7")
         self.assertIn("2 of 3 nets have routes in the session (3 wires, 1 vias)", out)
         self.assertIn("+3V3", out)
         self.assertTrue((self.tmp / "board.ses").exists())
+
+    def test_java_need_is_read_from_the_jar(self):
+        import zipfile
+        with zipfile.ZipFile(self.jar, "w") as archive:
+            archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nImplementation-Version: 2.6.0\n")
+            archive.writestr("app/freerouting/Freerouting.class", b"\xca\xfe\xba\xbe\x00\x00\x00\x45rest")
+        self.assertEqual(autoroute.jar_info(self.jar), ("2.6.0", 25))
+        with mock.patch.object(autoroute, "find_java", return_value="java"), \
+                mock.patch.object(autoroute, "_exec", side_effect=self.fake_run()):
+            code, _, err = self.cli(str(self.dsn), "--jar", str(self.jar))
+        self.assertEqual(code, 2)
+        self.assertIn("Freerouting 2.6.0 needs Java 25+", err)
+        self.assertFalse((self.tmp / "board.ses").exists())
 
     def test_refuses_overwrite_without_force(self):
         (self.tmp / "board.ses").write_text("old", encoding="utf-8")

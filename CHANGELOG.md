@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.79 — 2026-12-21
+
+- `autoroute`: Freerouting always runs offline (no telemetry, no update check); the needed Java is read from the JAR, with a clear hint when the installed Java is too old.
+- `MCP-SETUP.md`: new Freerouting section (version and Java, privacy, its own MCP server only in local mode); tool versions checked 2026-12.
+- README: short animation of the workflow at the top (EN and TR).
+- INT-54, LAY-14: when a newer tool needs something the PC lacks, ask once; never send the board to an online router without the user's OK.
+
 ## v1.78 — 2026-12-15
 
 - SCH-10/11: straight wires, series parts in one line, net names on their own wire, one font. New `projectctl.py check-sch` finds the faults in KiCad sheets and names the fix.

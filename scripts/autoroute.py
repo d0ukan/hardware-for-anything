@@ -3,18 +3,22 @@
 Used by `projectctl.py autoroute`. The EDA tool (or its MCP server) exports the
 board as .dsn and imports the routed .ses; this module only runs Freerouting in
 between and reports what came back. It never opens or changes design files and
-never downloads anything. Needs Java and a Freerouting JAR the user installed.
+never downloads anything. Needs Java and a Freerouting JAR the user installed. Freerouting
+is always started without telemetry and update checks, so nothing about the board leaves the PC.
 """
 
 import os
 import re
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 JAR_ENV = "FREEROUTING_JAR"
 DEFAULT_JAR = Path.home() / ".kicad-mcp" / "freerouting.jar"  # same place KiCAD-MCP-Server uses
-MIN_JAVA = 21
+MIN_JAVA = 21  # Freerouting 2.0-2.3; 2.4 and newer need Java 25 (read from the JAR)
+# Flags of all releases; an unknown one is only logged as a warning (checked in the 2.1, 2.6 and 2.7 sources).
+OFFLINE = ("-da", "--usage_and_diagnostic_data.basic_telemetry=false", "--feature_flags.offline_mode=true")
 INSTALL_HINT = ("Freerouting not found. With the user's OK download the executable JAR from "
                 "https://github.com/freerouting/freerouting/releases and pass --jar, set FREEROUTING_JAR "
                 f"or save it as {DEFAULT_JAR}.")
@@ -54,6 +58,26 @@ def java_version(java):
     return int(match.group(2) or 0) if major == 1 else major  # "1.8" -> 8
 
 
+def jar_info(jar):
+    """Return (Freerouting version, Java version the JAR was built for); None where it cannot be read."""
+    version = needs = None
+    try:
+        with zipfile.ZipFile(jar) as archive:
+            names = archive.namelist()
+            if "META-INF/MANIFEST.MF" in names:
+                found = re.search(r"Implementation-Version:\s*(\S+)", archive.read("META-INF/MANIFEST.MF").decode("utf-8", "replace"))
+                version = found.group(1) if found else None
+            first = next((n for n in names if n.endswith(".class") and "app/freerouting/" in n), None)
+            if first:
+                with archive.open(first) as handle:
+                    head = handle.read(8)
+                if head[:4] == b"\xca\xfe\xba\xbe":
+                    needs = int.from_bytes(head[6:8], "big") - 44
+    except (OSError, zipfile.BadZipFile, StopIteration):
+        pass
+    return version, needs
+
+
 def _names(text, block):
     """Net names inside (network (net NAME ...)) of a DSN or (routes (network_out (net NAME ...)) of a SES."""
     start = text.find(f"({block}")
@@ -90,10 +114,13 @@ def run(dsn, ses=None, jar=None, passes=20, timeout=600, force=False):
         raise ValueError(f"Java not found. Freerouting needs Java {MIN_JAVA}+ (newer releases Java 25); "
                          "install it with the user's OK or set JAVA_HOME.")
     version = java_version(java)
-    if version is not None and version < MIN_JAVA:
-        raise ValueError(f"Java {version} found; Freerouting needs Java {MIN_JAVA}+ (newer releases Java 25).")
+    release, needs = jar_info(jar_path)
+    name = f"Freerouting {release}" if release else "This Freerouting"
+    if version is not None and version < (needs or MIN_JAVA):
+        raise ValueError(f"Java {version} found; {name} needs Java {needs or MIN_JAVA}+. With the user's OK install that Java, "
+                         f"or use the newest Freerouting that runs with Java {version} (2.3.x for Java 21).")
     ses.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [java, "-jar", str(jar_path), "-de", str(dsn), "-do", str(ses), "--gui.enabled=false", "-mp", str(passes)]
+    cmd = [java, "-jar", str(jar_path), "-de", str(dsn), "-do", str(ses), "--gui.enabled=false", "-mp", str(passes), *OFFLINE]
     try:
         result = _exec(cmd, timeout)
     except subprocess.TimeoutExpired:
@@ -104,7 +131,7 @@ def run(dsn, ses=None, jar=None, passes=20, timeout=600, force=False):
         tail = ((result.stderr or "") + (result.stdout or "")).strip().splitlines()[-3:]
         raise ValueError("Freerouting failed" + (": " + " | ".join(tail) if tail else ".")
                          + " (a newer Freerouting may need a newer Java).")
-    notes = []
+    notes = [f"{name} ran offline (no telemetry, no update check)."]
     nets, routed, wires, vias, missing = summary(dsn, ses)
     notes.append(f"{routed} of {nets} nets have routes in the session ({wires} wires, {vias} vias).")
     if missing:

@@ -6,7 +6,9 @@
 
 **A reproducible, model- and platform-independent hardware (PCB) design project; the cost/performance balance follows each project's goal.**
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.78 ([changelog](CHANGELOG.md))
+<p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
+
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.79 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -392,7 +394,7 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **`export-pnp` and `collect-outputs` (optional helpers, any EDA tool):** `export-pnp` reads the pick-and-place export of KiCad (`.pos`/`.csv`), Altium, EasyEDA, OrCAD/Allegro, Eagle/Fusion (`.mnt`/`.mnb`) or any CSV/TXT with designator, X, Y, rotation and side columns (mm, mil or inch; title lines and UTF-16 are fine). With `--bom` it removes DNP parts, takes description and package from the BOM and checks that BOM and PnP match; it writes `_PnP.csv/.txt/.xlsx/.pdf` (Top first, natural order). Rotations are kept as the EDA exported them; check the assembler's preview. `collect-outputs` takes what your EDA exported (Gerber + drill folder or zip, STEP, schematic/assembly PDF, fab note, 3D images) and stores it under the standard names: `_Gerber.zip` (warns if top/bottom copper, outline or drill are missing), `.step`, `_SCH.pdf`, `_ASSY.pdf`, `_FAB`, and the 3D images in `Review/<rev>/`. Only with KiCad can it export them itself (`--kicad-pcb`, `--kicad-sch`, uses `kicad-cli`; renders need KiCad 9+). Neither tool opens or changes design files.
 
-**`autoroute` (optional helper, any EDA tool):** runs Freerouting headless on a Specctra `.dsn` you (or the MCP server) exported and writes the `.ses` to import back; reports how many nets got routes and the via count. Needs Java 21+ and the Freerouting JAR (`--jar`, `FREEROUTING_JAR` or `~/.kicad-mcp/freerouting.jar`); it downloads nothing and explains what is missing. To re-route only a bad part: delete those segments, lock the rest, export the DSN again and re-run.
+**`autoroute` (optional helper, any EDA tool):** runs Freerouting headless on a Specctra `.dsn` you (or the MCP server) exported and writes the `.ses` to import back; reports how many nets got routes and the via count. Always runs Freerouting offline (no usage data sent). Needs the Freerouting JAR and its Java (2.4+ Java 25, older Java 21; the command reads this from the JAR) (`--jar`, `FREEROUTING_JAR` or `~/.kicad-mcp/freerouting.jar`); it downloads nothing and explains what is missing. To re-route only a bad part: delete those segments, lock the rest, export the DSN again and re-run.
 
 **`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers.
 

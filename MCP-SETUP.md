@@ -20,7 +20,7 @@ How the AI connects to your EDA tool. The AI asks which EDA tool you use (INT-04
 
 | EDA | Suggested server | Needs |
 | :--- | :--- | :--- |
-| KiCad | [KiCAD-MCP-Server](https://github.com/mixelpixx/KiCAD-MCP-Server) (`stable` branch) | KiCad 9.0+, Node.js 18+, Python (see its README) |
+| KiCad | [KiCAD-MCP-Server](https://github.com/mixelpixx/KiCAD-MCP-Server) (`stable` branch) | KiCad 9 or 10, Node.js 18+, Python (see its README; checked 2026-12: v2.10.0) |
 | Altium Designer | [Official Altium MCP Server](https://docs.developer.altium.com/ad-mcp-docs/) | Altium Designer 26.5+, MCP add-on license |
 | Altium Designer (alternative) | [altium-mcp](https://github.com/coffeenmusic/altium-mcp) | Python 3.10–3.14; installed as a Claude Desktop extension |
 | EasyEDA Pro | [Extension API](https://prodocs.easyeda.com/en/api/guide/); third-party MCP only on request | — |
@@ -69,6 +69,15 @@ Useful settings: `KICAD_MCP_TOOLBOXES=core` saves tokens; `KICAD_MCP_OPERATING_M
 **Official server:** in Altium Designer open Extensions and Updates → install **MCP Server** → restart. Then Preferences → Data Management → MCP Server → tick **Enable MCP Server** → Client Connections → pick your client → **Install** → restart the AI client. A license and an Altium 365 workspace may be needed; you handle those.
 
 **altium-mcp:** download `altium-mcp.dxt` from its releases and install it in Claude Desktop (Settings → Extensions → Advanced → Install Extension). It has no read-only mode; the Reviewer uses only read and check tools (REV-13).
+
+## Autorouter: Freerouting (optional)
+
+Used for the non-critical nets (LAY-14). Offer, install only after your yes; the AI downloads nothing by itself.
+
+- **Version:** take the newest release that runs with the Java on the PC: 2.4 and newer need **Java 25**, 2.0–2.3 run with Java 21 (checked 2026-12: latest [v2.6.0](https://github.com/freerouting/freerouting/releases)). If the Java is older, the AI asks once: update Java, or use the older Freerouting. `projectctl.py autoroute` reads the needed Java from the JAR and says what is missing.
+- **Privacy:** Freerouting sends anonymous usage data by default (board layer and net counts, runtime, OS). `autoroute` always starts it offline. If you start it another way, add `-da` (from the next release: `--feature_flags.offline_mode=true`).
+- **Freerouting's own MCP server:** only the local mode (`java -jar freerouting.jar --mcp_server.enabled=true --mcp_server.stdio=true --gui.enabled=false`, see its [MCP guide](https://github.com/freerouting/freerouting/blob/master/docs/API/MCP.md)). The online mode (`npx @freerouting/freerouting-mcp-server`) uploads the board to a public server: never without your clear OK, never for a confidential design.
+- KiCAD-MCP-Server finds the JAR at `~/.kicad-mcp/freerouting.jar`; `autoroute` uses the same place.
 
 ## Simulation (optional)
 
