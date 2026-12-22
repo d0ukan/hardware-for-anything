@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.80 — 2026-12-22
+
+- `MCP-SETUP.md`, README: CopperPilot CLI listed as an optional MCP server for KiCad and Altium, with the note that it needs an account and is not fully local (LAY-14).
+
 ## v1.79 — 2026-12-21
 
 - `autoroute`: Freerouting always runs offline (no telemetry, no update check); the needed Java is read from the JAR, with a clear hint when the installed Java is too old.

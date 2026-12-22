@@ -24,6 +24,7 @@ How the AI connects to your EDA tool. The AI asks which EDA tool you use (INT-04
 | Altium Designer | [Official Altium MCP Server](https://docs.developer.altium.com/ad-mcp-docs/) | Altium Designer 26.5+, MCP add-on license |
 | Altium Designer (alternative) | [altium-mcp](https://github.com/coffeenmusic/altium-mcp) | Python 3.10–3.14; installed as a Claude Desktop extension |
 | EasyEDA Pro | [Extension API](https://prodocs.easyeda.com/en/api/guide/); third-party MCP only on request | — |
+| KiCad or Altium (optional, cloud account) | [CopperPilot CLI](https://github.com/CopperPilot/copper-pilot-cli) (MIT client, about 160 tools) | Python 3.11+, a CopperPilot account and login. Parts of it run on the vendor's servers, so design data can leave the PC: only with your clear OK, never for a confidential design (LAY-14). Checked 2026-12, not tested here. |
 
 Always check the server's own README for the current steps; the summaries below can age.
 
