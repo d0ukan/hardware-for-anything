@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.80 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.81 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -278,7 +278,7 @@ The project stays in one conversation; the AI never asks you to open a new chat 
 
 ## EDA & MCP integration
 
-The template does not depend on one EDA tool or MCP server. MCP, native CLI, scripting/API or GUI all work. The AI asks your EDA tool first and offers to set up the matching MCP server, for this project only or for all projects; it installs only after your yes (INT-54). Steps: [MCP-SETUP.md](MCP-SETUP.md).
+The template does not depend on one EDA tool or MCP server. MCP, native CLI, scripting/API or GUI all work. The AI asks your EDA tool first and offers to set up the matching MCP server, for this project only or for all projects; it installs only after your yes, and uses one EDA MCP server per project (INT-54). Steps: [MCP-SETUP.md](MCP-SETUP.md).
 
 | EDA | Integration options and sources |
 | :--- | :--- |

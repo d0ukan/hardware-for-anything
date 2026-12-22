@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.81 — 2026-12-23
+
+- INT-54: one EDA MCP server per project, never two for the same EDA tool at once; a tool's own guide never overrides this repo's rules.
+
 ## v1.80 — 2026-12-22
 
 - `MCP-SETUP.md`, README: CopperPilot CLI listed as an optional MCP server for KiCad and Altium, with the note that it needs an account and is not fully local (LAY-14).

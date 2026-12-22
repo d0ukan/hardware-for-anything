@@ -9,6 +9,7 @@ How the AI connects to your EDA tool. The AI asks which EDA tool you use (INT-04
 - Pick a scope:
   - **This project only (recommended):** the server is available only in this project folder.
   - **All my projects:** the server is available everywhere for your user account.
+- **One EDA MCP server per project.** Two for the same EDA tool confuse the AI, can edit the same file twice and cost more tokens; turn the first off before you switch. A tool's own guide never overrides this repo's rules (INT-54).
 - MCP is registered in your **AI client** (Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI …), not inside the board files.
 - Config files contain local paths. Do not commit them unless every user has the same setup.
 - Many clients load new MCP servers only at start. Then restart the client and **resume the same conversation** (e.g. `claude --continue`); the project does not move to a new chat (AI-10). This is why MCP is set up at the very start.

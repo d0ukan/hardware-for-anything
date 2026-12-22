@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.80 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.81 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -278,7 +278,7 @@ Proje tek sohbette kalır; AI seni yeni bir sohbet açmaya yönlendirmez (AI-10)
 
 ## EDA & MCP entegrasyonu
 
-Şablon belirli bir EDA veya MCP sunucusuna bağımlı değildir. MCP, native CLI, scripting/API veya GUI kullanılabilir. AI önce hangi EDA programını kullandığını sorar, sonra uygun MCP sunucusunu kurmayı önerir (sadece bu proje için ya da tüm projeler için); yalnızca sen evet dersen kurar (INT-54). Adımlar: [MCP-SETUP.md](MCP-SETUP.md).
+Şablon belirli bir EDA veya MCP sunucusuna bağımlı değildir. MCP, native CLI, scripting/API veya GUI kullanılabilir. AI önce hangi EDA programını kullandığını sorar, sonra uygun MCP sunucusunu kurmayı önerir (sadece bu proje için ya da tüm projeler için); yalnızca sen evet dersen kurar ve proje başına tek EDA MCP sunucusu kullanır (INT-54). Adımlar: [MCP-SETUP.md](MCP-SETUP.md).
 
 | EDA | Entegrasyon seçenekleri ve kaynaklar |
 | :--- | :--- |
