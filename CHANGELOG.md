@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.82 — 2026-12-23
+
+Less to read and fewer questions, after a fresh-eyes audit. No rule ID removed.
+
+- Intake split: `rules/00-intake.md` (start, about half the size) and new `rules/00a-intake-detail.md` (question groups A–F, opened only on demand).
+- INT-60: a real Quick start. If the user already described the board: one message with the missing basics, then one table of defaults with the block diagram; its OK is G0.
+- REV-22: routing review by depth (one pass at Light, two reviewers at Medium and High); the conflict with the review depth table is gone.
+- AI-02: default follow level is now "only the main checks"; AI-11: one standing OK for checkpoint commits is possible; LAY-35: placement preferences are asked with G0.5.
+- SCH-15: with one or two functional sheets, Contents and TOP LEVEL may be left out if the user agrees.
+- Tool details moved out of the general rules into `MCP-SETUP.md` and the sheet-templates README (LAY-14, LAY-34, REV-13, AI-10, SCH-15).
+- `AGENTS.md`, roles and role cards: restated rules shortened to pointers. READMEs: the two long lists are collapsed.
+
 ## v1.81 — 2026-12-23
 
 - INT-54: one EDA MCP server per project, never two for the same EDA tool at once; a tool's own guide never overrides this repo's rules.

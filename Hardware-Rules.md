@@ -4,7 +4,7 @@
 
 | Document | HW AI Design Rules |
 | :--- | :--- |
-| **Version** | v1.81 |
+| **Version** | v1.82 |
 | **Scope** | Project Intake · Schematic Design · PCB Intake · PCB Layout · DFM · PCBA · Conditional RF and Aerospace (Aviation) rules · Revision, variants and outputs · Conditional battery/charging |
 | **Target manufacturers** | JLCPCB / PCBWay (Hobby default); user-approved manufacturer for other profiles |
 | **Design priority** | Reliability · Manufacturability · Cost/performance per project goal (INT-48) · Token efficiency |
@@ -15,7 +15,8 @@
 
 | Section | Rules | When to read |
 | :--- | :--- | :--- |
-| [00 · Project Intake — Project start questionnaire](rules/00-intake.md) | INT-01…INT-60 | First session of every new project (before G0) |
+| [00 · Project Intake — start questions and G0](rules/00-intake.md) | INT-04…INT-60 | First session of every new project (before G0); enough for a Quick start |
+| [00A · Project Intake — question groups A–F](rules/00a-intake-detail.md) | INT-01…INT-59 | Only in a Balanced or Detailed start, or when an answer opens a topic; only the needed group |
 | [00B · PCB Intake — Technical and mechanical decisions before layout](rules/00b-pcb-intake.md) | PCB-01…PCB-27 | Before layout (G0.5) |
 | [01 · PCB manufacturing parameters](rules/01-pcb-parameters.md) | Default limit table | When entering PCB rules into the EDA tool |
 | [02 · Chassis, Ground & Polygon](rules/02-ground-polygon.md) | GND-01…GND-08 | For GND, chassis and polygon work |
@@ -35,7 +36,7 @@ At each stage read only these files; add conditional sections only if relevant. 
 
 | Stage | Read | Conditional extra |
 | :--- | :--- | :--- |
-| Start (before G0) | `AGENTS.md`, this index, `rules/00-intake.md`, `rules/07-ai-rules.md` | — |
+| Start (before G0) | `AGENTS.md`, this index, `rules/00-intake.md`, `rules/07-ai-rules.md` | `rules/00a-intake-detail.md` (not in a Quick start) |
 | Schematic | `rules/04-schematic-layout.md` (SCH), `rules/03-dfm-cost.md`, `Hardware-Library/sheet-templates/README.md` | 05, 08, 10 |
 | G0.5 / PCB inputs | `rules/00b-pcb-intake.md`, `rules/01-pcb-parameters.md` | 08 |
 | Layout | `rules/04-schematic-layout.md` (LAY), `rules/02-ground-polygon.md` | 05, 10 |

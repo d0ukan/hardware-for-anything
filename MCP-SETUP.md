@@ -14,7 +14,8 @@ How the AI connects to your EDA tool. The AI asks which EDA tool you use (INT-04
 - Config files contain local paths. Do not commit them unless every user has the same setup.
 - Many clients load new MCP servers only at start. Then restart the client and **resume the same conversation** (e.g. `claude --continue`); the project does not move to a new chat (AI-10). This is why MCP is set up at the very start.
 - After setup, the AI checks the connection with a real read call (list tools, open the project) and records server, version and scope in `Project-README.md` → "EDA & Tool Integration".
-- The Reviewer uses a read-only connection (REV-13).
+- The Reviewer uses a read-only connection (REV-13): KiCAD-MCP-Server `KICAD_MCP_OPERATING_MODE=readonly` (and `audit_via_nets`, if available, against via-net shifts); Altium MCP only read tools such as `get_*`, `check_*`, `run_drc`, ERC, `preview_eco`, `compare_netlist`.
+- Resume after a restart: e.g. `claude --continue` in Claude Code; other clients: reopen the same chat.
 - No tool access (web chat) or you said no: the AI gives manual steps and you work in the EDA tool yourself.
 
 ## Which server
@@ -80,6 +81,10 @@ Used for the non-critical nets (LAY-14). Offer, install only after your yes; the
 - **Privacy:** Freerouting sends anonymous usage data by default (board layer and net counts, runtime, OS). `autoroute` always starts it offline. If you start it another way, add `-da` (from the next release: `--feature_flags.offline_mode=true`).
 - **Freerouting's own MCP server:** only the local mode (`java -jar freerouting.jar --mcp_server.enabled=true --mcp_server.stdio=true --gui.enabled=false`, see its [MCP guide](https://github.com/freerouting/freerouting/blob/master/docs/API/MCP.md)). The online mode (`npx @freerouting/freerouting-mcp-server`) uploads the board to a public server: never without your clear OK, never for a confidential design.
 - KiCAD-MCP-Server finds the JAR at `~/.kicad-mcp/freerouting.jar`; `autoroute` uses the same place.
+
+## 3D models: FreeCAD (optional)
+
+Only when a part has no 3D model and you chose "the AI draws it" (LAY-34): FreeCAD with a FreeCAD MCP server (e.g. neka-nat/freecad-mcp, or a better one if available). Installed only after your yes.
 
 ## Simulation (optional)
 

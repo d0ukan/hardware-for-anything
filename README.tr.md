@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.81 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.82 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -107,15 +107,17 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 | Revizyon | `DR00627-R01` | `DR00627-R01_BOM.csv`, `_PnP.csv`, `_SCH.pdf`, `_ASSY.pdf`, `_Gerber.zip` |
 | Varyant A | `DR00627-AV-R01` | `DR00627-AV-R01_BOM.csv`, `DR00627-AV-R01_PnP.csv` |
 
+<details><summary><b>Tüm ayrıntılar (46 madde)</b></summary>
+
 - Bakır, outline veya stack-up değişirse yeni **revizyon**; sadece takılan parçalar değişirse **varyant** (REL-01).
 - Revizyon atlatılırken kullanıcıya "ne değişti, neden?" sorulur ve `REVISION-HISTORY.md` dosyasına yazılır (REL-02).
 - AI "Ne yapmak istiyorsun? Yoksa ben proje fikri önereyim mi?" diye sorar; fikir istersen önceki projelerine ve ilgi alanlarına göre 3–5 fikir sunar (INT-55). Senin seçmediğin bir projeye başlamaz.
 - Başta **boyut sınırı** (konnektörler dahil en fazla en × boy × yükseklik, ya da "mümkün olduğunca küçük" / "sınır yok", INT-19) ve **katman sayısı** sorulur: senin hedefin, ya da AI uygun en düşük sayıyı (2, 4, 6 …) seçip nedenini söyler (INT-20).
 - **Tasarımı sen de kontrol edebilirsin (isteğe bağlı):** şematik review'dan sonra AI "Şematik bitti, kontrol etmek ister misin?" diye sorar. Evet dersen şematiği PDF ve görsel olarak gösterir, EDA programında açıp bakmanı ister; hayır dersen devam eder. G1'den önce PCB için aynısı 3D görsellerle yapılır (SCH-08, LAY-32).
 - **Önce yerleşim, routing senin onayınla:** AI yerleşim ve routing'i tek seferde yapmaz. Yerleşim tercihini sorar, sadece parçaları yerleştirir, sonra üstten, alttan, yandan ve açılı 3D görselleri kısa bir özet ve kendi önerileriyle gösterir (ör. "güç yolu kısalsın diye J2'yi sol kenara al"). Routing ancak sen yerleşime okey dedikten sonra başlar (LAY-35).
-- **Daha hızlı ve az token'lı routing (karma):** yerleşim onayıyla birlikte AI routing yöntemini de sorar. Autorouter varsa varsayılan: kritik netleri (güç, switching, kristal, RF, diferansiyel çift) AI elle çizer ve kilitler, kalanını Freerouting (ücretsiz, yerel) veya EDA programının kendi router'ı çizer; sonra cleanup, DRC ve iki routing reviewer hepsini denetler. Sorunlar görselle gösterilir ve AI "ben mi düzelteyim, sen mi?" diye sorar; sadece kötü kısım yeniden çizilir. Bulut router'lar sadece sen istersen (LAY-14, REV-22).
+- **Daha hızlı ve az token'lı routing (karma):** yerleşim onayıyla birlikte AI routing yöntemini de sorar. Autorouter varsa varsayılan: kritik netleri (güç, switching, kristal, RF, diferansiyel çift) AI elle çizer ve kilitler, kalanını Freerouting (ücretsiz, yerel) veya EDA programının kendi router'ı çizer; sonra cleanup, DRC ve routing kontrolü hepsini denetler. Sorunlar görselle gösterilir ve AI "ben mi düzelteyim, sen mi?" diye sorar; sadece kötü kısım yeniden çizilir. Bulut router'lar sadece sen istersen (LAY-14, REV-22).
 - **Proje başında araç sürümleri kontrol edilir:** EDA programı, MCP sunucusu ve Freerouting son sürümle karşılaştırılır; güncelleme sadece senin onayınla (INT-54).
-- **Önce göster, sonra sor:** her önemli adımda (ana parçalar, şematik, stack-up, yerleşim, kritik routing, polygonlar, çıktılar) AI görsel veya dosya gösterir, kısa özet ve önerilerini söyler, senin okeyinle devam eder. Ne kadar yakından takip edeceğini sen seçersin: her önemli adım (varsayılan), sadece ana kontroller veya sadece onay kapıları (AI-02).
+- **Önce göster, sonra sor:** her önemli adımda (ana parçalar, şematik, stack-up, yerleşim, kritik routing, polygonlar, çıktılar) AI görsel veya dosya gösterir, kısa özet ve önerilerini söyler, senin okeyinle devam eder. Ne kadar yakından takip edeceğini sen seçersin: her önemli adım, sadece ana kontroller (varsayılan) veya sadece onay kapıları (AI-02).
 - **İnsanın okuyabileceği şematik** (SCH-09…12): blok içinde gerçek tel, beslemeler için güç sembolü, az net etiketi, üst üste binmeyen yazılar, soldan sağa akış. AI kendi çiziminin PNG'sine bakar, ERC çalıştırır ve net listesini verir; okunmuyorsa Reviewer REWORK verir (REV-15). Çok pinli parçalardan teller uzun ve düz çıkar, çevresi boş bırakılır; netler birbirine girmez (SCH-10).
 - Her komponente mümkünse en az 1 drop-in muadil bulunur (DFM-14).
 - **Komponentler tek yüzde mi, iki yüzde mi** PCB'den önce sorulur (PCB-22); varsayılan tek yüz (daha ucuz).
@@ -133,7 +135,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Tam clearance tablosu** (bölüm 01): trace, bakır, via, annular ring, PTH/NPTH, delik–delik, delik–bakır, pad, mask, silkscreen ve kenar; ek ücret çıkmasın diye JLCPCB/PCBWay sınırlarının biraz üstünde.
 - **Dokümanlarda senin adın ve logon:** AI Designer / Checked by için adını veya takma adını sorar ve logon/ikonun, imzan veya doküman numaranla birlikte şematiğin ve her PDF/çizimin antetine koyar; asla "AI" yazmaz (INT-49, SCH-14, REL-05).
 - **Sadece projen yayınlanır:** projenin ilk commit'inden önce AI `project/project.gitignore` ekler, şablon dosyaları senin repona girmez (AI-12).
-- **Hızlı, dengeli veya detaylı başlangıç** (INT-60): hızlıda yaklaşık 7 konu sorulur; dengelide (varsayılan) kartta göreceğin seçimler de sorulur (konnektör, LED, katman, montaj, silkscreen …); detaylıda projeye uyan her şey sorulur. Sorulmayanlar değiştirebileceğin tek bir varsayılanlar tablosunda gösterilir; güvenlik soruları hiç atlanmaz.
+- **Hızlı, dengeli veya detaylı başlangıç** (INT-60): kartı zaten anlattıysan AI hızlı başlar: tek mesajda sadece eksik olanı sorar (ne yapar, besleme, boyut, EDA programı), sonra kendi seçimlerini tek tabloda blok diyagramla gösterir; okeyinle tasarım başlar. Dengelide kartta göreceğin seçimler de sorulur (konnektör, LED, katman, montaj, silkscreen …); detaylıda projeye uyan her şey sorulur. Güvenlik soruları hiç atlanmaz.
 - **Dizgi ve kılıf en başta sorulur** (INT-18, INT-59): el havyası, stencil veya PCBA; ardından çoktan seçmeli olarak en küçük pasif boyutu (01005 … 1206, THT) ve izin verilen IC kılıfları (bacaklı, QFN, LGA, BGA, THT).
 - **Bir bakışta anlaşılan blok diyagram** (INT-26): güç yolu, beslemeler, ana IC, haberleşme, sensörler, RF, elektromekanik parçalar ve konnektörler; her projede aynı düzen ve renkler. Çizimi script yapar, boşta kalan veya kesişen ok olmaz. Şematik başlamadan sen onaylarsın.
 - **Gereken yerde simülasyon** (VER-08): AI riskli blokları (güç, filtre, kararlılık, RF) LTspice/ngspice ile, RF / yüksek hızlı projelerde openEMS ile simüle etmeyi önerir; eksik programı onayınla kurar; TINA-TI gibi araçlar için devreyi sana hazırlar ([MCP-SETUP.md](MCP-SETUP.md)).
@@ -141,7 +143,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **İlk test birlikte** (VER-09): kart gelince AI adım adım yönlendirir; neyi ölçeceğini ve kaç çıkması gerektiğini söyler.
 - **Hatalardan ders alır** (VER-14): arızalar ve düzeltmeler `Hardware-Library/catalog/lessons.csv` dosyasına yazılır; sonraki projede önce ona bakılır.
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
-- **Routing'i iki reviewer kontrol eder:** iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
+- **Routing kontrolü yoğunluğa göre:** Light'ta tek ayrı routing turu; Medium ve High'da iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).
 - **Adım adım, önce şematik sonra PCB:** şematik kısa PCB notlarıyla biter. PCB sırasında şematik hatası bulunursa AI şematiğe döner, düzeltir, neyin neden değiştiğini sana anlatır (şematik kontrolü seçtiysen gösterip onayını bekler), Reviewer'a tekrar kontrol ettirir ve PCB'ye devam eder (SCH-16, LAY-33).
@@ -166,6 +168,8 @@ flowchart LR
 - Kritik olmayan sorularda (logo, silkscreen yazıları, designator, imza) **"Sonra karar ver"** seçeneği vardır; kart üzerindeki kararlar en geç G0.5'te kesinleşir (INT-51).
 - Silkscreen soruları (PCB-17…21): logo/ikon, kart kodu (silk/bakır, top/bottom), konnektör etiketi (pin no/net adı), designator (açık/gizli, boyut, konum), imza/easter egg. Silkscreen her yüzde çakışmasız olur (LAY-30).
 - Çıktı seti (bölüm 09): Gerber, BOM, PnP, şematik PDF, Draftsman tarzı montaj çizimi (`_ASSY.pdf`), fab notu. Boş şablonlar `Manufacturing/templates/` içindedir; bring-up ve review checklist'leri de var.
+
+</details>
 
 ## Kalite profilleri
 
@@ -331,6 +335,8 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 
 Python 3.10+ yeterlidir; ek paket, API anahtarı veya LLM çağrısı gerekmez. **Windows, macOS ve Linux**'ta aynı çalışır (CI her push'ta üçünde de test eder).
 
+<details><summary><b>Komutları göster</b></summary>
+
 | İşletim sistemi | Python kurulumu | Komut |
 | :--- | :--- | :--- |
 | 🪟 Windows | python.org kurulumu veya `winget install Python.Python.3.12` | `python` (veya `py`) |
@@ -414,6 +420,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 ![İçi fonksiyonel IC sembolleri](docs/assets/symbol-example.png)
 
 **`sch-pdf` (isteğe bağlı yardımcı):** kapakla başlayan tek şematik PDF'i. KiCad her zaman ana sayfayı başa koyar; bu komut `kicad-cli` ile çıkarır ve sayfaları numara sırasına dizer. Başka EDA aracında PDF'i ve sırayı ver: `sch-pdf dosya.pdf --order 2,3,1,4`. Bazı PDF'ler `pip install pypdf` ister; komut bunu söyler.
+
+</details>
 
 ## Büyük dosyalar
 

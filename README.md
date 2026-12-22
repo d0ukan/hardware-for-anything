@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.81 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.82 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -107,15 +107,17 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 | Revision | `DR00627-R01` | `DR00627-R01_BOM.csv`, `_PnP.csv`, `_SCH.pdf`, `_ASSY.pdf`, `_Gerber.zip` |
 | Variant A | `DR00627-AV-R01` | `DR00627-AV-R01_BOM.csv`, `DR00627-AV-R01_PnP.csv` |
 
+<details><summary><b>All details (46 items)</b></summary>
+
 - Copper, outline or stack-up changes → new **revision**; only fitted parts change → **variant** (REL-01).
 - On a revision bump the user is asked "what changed, and why?" and the answer goes to `REVISION-HISTORY.md` (REL-02).
 - The AI asks "What would you like to build? Or shall I suggest some ideas?" If you want ideas, it offers 3–5 ideas based on your earlier projects and interests (INT-55). It never starts a project you did not pick.
 - Early questions include the **size limit** (max L × W × H incl. connectors, or "as small as possible" / "no limit", INT-19) and the **layer count**: your target, or the AI picks the lowest suitable count (2, 4, 6 …) and says why (INT-20).
 - **Check the design yourself (optional):** after the schematic review the AI asks "The schematic is done. Do you want to check it?" On yes it shows the schematic as PDF and images and asks you to open it in your EDA tool; on no it continues. The same for the PCB with 3D images before G1 (SCH-08, LAY-32).
 - **Placement first, routing after your OK:** the AI does not place and route in one go. It asks your placement preference, places the parts only, then shows top, bottom, side and angled 3D images with a short summary and its own suggestions (e.g. "move J2 to the left edge for a shorter power path"). Routing starts only after you say the placement is OK (LAY-35).
-- **Faster routing with fewer tokens (hybrid):** with your placement OK the AI also asks how to route. Default when an autorouter is available: the AI routes the critical nets (power, switching, crystal, RF, diff pairs) by hand and locks them, Freerouting (free, local) or your EDA tool's own router does the rest, then cleanup, DRC and the two routing reviewers check everything. Problems are shown as images and the AI asks whether it fixes them or you do; only the bad part is re-routed. Cloud routers only if you ask (LAY-14, REV-22).
+- **Faster routing with fewer tokens (hybrid):** with your placement OK the AI also asks how to route. Default when an autorouter is available: the AI routes the critical nets (power, switching, crystal, RF, diff pairs) by hand and locks them, Freerouting (free, local) or your EDA tool's own router does the rest, then cleanup, DRC and the routing review check everything. Problems are shown as images and the AI asks whether it fixes them or you do; only the bad part is re-routed. Cloud routers only if you ask (LAY-14, REV-22).
 - **Tool versions checked at project start:** EDA tool, MCP server and Freerouting are compared with their latest release; updates only with your OK (INT-54).
-- **Show, then ask:** at every important step (main parts, schematic, stack-up, placement, critical routing, polygons, outputs) the AI shows images or files with a short summary and its suggestions and continues after your OK. You choose how closely to follow: every important step (default), only the main checks, or only the gates (AI-02).
+- **Show, then ask:** at every important step (main parts, schematic, stack-up, placement, critical routing, polygons, outputs) the AI shows images or files with a short summary and its suggestions and continues after your OK. You choose how closely to follow: every important step, only the main checks (default), or only the gates (AI-02).
 - **Schematics a human can read** (SCH-09…12): real wires inside blocks, power symbols for supplies, few net labels, no overlapping text, left-to-right flow. The AI checks a PNG of its own drawing, runs ERC and lists the nets; the Reviewer returns REWORK if it is hard to read (REV-15). Many-pin parts get long straight wires and free space, so nets do not tangle (SCH-10).
 - Every component gets at least one drop-in alternate where possible (DFM-14).
 - **Parts on one side or both** is asked before layout (PCB-22); default one side (cheaper).
@@ -133,7 +135,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Full clearance table** (section 01): trace, copper, via, annular ring, PTH/NPTH, hole-to-hole, hole-to-copper, pad, mask, silkscreen and edge, a little above the JLCPCB/PCBWay limits so there is no extra cost.
 - **Your name and logo on the documents:** the AI asks your name or nickname for Designer / Checked by and puts it, with your logo/icon, signature or document number, in the title block of the schematic and every PDF/drawing; it never writes "AI" (INT-49, SCH-14, REL-05).
 - **Publish only your project:** before your project's first commit the AI adds `project/project.gitignore` so the template files stay out of your repository (AI-12).
-- **Quick, balanced or detailed start** (INT-60): quick asks about 7 topics; balanced (default) adds what you will see on the board (connectors, LEDs, layers, mounting, silkscreen …); detailed asks everything that applies. What is not asked comes as one table of defaults you can change; safety questions are never skipped.
+- **Quick, balanced or detailed start** (INT-60): if you already described the board, the AI starts quick: one message with only what is missing (what it does, supply, size, EDA tool), then one table of its choices with the block diagram; your OK starts the design. Balanced adds what you will see on the board (connectors, LEDs, layers, mounting, silkscreen …); detailed asks everything that applies. Safety questions are never skipped.
 - **Assembly and packages asked first** (INT-18, INT-59): hand soldering, stencil or PCBA; then, as multiple choice, the smallest passive size (01005 … 1206, THT) and the allowed IC packages (leaded, QFN, LGA, BGA, THT).
 - **Block diagram you can read at a glance** (INT-26): power path, rails, main IC, communication, sensors, RF, electromechanical parts and connectors, always in the same layout and colors. A script draws it, so there are no loose or crossing arrows. You approve it before the schematic starts.
 - **Simulation where it pays off** (VER-08): the AI offers to simulate risky blocks (power, filter, stability, RF) with LTspice/ngspice, and openEMS in RF / high-speed projects; it installs what is missing after your yes, or gives you the circuit for TINA-TI and similar tools ([MCP-SETUP.md](MCP-SETUP.md)).
@@ -141,7 +143,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **First test together** (VER-09): when the boards arrive the AI guides you step by step, what to measure and what to expect.
 - **Learns from mistakes** (VER-14): faults and corrections go to `Hardware-Library/catalog/lessons.csv`; the next project checks it first.
 - **A short summary before every approval** (MGR-18): done, decisions, risks, next; a block diagram and key parts list before the schematic, a board sketch before the PCB, cost and stock before the outputs.
-- **Routing checked by two reviewers:** two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
+- **Routing review by depth:** one separate routing pass at Light; at Medium and High two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
 - **Only parts you can buy:** no NRND / Last Time Buy / EOL / Obsolete parts without your OK; stock is checked, written into the BOM (`Lifecycle`, `Stock`, `Checked`) and re-checked before G1; `check-bom` warns on risky parts (DFM-17, REV-20).
 - **Step by step, schematic then PCB:** the schematic ends with short PCB notes. If layout finds a schematic problem, the AI goes back to the schematic, fixes it, tells you what changed and why (and shows it for your OK if you chose the schematic check), gets it re-reviewed and continues the PCB (SCH-16, LAY-33).
@@ -166,6 +168,8 @@ flowchart LR
 - Non-critical questions (logo, silkscreen text, designators, signature) offer **"decide later"**; anything on the board is settled by G0.5 at the latest (INT-51).
 - Silkscreen questions (PCB-17…21): logo/icon, board code (silk/copper, top/bottom), connector labels (pin number/net name), designators (visible/hidden, size, position), signature/easter egg. Silkscreen never overlaps on either side (LAY-30).
 - Output set (section 09): Gerber, BOM, PnP, schematic PDF, Draftsman-style assembly drawing (`_ASSY.pdf`), fab notes. Empty templates live in `Manufacturing/templates/`, with bring-up and review checklists.
+
+</details>
 
 ## Quality profiles
 
@@ -331,6 +335,8 @@ Without special manufacturing needs, JLCPCB and/or PCBWay standard capabilities 
 
 Python 3.10+ is enough; no packages, API keys or LLM calls. Works the same on **Windows, macOS and Linux** (CI runs every push on all three).
 
+<details><summary><b>Show the commands</b></summary>
+
 | OS | Install Python | Command |
 | :--- | :--- | :--- |
 | 🪟 Windows | python.org installer or `winget install Python.Python.3.12` | `python` (or `py`) |
@@ -414,6 +420,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 ![IC symbols with their inner function](docs/assets/symbol-example.png)
 
 **`sch-pdf` (optional helper):** one schematic PDF with the cover first. KiCad always prints the root sheet first; this command exports with `kicad-cli` and puts the pages in page number order. For any other EDA tool give the exported PDF and the order: `sch-pdf file.pdf --order 2,3,1,4`. Some PDFs need `pip install pypdf`; the command says so.
+
+</details>
 
 ## Large files
 

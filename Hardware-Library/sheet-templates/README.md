@@ -72,3 +72,5 @@ Use a sheet template with the same fields: `Title`, `Revision`, `Date`, `Documen
 ## Other EDA
 
 Same fields (SCH-14), the same sheet order and the same Cover, Contents, Block diagram, TOP LEVEL and Revision history sheets (SCH-15). If the tool has no template, write the fields as text in the bottom right corner.
+
+**Cover 3D render (SCH-15):** KiCad 9+: `kicad-cli pcb render --side top --rotate "-35,0,25" --perspective --quality high`, or the 3D viewer.
