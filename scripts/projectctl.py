@@ -16,7 +16,8 @@ and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen tex
 board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF with the cover
 first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26).
 check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws ICs with their
-inner function (SCH-18). impedance gives trace width and gap from the manufacturer's stack-up
+inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
+impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths and gaps on a KiCad board (DIF-11). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
@@ -631,6 +632,14 @@ def bom_problems(bom_path, pnp_path=None):
             elif any(r in life for r in RISKY_LIFECYCLE) and "user approved" not in notes:
                 warnings.append(f"{bom_name}:{line}: {row['Lifecycle']} part without 'user approved' note (DFM-17) "
                                 f"({', '.join(refs)}).")
+        if not is_dnp and "Stock" in header:
+            stock = (row.get("Stock") or "").strip()
+            counts = [int(n.replace(",", "").replace(".", "")) for n in re.findall(r"\d[\d.,]*", stock)]
+            if not stock:
+                warnings.append(f"{bom_name}:{line}: no Stock checked (DFM-17) ({', '.join(refs)}).")
+            elif counts and max(counts) == 0 and "lead time" not in notes and "user approved" not in notes:
+                warnings.append(f"{bom_name}:{line}: no stock and no 'lead time' or 'user approved' note (DFM-17) "
+                                f"({', '.join(refs)}).")
     if pnp_path is None:
         return errors, warnings
     pnp_name = Path(pnp_path).name
@@ -962,6 +971,23 @@ def build_parser():
     p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
+    for name, text in (("sparam", "Smith chart, dB plot and limit table from a Touchstone file (.s1p/.s2p; RF-09, VER-08)"),
+                       ("sim-plot", "Curves, measured values and limit table from a SPICE result table (VER-08)")):
+        p = sub.add_parser(name, parents=[common], help=text)
+        p.add_argument("source", type=Path, help="Result file; the pictures are written beside it")
+        p.add_argument("--limit", action="append", default=[],
+                       help="Pass limit, repeatable: 'S11<-10@860M-876M', 'S21>-2@860M-876M', 'V(out)<3.4', 'V(out)>3.2@1m-5m'")
+        p.add_argument("--title", help="Block and case, e.g. 'Antenna match, nominal' (default: file name)")
+        if name == "sim-plot":
+            p.add_argument("--series", help="Curves to draw, e.g. 'V(out),I(L1)' (default: all, up to 4)")
+            p.add_argument("--unit", default="", help="Unit of the curves, e.g. V, A, dB")
+            p.add_argument("--logx", action="store_true", help="Logarithmic x axis (AC analysis)")
+        p.add_argument("--variant", help="Variant letter, if any")
+        p.add_argument("--out", type=Path, help="Output folder (default: the folder of the result file)")
+        p.add_argument("--logo", type=Path, help="Company logo for the title box")
+        p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE", help="Title box field, repeatable")
+        p.add_argument("--force", action="store_true", help="Overwrite existing files")
+
     p = sub.add_parser("impedance", parents=[common],
                        help="Width and gap of the controlled lines from the manufacturer's stack-up (DIF-03, DIF-04, RF-03)")
     p.add_argument("record", type=Path, nargs="?", default=Path("Hardware/stackup.json"), help="Stack-up record (default: Hardware/stackup.json)")
@@ -1199,6 +1225,46 @@ def check_silk(args):
         print(f"SILK: {len(problems)} of {total} texts are hard to read. Apply the moves, then run again, DRC and look at a render.")
         return 1
     print(f"SILK OK: {total} texts. Still run DRC and look at a render (LAY-30).")
+    return 0
+
+
+def sim_picture(args, state, cmd):
+    """Write <prefix>_SIM-<name>.svg/.png beside a simulation or measurement result (VER-08, RF-09)."""
+    simplot, blockdiagram = _import("simplot"), _import("blockdiagram")
+    out = args.out or args.source.parent
+    svg = out / f"{output_name(state, args.variant)}_SIM-{args.source.stem}.svg"
+    existing = [p.name for p in (svg, svg.with_suffix(".png")) if p.exists()]
+    if existing and not args.force:
+        raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
+    try:
+        limits, title = simplot.parse_limits(args.limit), args.title or args.source.name
+        if cmd == "sparam":
+            drawing, rows = simplot.layout_sparam(*simplot.touchstone(args.source), limits, title)
+        else:
+            x_name, xs, curves = simplot.table(args.source)
+            if args.series:
+                wanted = [s.strip() for s in args.series.split(",") if s.strip()]
+                missing = [s for s in wanted if s.lower() not in {k.lower() for k in curves}]
+                if missing:
+                    raise ValueError(f"Not in the data: {', '.join(missing)}. There is: {', '.join(curves)}.")
+                curves = {k: v for k, v in curves.items() if k.lower() in {s.lower() for s in wanted}}
+            drawing, rows = simplot.layout_curves(x_name, xs, curves, limits, title, args.logx, args.unit)
+        info = {k: str(v) for k, v in _header_info(args, state).items() if v}
+        out.mkdir(parents=True, exist_ok=True)
+        svg.write_text(blockdiagram.to_svg(simplot.PAGE, drawing, info, args.logo), encoding="utf-8")
+        note = blockdiagram.to_png(simplot.PAGE, drawing, info, svg.with_suffix(".png"), args.logo)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    print(f"WROTE: {svg}")
+    print(f"NOTE: {note}" if note else f"WROTE: {svg.with_suffix('.png')}")
+    for text, worst, passed in rows:
+        print(f"  {'PASS' if passed else 'FAIL'}: {text} (worst {worst})")
+    failed = sum(1 for row in rows if not row[2])
+    if failed:
+        print(f"SIM: {failed} of {len(rows)} limits fail. Change the circuit, simulate again; never widen a limit to pass (VER-08).")
+        return 1
+    print("Next: look at the picture, show it to the user and record block, model source, limits and result in REVIEW_LOG.md."
+          if rows else "NOTE: no --limit given, nothing was judged. Set the pass limits before the run (VER-08).")
     return 0
 
 
@@ -1549,6 +1615,8 @@ def main(argv=None):
             return check_silk(args)
         if cmd == "check-sch":
             return check_sch(args)
+        if cmd in ("sparam", "sim-plot"):
+            return sim_picture(args, state, cmd)
         if cmd == "impedance":
             return impedance_cmd(args)
         if cmd == "check-length":

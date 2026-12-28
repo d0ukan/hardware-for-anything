@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.84 |
+| **Version** | v1.85 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -90,7 +90,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **REV-17** — For each differential pair: the schematic shows it as a pair with a note (SCH-13), the EDA recognizes it as a pair (DIF-09), it is routed coupled with constant spacing and symmetric vias (DIF-10), and the pair table (DIF-11) matches the board and the interface limits.
 - [ ] **REV-18** — Every schematic sheet uses the standard template with a complete title block and follows the fixed sheet order, also in the PDF: cover first, revision history last (SCH-14, SCH-15). The block diagram comes from `block-diagram` and matches TOP LEVEL (INT-26). A missing or wrong field (code, revision, sheet x/y) means REWORK.
 - [ ] **REV-19** — PCB review: the layout follows the PCB notes (SCH-16). After a schematic change during layout (LAY-33), review only the changed schematic area and its PCB update, and check the user was informed.
-- [ ] **REV-20** — BOM stock and lifecycle (DFM-17): every fitted part has `Lifecycle`, `Stock` and a recent `Checked` date; no NRND/LTB/EOL/Obsolete part without "user approved"; else REWORK.
+- [ ] **REV-20** — BOM stock and lifecycle (DFM-17): every fitted part has `Lifecycle`, `Stock` and a recent `Checked` date; no NRND/LTB/EOL/Obsolete part and no part without stock (lead time in `Notes`) without "user approved"; else REWORK.
 - [ ] **REV-21** — PCB checks: silk not on pads, mask openings, parts or other text and each designator next to its own part (LAY-30, `check-silk` result or zoomed images), every part has a 3D model (LAY-34), part-to-edge and part-to-part distances (PCB-23, PCB-24), via tenting and sizes as approved (PCB-25), designators in one style and LED labels (LAY-30, PCB-19/20), test points grouped, aligned and labelled (LAY-06), polygons and islands (GND-08, PCB-27); else REWORK.
 - [ ] **REV-22** — **Routing review:** At depth Light the Reviewer does it as one separate pass. At Medium and High two independent routing reviewers (separate subagents, clean context, preferably different models; at High the two Reviewers) do it. They check only placement and routing, net by net and zoomed on each layer: needless bends or corners where a straight path exists, width changes without a reason (LAY-15), detours, stubs, loops, traces between small pads, acute angles, extra vias, return path, spacing, diff/HS/RF rules (LAY-17…29, section 05). Each lists findings as `net | layer | x,y | issue | rule | fix`. With two reviewers compare: shared findings go to REWORK; on a disagreement each gives its reason once with evidence; if still split, the Manager decides by the rules, or asks the user if it changes design intent. Record both lists and the outcome in `REVIEW_LOG.md`. Autorouted nets (LAY-14) get the same review, plus: critical nets were routed by hand and locked, none went to the autorouter; findings are shown to the user as images.
 

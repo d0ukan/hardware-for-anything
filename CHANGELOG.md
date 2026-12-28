@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.85 — 2026-12-28
+
+- VER-08, RF-09: simulation results are kept, shown and reviewed. New `projectctl.py sparam` (Smith chart, dB plot, markers with VSWR and impedance, PASS/FAIL per limit from `.s1p`/`.s2p`) and `projectctl.py sim-plot` (SPICE curves with measured values and limits), in the fixed style. Files go to `Simulation/<block>/`. An own RF circuit needs S-parameter limits and the Smith chart. A separate simulation reviewer checks models, setup, limits and results. `scripts/simplot.py`.
+- DFM-17, REV-20: stock, lifecycle and lead time for every part, also connectors and electromechanical parts; checked on the day, never from memory. `export-bom` warns about parts without a stock check or without stock.
+
 ## v1.84 — 2026-12-28
 
 - DIF-03, DIF-04, DIF-11, LAY-28: controlled lines are calculated and measured, not estimated. `Hardware/stackup.json` records the manufacturer's stack-up (every layer's thickness and Er) and the lines. New `projectctl.py impedance` gives width, gap and delay per layer (microstrip, stripline, coplanar with ground; formulas within about 6 % of a 2D field solve in 22 compared cases). New `projectctl.py check-length` measures a KiCad board: pair and group matching, delay, drawn width and gap against the record, stack-up in the board file against the record, and writes the DIF-11 table. `scripts/impedance.py`, `scripts/lengthcheck.py`, example record.

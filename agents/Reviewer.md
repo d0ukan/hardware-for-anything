@@ -9,7 +9,8 @@
 - Check the sheet template, title block and sheet order (REV-18).
 - Check the layout against the PCB notes; after a schematic change during layout review only the changed area (REV-19).
 - Check differential pairs: visible and noted in the schematic, recognized by the EDA, routed coupled, pair table matches (REV-17).
-- Check BOM lifecycle and stock (REV-20, DFM-17).
+- Check BOM lifecycle, stock and lead time for every part, connectors and electromechanical parts too (REV-20, DFM-17).
+- Simulation review as a separate pass or reviewer: models, setup, limits, raw result against the picture (VER-08, RF-09).
 - Check silk vs pads, 3D models, edge and part distances, via tenting (REV-21).
 - Routing review net by net; with a second reviewer at Medium and High: compare, discuss disagreements once (REV-22).
 - Check user-supplied modules: footprint matches the product the user buys, socket stocked, DNP and marked in BOM (REV-16).
