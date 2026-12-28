@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.88 — 2026-12-28
+
+- LAY-15: new `projectctl.py check-current` checks drawn trace widths and via counts of a KiCad board against the current of each power net (IPC-2221 formula, copper thickness from the stack-up record).
+- LAY-29: new `projectctl.py check-netlist` compares the schematic netlist (KiCad, Protel or CSV) with the board pads by connection: missing parts, open pins, split nets, shorts.
+- DFM-17: new `projectctl.py cost` gives the parts cost per board for several build quantities, with optional `Price Breaks` in the BOM.
+- `scripts/boardcheck.py`.
+
 ## v1.87 — 2026-12-28
 
 - RF-08: shield cans. Type (frame with lid, clips or one piece), inside height, footprint with segmented pads and gaps for traces, lowest cavity resonance above the band, heat under the can, BOM and 3D model, first measurement without lid.

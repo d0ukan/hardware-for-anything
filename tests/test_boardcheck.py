@@ -1,0 +1,99 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import boardcheck, projectctl
+
+NETLIST = "Ref,Pin,Pin name,Net\nU1,1,VIN,VIN\nU1,2,GND,GND\nU1,3,OUT,+5V\nC1,1,,+5V\nC1,2,,GND\nJ1,1,,VIN\nJ1,2,,GND\n"
+
+
+def footprint(ref, *pads):
+    body = " ".join(f'(pad "{n}" smd rect (at {i} 0) (size 1 1) (layers "F.Cu") (net "{net}"))' for i, (n, net) in enumerate(pads))
+    return f'(footprint "lib:{ref}" (layer "F.Cu") (at 0 0) (property "Reference" "{ref}" (at 0 0 0)) {body})'
+
+
+def track(net, width, length=20.0, layer="F.Cu", y=0):
+    return f'(segment (start 0 {y}) (end {length} {y}) (width {width}) (layer "{layer}") (net "{net}"))'
+
+
+PARTS = (footprint("U1", ("1", "VIN"), ("2", "GND"), ("3", "+5V")), footprint("C1", ("1", "+5V"), ("2", "GND")),
+         footprint("J1", ("1", "VIN"), ("2", "GND")))
+
+
+class BoardCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "sch.csv").write_text(NETLIST, encoding="utf-8")
+
+    def board(self, *items):
+        path = self.tmp / "b.kicad_pcb"
+        path.write_text(f"(kicad_pcb (version 20240108) {' '.join(items)})", encoding="utf-8")
+        return path
+
+    def run_cmd(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = projectctl.main(list(args))
+        return code, out.getvalue()
+
+    def test_ipc_2221_values(self):
+        self.assertAlmostEqual(boardcheck.capacity(0.254, 0.035, 10, False), 0.9, delta=0.1)
+        self.assertAlmostEqual(boardcheck.capacity(0.254, 0.035, 10, True), 0.45, delta=0.05)
+        self.assertAlmostEqual(boardcheck.capacity(boardcheck.width_for(3, 0.035, 20, False), 0.035, 20, False), 3)
+
+    def test_narrow_trace_inner_layer_and_too_few_vias(self):
+        path = self.board(track("+5V", 0.3), track("+5V", 1.5, layer="In1.Cu", y=2), track("+5V", 1.5, layer="B.Cu", y=4),
+                          track("+5V", 0.2, 0.5, y=6), '(via (at 20 0) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "+5V"))',
+                          track("GND", 0.2, y=8))
+        rows, problems, notes = boardcheck.check_current(path, {"+5V": 3.0})
+        text = " | ".join(f"{where}: {what}" for where, what, _ in problems)
+        self.assertIn("+5V on F.Cu: 0.3 mm carries about 1.00 A at 10 °C rise, 3 A needed", text)
+        self.assertIn("+5V on In1.Cu: 1.5 mm carries about", text)
+        self.assertNotIn("B.Cu", text)
+        self.assertNotIn("0.2 mm", text)
+        self.assertIn("1 vias of 0.3 mm drill", text)
+        self.assertIn("0.035 mm copper outside", notes[0])
+        self.assertIn("no such net", " ".join(boardcheck.check_current(path, {"VBAT": 1})[2]))
+        code, out = self.run_cmd("check-current", str(path), "--net", "+5V=0.5", "--net", "GND=0.2")
+        self.assertEqual(code, 0, out)
+        self.assertIn("CURRENT OK", out)
+        self.assertIn("NAME=AMPS", self.run_cmd("check-current", str(path), "--net", "+5V")[1])
+        self.assertIn("Give the currents", self.run_cmd("check-current", str(path))[1])
+
+    def test_netlist_matches_or_names_the_difference(self):
+        self.assertEqual(self.run_cmd("check-netlist", str(self.tmp / "sch.csv"), str(self.board(*PARTS)))[0], 0)
+        renamed = [p.replace('"+5V"', '"Net-(U1-OUT)"') for p in PARTS]
+        self.assertEqual(boardcheck.check_netlist(self.tmp / "sch.csv", self.board(*renamed))[0], [])
+
+        def found(*parts):
+            return " | ".join(f"{a}: {b}" for a, b, _ in boardcheck.check_netlist(self.tmp / "sch.csv", self.board(*parts))[0])
+        self.assertIn("board net VIN: joins schematic nets +5V, VIN", found(*(p.replace('"+5V"', '"VIN"') for p in PARTS)))
+        self.assertIn("net +5V: split into 2 nets", found(PARTS[0], footprint("C1", ("1", "X"), ("2", "GND")), PARTS[2]))
+        self.assertIn("net +5V: not connected on the board: C1.1", found(PARTS[0], footprint("C1", ("1", ""), ("2", "GND")), PARTS[2]))
+        self.assertIn("J1: in the schematic, not on the board", found(*PARTS[:2]))
+        self.assertIn("R9: on the board with connections, not in the schematic", found(*PARTS, footprint("R9", ("1", "GND"))))
+        self.assertIn("U1 pin 3: the footprint has no pad", found(footprint("U1", ("1", "VIN"), ("2", "GND")), *PARTS[1:]))
+        self.assertNotIn("H1", found(*PARTS, footprint("H1", ("1", ""))))
+
+    def test_cost_uses_price_breaks_and_names_missing_prices(self):
+        bom = self.tmp / "bom.csv"
+        bom.write_text("Designator,Qty,MPN,DNP,Alternate MPN,Unit Price,Price Breaks\n"
+                       "C1-C10,10,CAP,,,0.10,100:0.05;1000:0.02\nU1,1,MCU,,,$4.00,\nR1,1,RES,Yes,,9.00,\n", encoding="utf-8")
+        code, out = self.run_cmd("cost", str(bom), "--qty", "1,10,100", "--currency", "USD", "--report", str(self.tmp / "cost.md"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 boards: 5.00 USD per board, 5.00 USD in total", out)
+        self.assertIn("10 boards: 4.50 USD per board, 45.00 USD in total", out)
+        self.assertIn("100 boards: 4.20 USD per board, 420.00 USD in total", out)
+        self.assertIn("MCU 4.00", out)
+        self.assertIn("| 100 | 4.20 USD | 420.00 USD |", (self.tmp / "cost.md").read_text(encoding="utf-8"))
+        bom.write_text("Designator,Qty,MPN,DNP,Alternate MPN,Unit Price\nU1,1,MCU,,,\n", encoding="utf-8")
+        code, out = self.run_cmd("cost", str(bom))
+        self.assertEqual(code, 1)
+        self.assertIn("1 fitted lines have no price", out)
+        self.assertIn("whole numbers", self.run_cmd("cost", str(bom), "--qty", "a")[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,6 +17,7 @@ board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF wit
 first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26).
 check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws ICs with their
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
+check-current, check-netlist and cost check power traces, schematic against board and parts cost.
 impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths and gaps on a KiCad board (DIF-11). They never change design files.
 
@@ -988,6 +989,25 @@ def build_parser():
         p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE", help="Title box field, repeatable")
         p.add_argument("--force", action="store_true", help="Overwrite existing files")
 
+    p = sub.add_parser("check-current", parents=[common],
+                       help="Are the power traces and vias of a KiCad board wide enough for their current (LAY-15)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+    p.add_argument("--net", action="append", default=[], metavar="NAME=AMPS", help="Current of a net, repeatable; * allowed, e.g. '+5V*=2.5'")
+    p.add_argument("--currents", type=Path, help='JSON file: {"rise": 10, "nets": {"+5V": 2.5}}')
+    p.add_argument("--rise", type=float, help="Allowed temperature rise in °C (default 10)")
+    p.add_argument("--stackup", type=Path, help="Stack-up record for the copper thickness (default: stackup.json beside the board)")
+
+    p = sub.add_parser("check-netlist", parents=[common],
+                       help="Does the KiCad board connect the same pins as the schematic netlist (LAY-29)")
+    p.add_argument("netlist", type=Path, help="Netlist from the schematic: KiCad .net, Protel or CSV (as for pinmap)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+
+    p = sub.add_parser("cost", parents=[common], help="Parts cost per board and per build from the BOM (DFM-17)")
+    p.add_argument("bom", type=Path, help="BOM CSV with Qty and Unit Price; optional column Price Breaks, e.g. 10:0.08;100:0.05")
+    p.add_argument("--qty", default="1,10,100", help="Build quantities (default 1,10,100)")
+    p.add_argument("--currency", default="", help="Currency text for the output, e.g. USD")
+    p.add_argument("--report", type=Path, help="Write the table to this Markdown file")
+
     p = sub.add_parser("impedance", parents=[common],
                        help="Width and gap of the controlled lines from the manufacturer's stack-up (DIF-03, DIF-04, RF-03)")
     p.add_argument("record", type=Path, nargs="?", default=Path("Hardware/stackup.json"), help="Stack-up record (default: Hardware/stackup.json)")
@@ -1265,6 +1285,102 @@ def sim_picture(args, state, cmd):
         return 1
     print("Next: look at the picture, show it to the user and record block, model source, limits and result in REVIEW_LOG.md."
           if rows else "NOTE: no --limit given, nothing was judged. Set the pass limits before the run (VER-08).")
+    return 0
+
+
+def check_current(args):
+    """Trace width and via count against the current of each power net (LAY-15)."""
+    boardcheck, impedance = _import("boardcheck"), _import("impedance")
+    record_path = args.stackup or args.board.parent / "stackup.json"
+    try:
+        currents, rise = boardcheck.parse_currents(args.net, args.currents)
+        record = impedance.load(record_path) if args.stackup or record_path.is_file() else None
+        rows, problems, notes = boardcheck.check_current(args.board, currents, args.rise or rise, record)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for net, amps, layer, width, can, need in rows:
+        print(f"  {net} · {layer}: {width:g} mm carries about {can:.2f} A, {amps:g} A needed (min {need:.2f} mm)")
+    for where, what, fix in problems:
+        print(f"{where}: {what} -> {fix}")
+    if problems:
+        print(f"CURRENT: {len(problems)} problems. Fix them, then run again and DRC.")
+        return 1
+    print(f"CURRENT OK: {len(rows)} net and layer pairs (IPC-2221 formula). Copper pours and connectors are not calculated."
+          if rows else "CURRENT: nothing to check.")
+    return 0
+
+
+def check_netlist(args):
+    """Schematic netlist against the pads of the board (LAY-29)."""
+    boardcheck = _import("boardcheck")
+    try:
+        problems, (parts, pins, nets) = boardcheck.check_netlist(args.netlist, args.board)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for where, what, fix in problems[:boardcheck.MAX_SHOWN]:
+        print(f"{where}: {what} -> {fix}")
+    if len(problems) > boardcheck.MAX_SHOWN:
+        print(f"... and {len(problems) - boardcheck.MAX_SHOWN} more.")
+    if problems:
+        print(f"NETLIST: {len(problems)} differences between schematic and board. Fix them, then run again.")
+        return 1
+    print(f"NETLIST OK: {parts} parts, {pins} pins, {nets} nets match. Unrouted connections are DRC's job (LAY-29).")
+    return 0
+
+
+def _price(text):
+    found = re.search(r"\d+(?:[.,]\d+)?", (text or "").replace(" ", ""))
+    return float(found[0].replace(",", ".")) if found else None
+
+
+def cost_cmd(args):
+    """Parts cost per board for each build quantity; price breaks are used when the BOM has them."""
+    try:
+        builds = sorted({int(q) for q in args.qty.split(",") if q.strip()})
+    except ValueError:
+        raise InputError("--qty takes whole numbers, e.g. 1,10,100.") from None
+    if not builds or builds[0] < 1:
+        raise InputError("--qty takes whole numbers above 0, e.g. 1,10,100.")
+    header, rows = _read_csv(args.bom)
+    if "Qty" not in header or not ({"Unit Price", "Unit price"} & set(header)):
+        raise InputError(f"{args.bom.name}: needs the columns Qty and Unit Price.")
+    lines, unpriced = [], []
+    for _, row in rows:
+        if (row.get("DNP") or "").lower() in DNP_TRUE or not (row.get("Qty") or "").isdecimal():
+            continue
+        unit = _price(row.get("Unit Price") or row.get("Unit price"))
+        breaks = sorted((int(q), _price(p)) for q, _, p in (b.partition(":") for b in (row.get("Price Breaks") or "").split(";"))
+                        if q.strip().isdecimal() and _price(p) is not None)
+        name = row.get("MPN") or row.get("Designator") or "?"
+        if unit is None and not breaks:
+            unpriced.append(name)
+            continue
+        lines.append((name, int(row["Qty"]), unit, breaks))
+    cur = f" {args.currency}" if args.currency else ""
+    out = ["| Boards | Parts per board | Parts total |", "| ---: | ---: | ---: |"]
+    first = {}
+    for build in builds:
+        per_board = 0.0
+        for name, qty, unit, breaks in lines:
+            price = next((p for q, p in reversed(breaks) if q <= qty * build), unit if unit is not None else breaks[0][1])
+            per_board += qty * price
+            first.setdefault(name, qty * price)
+        out.append(f"| {build} | {per_board:.2f}{cur} | {per_board * build:.2f}{cur} |")
+        print(f"  {build} boards: {per_board:.2f}{cur} per board, {per_board * build:.2f}{cur} in total")
+    top = sorted(first.items(), key=lambda item: -item[1])[:5]
+    if top:
+        print("  Most expensive per board: " + ", ".join(f"{name} {value:.2f}" for name, value in top))
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text("\n".join(out) + "\n\nParts only: no PCB, assembly, shipping or tax.\n", encoding="utf-8")
+        print(f"WROTE: {args.report}")
+    if unpriced:
+        print(f"COST: {len(unpriced)} fitted lines have no price, so the sums are too low: {', '.join(unpriced[:8])}"
+              + (" …" if len(unpriced) > 8 else ""))
+        return 1
+    print(f"COST: {len(lines)} lines, parts only: no PCB, assembly, shipping or tax. Prices are as old as the BOM's Checked date.")
     return 0
 
 
@@ -1617,6 +1733,12 @@ def main(argv=None):
             return check_sch(args)
         if cmd in ("sparam", "sim-plot"):
             return sim_picture(args, state, cmd)
+        if cmd == "check-current":
+            return check_current(args)
+        if cmd == "check-netlist":
+            return check_netlist(args)
+        if cmd == "cost":
+            return cost_cmd(args)
         if cmd == "impedance":
             return impedance_cmd(args)
         if cmd == "check-length":
