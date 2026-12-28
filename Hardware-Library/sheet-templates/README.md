@@ -56,7 +56,16 @@ Input: [block-diagram.example.json](block-diagram.example.json). The style is fi
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | `#15803D` | `#1D4ED8` | `#C2410C` | `#7C3AED` | `#1F2937` | `#5B6572` | `#0E7490` | `#B42318` |
 
-Font: the EDA's own standard font, 1.27 mm.
+**Font standard** (the same in every project; never a decorative, condensed or system-only font such as Impact):
+
+| Where | Font | Size |
+| :-- | :-- | :-- |
+| Schematic: references, values, net names, notes | the EDA's own standard font (KiCad: default stroke font, no font name set) | 1.27 mm |
+| Board silkscreen and Fab/Assembly text (LAY-30) | the EDA's own stroke font, not bold, not italic | 1.0 × 1.0 mm, line 0.15 mm; 0.8 mm only by PCB-20 |
+| Drawn outputs: block and control diagram, plots, previews | Arial (if missing: DejaVu Sans, Liberation Sans) | set by the helper |
+| XLSX and other documents (REL-05) | the font of the repository template | as in the template |
+
+`check-sch` and `check-silk` report another font or size.
 
 ## Functional IC symbols (SCH-18)
 

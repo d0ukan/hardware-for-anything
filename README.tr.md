@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.90 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.91 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -147,7 +147,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).
 - **Adım adım, önce şematik sonra PCB:** şematik kısa PCB notlarıyla biter. PCB sırasında şematik hatası bulunursa AI şematiğe döner, düzeltir, neyin neden değiştiğini sana anlatır (şematik kontrolü seçtiysen gösterip onayını bekler), Reviewer'a tekrar kontrol ettirir ve PCB'ye devam eder (SCH-16, LAY-33).
-- **Gözle takip edilen şematik** (SCH-10, SCH-11, SCH-18): düz hatlar, telinin üstünde net adları, her projede aynı renk ve font, içi fonksiyonel çizilmiş IC'ler.
+- **Gözle takip edilen şematik** (SCH-10, SCH-11, SCH-18): düz hatlar, telinin üstünde net adları, her projede aynı renk ve tek font standardı (şematik, serigrafi, diyagramlar; tablo `Hardware-Library/sheet-templates/README.md` içinde), içi fonksiyonel çizilmiş IC'ler.
 - **Standart şematik sayfaları:** her sayfa aynı şablonu kullanır (yatay A4, KiCad `.kicad_wks` `Hardware-Library/sheet-templates/` içinde); başlık kutusu eksiksizdir (ad, kod, revizyon, varyant, sayfa x/y, tarih, tasarlayan, kontrol eden) ve sayfa sırası sabittir: kapak → içindekiler → blok diyagram → TOP LEVEL → güç → regülatörler → MCU → arayüzler → konnektörler → revizyon geçmişi (SCH-14, SCH-15, REV-18).
 
 ```mermaid
@@ -430,7 +430,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar. `"bends": "arc"` işaretli RF hatlarında 45°/90° köşeleri ve genişliğin 3 katından dar yayları da bulur. RF kuralları ayrıca RF bakırı üstünde açık lehim maskesini, baskılı filtre ve bölücüleri, ekranlı bölmeleri, ekran kutularını ve via dikişini kapsar (RF-03…RF-10). `check-length` kayıttaki her hattın altına da bakar: referans katmanda dolu düzlem var mı, hat bölünmüş düzlemin üstünden geçiyor mu, her katman değişiminin 2 mm yakınında dönüş via'sı var mı, via'nın kullanılmayan ucu (stub) ne kadar ve hangi frekansta rezonansa girer.
 
-**`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
+**`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Standart fontta olmayan veya 0.8 mm'den alçak yazıyı da bildirir. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
 
 **`block-diagram`:** kısa bir JSON listesinden blok diyagramı SVG, PNG (`pip install pillow` ister) ve KiCad sayfası olarak çizer. Diğer EDA araçlarında SVG veya PNG kullanılır.
 

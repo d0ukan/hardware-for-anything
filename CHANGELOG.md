@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.91 — 2026-12-28
+
+- One font standard for every project: table in `Hardware-Library/sheet-templates/README.md` (schematic, silkscreen, drawn outputs, documents); SCH-11, LAY-30, REL-05 and the PCB parameter table point to it.
+- `check-silk` reports silkscreen text that is not in the EDA's own stroke font (other font, bold, italic) or lower than 0.8 mm.
+- `gerber-preview` SVG uses the standard font.
+
 ## v1.90 — 2026-12-28
 
 - `check-sch`: the impedance note must be beside its line (within 60 mm) and the nets need a net class (KiCad project file or a directive label); `--list-into <sheet>` writes the controlled line list onto the Contents sheet (SCH-06).

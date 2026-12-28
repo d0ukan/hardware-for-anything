@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.90 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.91 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -147,7 +147,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
 - **Only parts you can buy:** no NRND / Last Time Buy / EOL / Obsolete parts without your OK; stock is checked, written into the BOM (`Lifecycle`, `Stock`, `Checked`) and re-checked before G1; `check-bom` warns on risky parts (DFM-17, REV-20).
 - **Step by step, schematic then PCB:** the schematic ends with short PCB notes. If layout finds a schematic problem, the AI goes back to the schematic, fixes it, tells you what changed and why (and shows it for your OK if you chose the schematic check), gets it re-reviewed and continues the PCB (SCH-16, LAY-33).
-- **Schematics you can follow by eye** (SCH-10, SCH-11, SCH-18): straight wires, net names on their wire, fixed colors and font in every project, ICs drawn with their inner function.
+- **Schematics you can follow by eye** (SCH-10, SCH-11, SCH-18): straight wires, net names on their wire, fixed colors and one font standard in every project (schematic, silkscreen, diagrams; table in `Hardware-Library/sheet-templates/README.md`), ICs drawn with their inner function.
 - **Standard schematic sheets:** every sheet uses the same template (A4 landscape, KiCad `.kicad_wks` in `Hardware-Library/sheet-templates/`) with a full title block (name, code, revision, variant, sheet x/y, date, designer, reviewer) and a fixed sheet order: cover → contents → block diagram → TOP LEVEL → power → regulators → MCU → interfaces → connectors → revision history (SCH-14, SCH-15, REV-18).
 
 ```mermaid
@@ -430,7 +430,7 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **`impedance` and `check-length` (controlled lines):** `Hardware/stackup.json` holds the manufacturer's real stack-up (every layer's thickness and Er) and the lines with their targets. `impedance` gives width and gap per layer (microstrip outside, stripline inside, coplanar with ground) as a first value to confirm with the manufacturer's calculator. `check-length` measures a KiCad board: pair and group length matching, delay, drawn width and gap against the record, and writes the line table. For RF lines marked `"bends": "arc"` it also finds 45°/90° corners and arcs tighter than 3× the width. RF rules also cover open solder mask over RF copper, printed filters and dividers, shielded compartments, shield cans and via stitching (RF-03…RF-10). `check-length` also looks under each line of the record: filled plane on the reference layer, no split crossed, a return via within 2 mm of every layer change, and the via stub with its resonance.
 
-**`check-silk` (optional helper, KiCad boards):** finds silkscreen text on pads, under parts, on other text, at the board edge, on bare copper or closer to another part, and gives a free position for each designator in your PCB-20 order. It only reads the `.kicad_pcb`. Text sizes are estimated, so DRC and a render stay the final check.
+**`check-silk` (optional helper, KiCad boards):** finds silkscreen text on pads, under parts, on other text, at the board edge, on bare copper or closer to another part, and gives a free position for each designator in your PCB-20 order. It only reads the `.kicad_pcb`. It also reports text that is not in the standard font or lower than 0.8 mm. Text sizes are estimated, so DRC and a render stay the final check.
 
 **`block-diagram`:** draws the block diagram from a short JSON list as SVG, PNG (needs `pip install pillow`) and a KiCad sheet. Other EDA tools use the SVG or PNG.
 

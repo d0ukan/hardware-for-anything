@@ -213,7 +213,7 @@ def to_svg(layers, side):
     box = _box([s for shapes in layers.values() for s in shapes])
     x0, y0, w, h = box[0] - 2, box[1] - 2, box[2] - box[0] + 4, box[3] - box[1] + 4
     flip = f"translate({2 * x0 + w:.3f},{2 * y0 + h:.3f}) scale(-1,-1)" if side == "bottom" else f"translate(0,{2 * y0 + h:.3f}) scale(1,-1)"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.3f} {y0:.3f} {w:.3f} {h:.3f}" width="{w * 8:.0f}" height="{h * 8:.0f}">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.3f} {y0:.3f} {w:.3f} {h:.3f}" width="{w * 8:.0f}" height="{h * 8:.0f}" font-family="Arial, Helvetica, sans-serif">',
            f'<rect x="{x0:.3f}" y="{y0:.3f}" width="{w:.3f}" height="{h:.3f}" fill="{COLORS["board"]}"/>', f'<g transform="{flip}">']
     for shapes, color in _stack(layers, side):
         out.append(f'<g fill="{color}" stroke="{color}" stroke-linecap="round" stroke-linejoin="round">')

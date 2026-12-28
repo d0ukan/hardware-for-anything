@@ -19,7 +19,7 @@ The values below are not the manufacturers' absolute manufacturing limits; they 
 | Pad to pad (different nets) | **≥ 0.20 mm** | Fine-pitch IC pads follow the datasheet footprint |
 | Solder mask expansion | **0–0.05 mm** per side | Use the manufacturer's setting (JLCPCB: 1:1) |
 | Solder mask dam between pads | **≥ 0.10 mm** | 0.13 mm for black/white mask; 0.20 mm for 2 oz copper. If smaller, open the mask over the group |
-| Silkscreen line / text height | **≥ 0.15 mm / ≥ 1.0 mm** | Width:height about 1:6 |
+| Silkscreen line / text height | **≥ 0.15 mm / ≥ 1.0 mm** | Width:height about 1:6. Standard text 1.0 × 1.0 mm, line 0.15 mm, the EDA's own stroke font (LAY-30) |
 | Silkscreen to pad / mask opening | **≥ 0.15 mm** | LAY-30 |
 | CHASSIS_GND ring width | **≥ 1.50 mm** | Only for a user-approved ring |
 | CHASSIS_GND stitching via hole | **0.80 mm** | Only if the ring is approved; verify pad diameter and technology suitability |

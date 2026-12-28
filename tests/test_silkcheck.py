@@ -85,6 +85,13 @@ class SilkCheckTests(unittest.TestCase):
         small = part("C1", 10, 10).replace("(size 1 1)", "(size 0.8 0.8)")
         self.assertIn("different sizes", self.check(small, part("C2", 20, 10))[1][0])
 
+    def test_other_font_and_tiny_text(self):
+        self.assertEqual(self.check(part("C1", 10, 10))[1], [])
+        odd = part("C1", 10, 10).replace("(font (size 1 1)", '(font (face "Impact") (size 0.6 0.6) (bold yes)')
+        notes = " ".join(self.check(odd)[1])
+        self.assertIn("Impact bold (1)", notes)
+        self.assertIn("lower than 0.8 mm: C1", notes)
+
     def test_tilted_part_geometry(self):
         self.assertEqual(self.check(part("C1", 10, 10, (0, -1.6, 45), angle=45))[0], {})
 
