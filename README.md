@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.88 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.89 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -155,6 +155,7 @@ flowchart LR
     s1["1 · Cover"] --> s2["2 · Contents"] --> s3["3 · Block<br/>diagram"] --> s4["4 · TOP<br/>LEVEL"] --> s5["5… · Power, MCU,<br/>interfaces, connectors"] --> s6["Last · Revision<br/>history"]
 ```
 
+- **Impedance is written in the schematic:** every RF, clock, single-ended high-speed and differential line carries its value beside it ("50 Ω RF", "90 Ω diff") and is listed on the Contents sheet; `check-sch` compares them with the stack-up record. A calculated line counts as "calculated, not measured" until the manufacturer's impedance report or a measurement is there (SCH-06, DIF-04).
 - **Differential pairs are clear and routed as pairs:** in the schematic they are drawn side by side with a note like "USB D+/D− · 90 Ω diff" and named so the EDA recognizes them; on the PCB they are routed with the diff pair router at constant spacing, and a pair table (impedance, length difference) goes to the Reviewer (SCH-13, DIF-09…11, REV-17).
 - **Local sourcing for modules:** the AI asks your country and where the board is assembled. For a module or part the PCBA house does not stock, it asks where you can buy it (and checks local shops if it can), uses a stocked socket where possible, draws the footprint from the exact product you buy (clones often differ) and marks it USER-SUPPLIED / DNP in the PCBA BOM (INT-56, INT-57, DFM-16).
 - **Review depth** is asked last before G0 (INT-53). Risky boards (Aerospace, RF, battery, above SELV) need at least Medium.
@@ -434,7 +435,7 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **Template credit:** drawings, BOM/PnP files and 3D renders made with these templates carry a tiny gray `TA2DOU d0ukan` (the template author), also in the file properties (PDF, XLSX, PNG). It is never on the board, in Gerber, STEP or CSV files.
 
-**`check-sch` (optional helper, KiCad):** finds steps in wires that should be straight, detours, net names that hang beside their wire, upside-down GND, text on text, notes that lie on parts or wires, too much or too long note text and empty IC boxes, with a fix for each. `sch-pdf` warns when the sheets are not clean.
+**`check-sch` (optional helper, KiCad):** finds steps in wires that should be straight, detours, net names that hang beside their wire, upside-down GND, text on text, notes that lie on parts or wires, too much or too long note text and empty IC boxes, with a fix for each. With a stack-up record (`stackup.json` beside the sheet or `--stackup`) it also checks that every controlled line is in the schematic with its impedance note ("50 Ω RF", "90 Ω diff", SCH-06) and prints the line list for the Contents sheet. `sch-pdf` warns when the sheets are not clean.
 
 **`make-symbol` (KiCad):** draws IC symbols that show what is inside, so you need the datasheet less often:
 

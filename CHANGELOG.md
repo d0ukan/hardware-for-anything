@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.89 — 2026-12-28
+
+- SCH-06: every net whose impedance matters (RF, clock, single-ended high-speed, differential) carries its value in the schematic ("50 Ω RF", "90 Ω diff") and is listed on the Contents sheet.
+- `projectctl.py check-sch` reads the stack-up record (`stackup.json` beside the sheet or `--stackup`): a controlled line without nets in the schematic or without its impedance note is reported, an impedance note without a line in the record is noted, and the line list is printed.
+- DIF-04: boards with controlled lines are ordered as impedance controlled with the manufacturer's impedance report; until a report or measurement the line is "calculated, not measured".
+
 ## v1.88 — 2026-12-28
 
 - LAY-15: new `projectctl.py check-current` checks drawn trace widths and via counts of a KiCad board against the current of each power net (IPC-2221 formula, copper thickness from the stack-up record).

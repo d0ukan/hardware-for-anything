@@ -108,6 +108,29 @@ class SchematicCheckTests(unittest.TestCase):
             self.assertEqual(projectctl.main(["check-sch", str(self.path), "--ignore", "U1"]), 0)
         self.assertIn("show the inner function", out.getvalue())
 
+    def test_controlled_lines_are_marked(self):
+        record = {"lines": [{"name": "USB", "type": "diff", "z": 90, "nets": ["USB_D*"]},
+                            {"name": "RF 50", "type": "gcpw", "z": 50, "nets": ["RF_*"]},
+                            {"name": "Clock", "type": "single", "z": 50, "nets": ["CLK*"]}]}
+        note = '(text "USB D+/D- · 90 Ω diff" (at 80 40 0) (effects (font (size 1.27 1.27))))'
+        self.check(label("USB_D+", 60, 50), label("USB_D-", 60, 55), label("RF_OUT", 60, 70), note,
+                   '(text "LVDS 100 ohm diff" (at 80 90 0) (effects (font (size 1.27 1.27))))')
+        rows, problems, notes = schcheck.controlled(self.path, record)
+        self.assertEqual(rows[0], ("USB", "90 Ω diff", ["USB_D+", "USB_D-"], ["s.kicad_sch"]))
+        self.assertEqual([where for where, _, _ in problems], ["line RF 50 (RF_OUT)", "line Clock"])
+        self.assertIn("write '50 Ω RF'", problems[0][2])
+        self.assertIn("no net named CLK*", problems[1][1])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("'100 Ω'", notes[0])
+        out = io.StringIO()
+        stack = self.path.parent / "stackup.json"
+        example = Path(projectctl.__file__).parents[1] / "Hardware-Library" / "drc-rules" / "stackup.example.json"
+        stack.write_text(example.read_text(encoding="utf-8"), encoding="utf-8")
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(projectctl.main(["check-sch", str(self.path)]), 1)
+        self.assertIn("USB | 90 Ω diff | USB_D+, USB_D-", out.getvalue())
+        self.assertIn("line RF 50 (RF_OUT): no impedance note", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

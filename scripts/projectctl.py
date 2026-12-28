@@ -1024,6 +1024,7 @@ def build_parser():
     p.add_argument("sheet", type=Path, help="Root .kicad_sch (sheets below it are checked too)")
     p.add_argument("--only", action="store_true", help="Check this sheet only")
     p.add_argument("--ignore", default="", help="Parts whose empty box is fine (MCU, FPGA), e.g. U1,U4")
+    p.add_argument("--stackup", type=Path, help="Stack-up record: controlled lines must be marked (default: stackup.json beside the sheet)")
 
     p = sub.add_parser("make-symbol", parents=[common], help="Draw KiCad symbols that show the inner function of the IC (SCH-18)")
     p.add_argument("source", type=Path, nargs="+",
@@ -1474,9 +1475,22 @@ def check_sch(args):
     """Schematic readability (SCH-10, SCH-11, SCH-18)."""
     schcheck = _import("schcheck")
     ignore = {s.strip() for s in args.ignore.split(",")}
+    record = args.stackup or args.sheet.parent / "stackup.json"
     try:
         sheets = schcheck.check(args.sheet, args.only)
-    except (ValueError, OSError) as exc:
+        if args.stackup or record.is_file():
+            impedance = _import("impedance")
+            data = impedance.load(record)
+            errors = impedance.validate(data)
+            if errors:
+                raise ValueError(f"{record.name}: {errors[0]}")
+            rows, marks, notes = schcheck.controlled(args.sheet, data, args.only)
+            sheets.append((f"controlled lines ({record.name})", marks, notes))
+            if rows:  # the list for the Contents sheet (SCH-06)
+                print("Controlled lines:")
+                for name, mark, nets, files in rows:
+                    print(f"  {name} | {mark or 'see record'} | {', '.join(nets) or '-'} | {', '.join(files) or '-'}")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
         raise InputError(str(exc)) from exc
     total = 0
     for name, problems, notes in sheets:
@@ -1489,7 +1503,7 @@ def check_sch(args):
         for where, what, fix in problems:
             print(f"  {where}: {what} -> {fix}")
     if total:
-        print(f"SCH: {total} places are hard to read. Fix them, then run again and ERC, and look at the sheet.")
+        print(f"SCH: {total} places to fix. Fix them, then run again and ERC, and look at the sheet.")
         return 1
     print(f"SCH OK: {len(sheets)} sheets. Still run ERC and look at each sheet (SCH-12).")
     return 0

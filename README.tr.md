@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.88 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.89 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -155,6 +155,7 @@ flowchart LR
     s1["1 · Kapak"] --> s2["2 · İçindekiler"] --> s3["3 · Blok<br/>diyagram"] --> s4["4 · TOP<br/>LEVEL"] --> s5["5… · Güç, MCU,<br/>arayüz, konnektör"] --> s6["Son · Revizyon<br/>geçmişi"]
 ```
 
+- **Empedans şemada yazar:** her RF, saat, tek uçlu hızlı ve diferansiyel hattın yanında değeri yazar ("50 Ω RF", "90 Ω diff") ve İçindekiler sayfasında listelenir; `check-sch` bunları stack-up kaydıyla karşılaştırır. Hesaplanan hat, üreticinin empedans raporu ya da ölçüm gelene kadar "hesaplandı, ölçülmedi" sayılır (SCH-06, DIF-04).
 - **Diferansiyel hatlar belli ve çift olarak çizilir:** şematikte yan yana çizilir, yanına "USB D+/D− · 90 Ω diff" gibi not yazılır ve EDA'nın çift olarak tanıyacağı isim verilir; PCB'de diferansiyel çift aracıyla sabit aralıkla çizilir, çift tablosu (empedans, uzunluk farkı) Reviewer'a verilir (SCH-13, DIF-09…11, REV-17).
 - **Modüller için yerel tedarik:** AI ülkeni ve kartın nerede dizileceğini sorar. PCBA firmasının stokta tutmadığı bir modül veya parça için onu nereden alabileceğini sorar (yapabiliyorsa yerel mağazalara bakar), mümkünse stoktaki bir soket kullanır, footprint'i senin alacağın ürüne göre çizer (klonlar farklı olabilir) ve PCBA BOM'unda KULLANICI TEMİN EDER / DNP olarak işaretler (INT-56, INT-57, DFM-16).
 - **Review yoğunluğu** G0'dan önce en son sorulur (INT-53). Riskli kartlarda (Aerospace, RF, batarya, SELV üstü gerilim) en az Orta.
@@ -434,7 +435,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **Şablon imzası:** bu şablonlarla üretilen çizimlerde, BOM/PnP dosyalarında ve 3D görüntülerde minik gri `TA2DOU d0ukan` yazar (şablonun yazarı); dosya özelliklerinde de vardır (PDF, XLSX, PNG). Kartın üstünde, Gerber, STEP ve CSV dosyalarında yoktur.
 
-**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları, parça veya tel üstüne gelen notları, fazla ya da uzun not yazılarını ve içi boş IC kutularını bulur; her biri için çözüm yazar. Sayfalar temiz değilse `sch-pdf` uyarır.
+**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları, parça veya tel üstüne gelen notları, fazla ya da uzun not yazılarını ve içi boş IC kutularını bulur; her biri için çözüm yazar. Stack-up kaydı varsa (şemanın yanındaki `stackup.json` ya da `--stackup`) empedansı önemli her hattın şemada olduğunu ve yanında empedans notu taşıdığını da kontrol eder ("50 Ω RF", "90 Ω diff", SCH-06) ve İçindekiler sayfası için hat listesini yazar. Sayfalar temiz değilse `sch-pdf` uyarır.
 
 **`make-symbol` (KiCad):** IC'nin içini fonksiyonel gösteren semboller çizer, datasheet'e daha az bakarsın:
 

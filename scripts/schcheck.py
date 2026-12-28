@@ -12,8 +12,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 try:
+    from impedance import find_line
     from pinmap import _field, _items, _sexpr
 except ImportError:
+    from scripts.impedance import find_line
     from scripts.pinmap import _field, _items, _sexpr
 
 STEP = 7.62       # a sideways step up to this size is a kink, not a route
@@ -28,6 +30,8 @@ MAX_NOTES, MAX_NOTE_CHARS = 6, 500  # notes per circuit sheet
 MAX_FIELDS = 2                    # visible fields of a part: reference and value
 GENERAL_PIN = re.compile(r"^(?:GPIO|IO|GP|P[A-K]|P)_?\d", re.I)
 LABELS = ("label", "global_label", "hierarchical_label")
+OHM = r"\s*(?:Ω|Ω|ohms?\b|R\b)"
+KINDS = {"diff": "diff", "gcpw": "RF", "single": "single"}
 
 
 def _num(values):
@@ -393,3 +397,52 @@ def check(root, only=False):
         if not only:
             todo += [path.parent / c for c in children]
     return result
+
+
+def line_mark(line):
+    """The short note a controlled line carries in the schematic, e.g. '90 Ω diff' (SCH-06)."""
+    return f"{line['z']:g} Ω {KINDS.get(line.get('type'), '')}".strip() if line.get("z") else ""
+
+
+def controlled(root, record, only=False):
+    """Controlled lines of the stack-up record against the schematic: (rows, problems, notes).
+
+    A row is (line name, mark, net names, sheet files). A line needs its nets in the schematic
+    and, on a sheet that shows them, a note with its impedance.
+    """
+    todo, seen, sheets = [Path(root)], set(), []
+    while todo:
+        path = todo.pop(0)
+        if path.resolve() in seen or not path.is_file():
+            continue
+        seen.add(path.resolve())
+        tree = _sexpr(path.read_text(encoding="utf-8-sig"))[0]
+        names = {n[1] for kind in LABELS for n in _items(tree, kind)}
+        texts = [str(n[1]) for kind in ("text", "text_box") for n in _items(tree, kind) if len(n) > 1]
+        sheets.append((path.name, names, " \n ".join(texts)))
+        if not only:
+            todo += [path.parent / p[2] for sheet in _items(tree, "sheet") for p in _items(sheet, "property")
+                     if p[1] in ("Sheetfile", "Sheet file")]
+    rows, problems, notes, known = [], [], [], set()
+    for line in record.get("lines") or []:
+        mark, here = line_mark(line), [(f, {n for n in names if find_line({"lines": [line]}, n)}, text)
+                                       for f, names, text in sheets]
+        here = [h for h in here if h[1]]
+        nets = sorted({n for _, found, _ in here for n in found})
+        rows.append((line["name"], mark, nets, [f for f, _, _ in here]))
+        if not nets:
+            problems.append((f"line {line['name']}", f"no net named {', '.join(line['nets'])} in the schematic",
+                             "name the nets as the stack-up record says, or correct the record (DIF-09)"))
+            continue
+        if not line.get("z"):
+            continue
+        known.add(f"{line['z']:g}")
+        value = re.compile(rf"(?<![\d.,]){re.escape(format(line['z'], 'g'))}{OHM}", re.I)
+        if not any(value.search(text) for _, _, text in here):
+            problems.append((f"line {line['name']} ({', '.join(nets[:4])})", f"no impedance note on {', '.join(f for f, _, _ in here[:3])}",
+                             f"write '{mark}' beside the line and give it its net class (SCH-06)"))
+    for name, _, text in sheets:
+        for value in sorted(set(re.findall(rf"(?<![\d.,])(\d+(?:\.\d+)?){OHM}\s*(?:diff|single|RF|imp)", text, re.I))):
+            if f"{float(value):g}" not in known:
+                notes.append(f"{name}: the note '{value} Ω' has no line with this impedance in the stack-up record (DIF-03)")
+    return rows, problems, notes
