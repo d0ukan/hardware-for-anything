@@ -22,6 +22,10 @@ STUB = 15.24      # longest wire between a pin and its label
 DETOUR = 1.5      # wire length against the direct right-angled way
 TEXT = 1.27
 MANY_PINS = 5
+NOTE_LINES, NOTE_CHARS = 3, 120   # longest free text note on a circuit sheet
+TITLE_CHARS = 30                  # a one-line text up to this length is a block title, not a note
+MAX_NOTES, MAX_NOTE_CHARS = 6, 500  # notes per circuit sheet
+MAX_FIELDS = 2                    # visible fields of a part: reference and value
 GENERAL_PIN = re.compile(r"^(?:GPIO|IO|GP|P[A-K]|P)_?\d", re.I)
 LABELS = ("label", "global_label", "hierarchical_label")
 
@@ -135,6 +139,25 @@ class Part:
                 corners = [(-b, a) for a, b in corners]
             box = _bounds([(fx + dx, fy + dy) for dx, dy in (turn(*c) for c in corners)])
             self.texts.append((prop[2], box, size, face, self))
+
+
+def _note(node):
+    """Free text or text box -> (first words, box, size, face, lines, characters, is a frame box)."""
+    lines = [line for line in str(node[1]).replace("\\n", "\n").split("\n")]
+    size, justify, _, face = _effects(node)
+    x, y, *angle = _num(_items(node, "at")[0][1:])
+    shown = " ".join(lines)[:28] + ("…" if len(" ".join(lines)) > 28 else "")
+    chars = sum(len(line.strip()) for line in lines)
+    if node[0] == "text_box":
+        w, h = _num(_items(node, "size")[0][1:3])
+        return shown, (min(x, x + w), min(y, y + h), max(x, x + w), max(y, y + h)), size, face, len(lines), chars, True
+    w, h = max(_width(line, size) for line in lines), size * (1.62 * len(lines) - 0.62)
+    left = 0 if "left" in justify else -w if "right" in justify else -w / 2
+    low = -h if "bottom" in justify else 0 if "top" in justify else -h / 2
+    corners = [(left, low), (left + w, low + h)]
+    if angle and round(angle[0]) % 180 == 90:
+        corners = [(b, -a) for a, b in corners]
+    return shown, _bounds([(x + dx, y + dy) for dx, dy in corners]), size, face, len(lines), chars, False
 
 
 def _label(node):
@@ -323,9 +346,33 @@ def check_sheet(path):
             problems.append((f"text {text!r}{owner_name}", f"lies on {', '.join(hits[:3])}", "move the text or give the parts more room"))
     for part in {p.ref: p for p in parts if p.empty}.values():
         problems.append((part.ref, "empty box", "show the inner function (SCH-18)"))
+    free = [_note(n) for kind in ("text", "text_box") for n in _items(tree, kind) if len(n) > 1 and str(n[1]).strip()]
+    for i, (shown, box, _, _, lines, chars, frame) in enumerate(free):
+        inside = [p for p in real if frame and box[0] <= p.body[0] and box[1] <= p.body[1] and p.body[2] <= box[2] and p.body[3] <= box[3]]
+        if not inside:  # a text box drawn around parts is a frame, not a note lying on them
+            hits = [p.ref for p in real if _overlap(box, p.body, 0.25)]
+            hits += [f"{t!r}" for t, other, *_ in texts if _overlap(box, other, 0.25)]
+            hits += [f"note {t!r}" for t, other, *rest in free[i + 1:] if _overlap(box, other, 0.25)]
+            hits += [f"a wire at {_mm(a)}" for a, b in wires if
+                     _overlap(box, (min(a[0], b[0]) - 0.01, min(a[1], b[1]) - 0.01, max(a[0], b[0]) + 0.01, max(a[1], b[1]) + 0.01), 0.25)][:1]
+            if hits:
+                problems.append((f"note {shown!r} ({_mm(box[:2])})", f"lies on {', '.join(hits[:3])}",
+                                 "move it to free space, shorten it or give the parts more room"))
+        if real and (lines > NOTE_LINES or chars > NOTE_CHARS):
+            problems.append((f"note {shown!r} ({_mm(box[:2])})", f"{lines} lines, {chars} characters",
+                             f"keep at most {NOTE_LINES} short lines on the sheet; the explanation goes to the Contents sheet or Project-README"))
+    wordy = [n for n in free if n[4] > 1 or n[5] > TITLE_CHARS]
+    if real and (len(wordy) > MAX_NOTES or sum(n[5] for n in wordy) > MAX_NOTE_CHARS):
+        problems.append((f"{len(wordy)} notes, {sum(n[5] for n in wordy)} characters", "too much text on this sheet",
+                         f"keep block titles and the few notes a reader needs (at most {MAX_NOTES}); move the rest to the Contents sheet or Project-README"))
+    crowded = sorted({p.ref for p in real if len(p.texts) > MAX_FIELDS})
+    if crowded:
+        problems.append((", ".join(crowded[:8]) + (f" and {len(crowded) - 8} more" if len(crowded) > 8 else ""),
+                         "more than reference and value shown", "hide the other fields (footprint, MPN, datasheet …)"))
     notes = []
+    texts = texts + [(n[0], n[1], n[2], n[3], None) for n in free]
     fonts = Counter((t[3] or "EDA default", t[2]) for t in texts)
-    if len({f for f, _ in fonts}) > 1 or any(abs(s - TEXT) > 0.02 for _, s in fonts):
+    if real and (len({f for f, _ in fonts}) > 1 or any(abs(s - TEXT) > 0.02 for _, s in fonts)):
         notes.append("mixed text: " + ", ".join(f"{f} {s:g} mm ({n}x)" for (f, s), n in fonts.most_common(4))
                      + f"; use one font and {TEXT} mm (SCH-11)")
     return problems, notes, children

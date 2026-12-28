@@ -620,9 +620,9 @@ def _kicad_color(value):
     return " ".join(str(int(value[i:i + 2], 16)) for i in (1, 3, 5)) + " 1"
 
 
-def to_kicad(page, drawing, info):
+def to_kicad(page, drawing, info, name="hfa-block-diagram"):
     """Native KiCad schematic sheet (graphics and text only, no symbols or nets)."""
-    space = uuid.uuid5(uuid.NAMESPACE_URL, "hfa-block-diagram")
+    space = uuid.uuid5(uuid.NAMESPACE_URL, name)
     count = iter(range(10 ** 6))
 
     def new_id():

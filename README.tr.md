@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.82 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.83 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -357,6 +357,7 @@ python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step R
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch
+python scripts/projectctl.py control-diagram Hardware/control-diagram.json --kicad Hardware/
 python scripts/projectctl.py make-symbol Hardware/symbols.json --out Hardware/functional.kicad_sym
 python scripts/projectctl.py check-sch Hardware/board.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
@@ -409,11 +410,15 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **`block-diagram`:** kısa bir JSON listesinden blok diyagramı SVG, PNG (`pip install pillow` ister) ve KiCad sayfası olarak çizer. Diğer EDA araçlarında SVG veya PNG kullanılır.
 
+**`control-diagram`:** sadece kart gerektiriyorsa, aynı stilde: kontrol döngüleri (referans, kontrolcü, sistem, sensör geri beslemesi), akış şeması (açılış ve hata kararları) ve RF sinyal zinciri (anten, LNA, filtre, mikser, LO, PA).
+
+![RF sinyal zinciri örneği](docs/assets/rf-chain-example.svg)
+
 ![Blok diyagram örneği](docs/assets/block-diagram-example.svg)
 
 **Şablon imzası:** bu şablonlarla üretilen çizimlerde, BOM/PnP dosyalarında ve 3D görüntülerde minik gri `TA2DOU d0ukan` yazar (şablonun yazarı); dosya özelliklerinde de vardır (PDF, XLSX, PNG). Kartın üstünde, Gerber, STEP ve CSV dosyalarında yoktur.
 
-**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları ve içi boş IC kutularını bulur; her biri için çözüm yazar.
+**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları, parça veya tel üstüne gelen notları, fazla ya da uzun not yazılarını ve içi boş IC kutularını bulur; her biri için çözüm yazar. Sayfalar temiz değilse `sch-pdf` uyarır.
 
 **`make-symbol` (KiCad):** IC'nin içini fonksiyonel gösteren semboller çizer, datasheet'e daha az bakarsın:
 

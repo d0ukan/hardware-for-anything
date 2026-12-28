@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.82 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.83 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -357,6 +357,7 @@ python scripts/projectctl.py collect-outputs --gerber Review/R01/gerber --step R
 python scripts/projectctl.py autoroute Review/R01/board.dsn --passes 20
 python scripts/projectctl.py pinmap Review/R01/board.net --ref U1
 python scripts/projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch
+python scripts/projectctl.py control-diagram Hardware/control-diagram.json --kicad Hardware/
 python scripts/projectctl.py make-symbol Hardware/symbols.json --out Hardware/functional.kicad_sym
 python scripts/projectctl.py check-sch Hardware/board.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
@@ -409,11 +410,15 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **`block-diagram`:** draws the block diagram from a short JSON list as SVG, PNG (needs `pip install pillow`) and a KiCad sheet. Other EDA tools use the SVG or PNG.
 
+**`control-diagram`:** only when the board needs it, in the same style: control loops (setpoint, controller, plant, sensor feedback), a flow chart (power-up and fault decisions) and an RF signal chain (antenna, LNA, filter, mixer, LO, PA).
+
+![RF signal chain example](docs/assets/rf-chain-example.svg)
+
 ![Block diagram example](docs/assets/block-diagram-example.svg)
 
 **Template credit:** drawings, BOM/PnP files and 3D renders made with these templates carry a tiny gray `TA2DOU d0ukan` (the template author), also in the file properties (PDF, XLSX, PNG). It is never on the board, in Gerber, STEP or CSV files.
 
-**`check-sch` (optional helper, KiCad):** finds steps in wires that should be straight, detours, net names that hang beside their wire, upside-down GND, text on text and empty IC boxes, with a fix for each.
+**`check-sch` (optional helper, KiCad):** finds steps in wires that should be straight, detours, net names that hang beside their wire, upside-down GND, text on text, notes that lie on parts or wires, too much or too long note text and empty IC boxes, with a fix for each. `sch-pdf` warns when the sheets are not clean.
 
 **`make-symbol` (KiCad):** draws IC symbols that show what is inside, so you need the datasheet less often:
 

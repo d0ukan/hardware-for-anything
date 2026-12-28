@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm" font-family="Arial, Helvetica, sans-serif">
+<rect width="297" height="210" fill="#FFFFFF"/>
+<text x="12.00" y="17.80" font-size="5.03" fill="#1F2937" text-anchor="start" font-weight="700">RF SIGNAL CHAIN</text>
+<rect x="12.00" y="22.00" width="273.00" height="108.00" rx="0.8" fill="none" stroke="#C4CAD4" stroke-width="0.2"/>
+<text x="15.00" y="26.25" font-size="2.37" fill="#5B6472" text-anchor="start" font-weight="700">868 MHZ TRANSCEIVER FRONT END</text>
+<polyline points="40.74,71.00 50.74,71.00 45.74,78.00 40.74,71.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="45.74,78.00 45.74,80.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<text x="45.74" y="90.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">Antenna</text>
+<text x="45.74" y="93.85" font-size="2.37" fill="#5B6472" text-anchor="middle">J3 · SMA</text>
+<rect x="67.92" y="74.00" width="12.00" height="12.00" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="69.92,80.00 72.92,80.00 77.42,77.00" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<polyline points="76.42,83.00 77.92,83.00" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<text x="73.92" y="90.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">T/R switch</text>
+<text x="73.92" y="93.85" font-size="2.37" fill="#5B6472" text-anchor="middle">U9</text>
+<polyline points="45.74,80.00 67.92,80.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="96.09,54.00 108.09,60.00 96.09,66.00" fill="#F1E8FD"/>
+<polyline points="96.09,54.00 108.09,60.00 96.09,66.00 96.09,54.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<text x="102.09" y="47.85" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">LNA</text>
+<text x="102.09" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">U10 · +18 dB</text>
+<rect x="124.26" y="54.00" width="12.00" height="12.00" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="126.76,57.00 127.35,56.50 127.93,56.13 128.51,56.00 129.10,56.13 129.68,56.50 130.26,57.00 130.85,57.50 131.43,57.87 132.01,58.00 132.60,57.87 133.18,57.50 133.76,57.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="126.76,60.00 127.35,59.50 127.93,59.13 128.51,59.00 129.10,59.13 129.68,59.50 130.26,60.00 130.85,60.50 131.43,60.87 132.01,61.00 132.60,60.87 133.18,60.50 133.76,60.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="126.76,63.00 127.35,62.50 127.93,62.13 128.51,62.00 129.10,62.13 129.68,62.50 130.26,63.00 130.85,63.50 131.43,63.87 132.01,64.00 132.60,63.87 133.18,63.50 133.76,63.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<text x="130.26" y="47.85" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">SAW filter</text>
+<text x="130.26" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">FL1 · 868 MHz</text>
+<polygon points="164.44,60.00 164.23,61.55 163.63,63.00 162.68,64.24 161.44,65.20 159.99,65.80 158.44,66.00 156.88,65.80 155.44,65.20 154.19,64.24 153.24,63.00 152.64,61.55 152.44,60.00 152.64,58.45 153.24,57.00 154.19,55.76 155.44,54.80 156.88,54.20 158.44,54.00 159.99,54.20 161.44,54.80 162.68,55.76 163.63,57.00 164.23,58.45" fill="#F1E8FD"/>
+<polyline points="164.44,60.00 164.23,61.55 163.63,63.00 162.68,64.24 161.44,65.20 159.99,65.80 158.44,66.00 156.88,65.80 155.44,65.20 154.19,64.24 153.24,63.00 152.64,61.55 152.44,60.00 152.64,58.45 153.24,57.00 154.19,55.76 155.44,54.80 156.88,54.20 158.44,54.00 159.99,54.20 161.44,54.80 162.68,55.76 163.63,57.00 164.23,58.45 164.44,60.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="154.24,55.80 162.64,64.20" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<polyline points="154.24,64.20 162.64,55.80" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<text x="158.44" y="47.85" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">Mixer</text>
+<text x="158.44" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">U11</text>
+<rect x="180.61" y="54.00" width="12.00" height="12.00" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="183.11,57.00 183.69,56.50 184.28,56.13 184.86,56.00 185.44,56.13 186.03,56.50 186.61,57.00 187.19,57.50 187.78,57.87 188.36,58.00 188.94,57.87 189.53,57.50 190.11,57.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="183.11,60.00 183.69,59.50 184.28,59.13 184.86,59.00 185.44,59.13 186.03,59.50 186.61,60.00 187.19,60.50 187.78,60.87 188.36,61.00 188.94,60.87 189.53,60.50 190.11,60.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="183.11,63.00 183.69,62.50 184.28,62.13 184.86,62.00 185.44,62.13 186.03,62.50 186.61,63.00 187.19,63.50 187.78,63.87 188.36,64.00 188.94,63.87 189.53,63.50 190.11,63.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<text x="186.61" y="47.85" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">IF filter</text>
+<text x="186.61" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">FL2 · 10.7 MHz</text>
+<polygon points="208.78,54.00 220.78,60.00 208.78,66.00" fill="#F1E8FD"/>
+<polyline points="208.78,54.00 220.78,60.00 208.78,66.00 208.78,54.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<text x="214.78" y="47.85" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">IF amp</text>
+<text x="214.78" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">U12</text>
+<rect x="236.96" y="54.00" width="28.39" height="12.00" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.45"/>
+<text x="251.15" y="61.10" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Demodulator</text>
+<text x="251.15" y="51.65" font-size="2.37" fill="#5B6472" text-anchor="middle">U1</text>
+<rect x="236.96" y="94.00" width="23.96" height="12.00" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.45"/>
+<text x="248.94" y="101.10" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Modulator</text>
+<text x="248.94" y="110.05" font-size="2.37" fill="#5B6472" text-anchor="middle">U1</text>
+<polygon points="220.78,94.00 208.78,100.00 220.78,106.00" fill="#F1E8FD"/>
+<polyline points="220.78,94.00 208.78,100.00 220.78,106.00 220.78,94.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<text x="214.78" y="110.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">IF amp</text>
+<text x="214.78" y="113.85" font-size="2.37" fill="#5B6472" text-anchor="middle">U13</text>
+<rect x="180.61" y="94.00" width="12.00" height="12.00" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="183.11,97.00 183.69,96.50 184.28,96.13 184.86,96.00 185.44,96.13 186.03,96.50 186.61,97.00 187.19,97.50 187.78,97.87 188.36,98.00 188.94,97.87 189.53,97.50 190.11,97.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="183.11,100.00 183.69,99.50 184.28,99.13 184.86,99.00 185.44,99.13 186.03,99.50 186.61,100.00 187.19,100.50 187.78,100.87 188.36,101.00 188.94,100.87 189.53,100.50 190.11,100.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="183.11,103.00 183.69,102.50 184.28,102.13 184.86,102.00 185.44,102.13 186.03,102.50 186.61,103.00 187.19,103.50 187.78,103.87 188.36,104.00 188.94,103.87 189.53,103.50 190.11,103.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<text x="186.61" y="110.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">IF filter</text>
+<text x="186.61" y="113.85" font-size="2.37" fill="#5B6472" text-anchor="middle">FL3</text>
+<polygon points="164.44,100.00 164.23,101.55 163.63,103.00 162.68,104.24 161.44,105.20 159.99,105.80 158.44,106.00 156.88,105.80 155.44,105.20 154.19,104.24 153.24,103.00 152.64,101.55 152.44,100.00 152.64,98.45 153.24,97.00 154.19,95.76 155.44,94.80 156.88,94.20 158.44,94.00 159.99,94.20 161.44,94.80 162.68,95.76 163.63,97.00 164.23,98.45" fill="#F1E8FD"/>
+<polyline points="164.44,100.00 164.23,101.55 163.63,103.00 162.68,104.24 161.44,105.20 159.99,105.80 158.44,106.00 156.88,105.80 155.44,105.20 154.19,104.24 153.24,103.00 152.64,101.55 152.44,100.00 152.64,98.45 153.24,97.00 154.19,95.76 155.44,94.80 156.88,94.20 158.44,94.00 159.99,94.20 161.44,94.80 162.68,95.76 163.63,97.00 164.23,98.45 164.44,100.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="154.24,95.80 162.64,104.20" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<polyline points="154.24,104.20 162.64,95.80" fill="none" stroke="#7C3AED" stroke-width="0.4"/>
+<text x="158.44" y="110.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">Mixer</text>
+<text x="158.44" y="113.85" font-size="2.37" fill="#5B6472" text-anchor="middle">U14</text>
+<rect x="124.26" y="94.00" width="12.00" height="12.00" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.45"/>
+<polyline points="126.76,97.00 127.35,96.50 127.93,96.13 128.51,96.00 129.10,96.13 129.68,96.50 130.26,97.00 130.85,97.50 131.43,97.87 132.01,98.00 132.60,97.87 133.18,97.50 133.76,97.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="126.76,100.00 127.35,99.50 127.93,99.13 128.51,99.00 129.10,99.13 129.68,99.50 130.26,100.00 130.85,100.50 131.43,100.87 132.01,101.00 132.60,100.87 133.18,100.50 133.76,100.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<polyline points="126.76,103.00 127.35,102.50 127.93,102.13 128.51,102.00 129.10,102.13 129.68,102.50 130.26,103.00 130.85,103.50 131.43,103.87 132.01,104.00 132.60,103.87 133.18,103.50 133.76,103.00" fill="none" stroke="#7C3AED" stroke-width="0.35"/>
+<text x="130.26" y="110.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">Harmonic filter</text>
+<text x="130.26" y="113.85" font-size="2.37" fill="#5B6472" text-anchor="middle">FL4 · LPF</text>
+<polygon points="108.09,94.00 96.09,100.00 108.09,106.00" fill="#F1E8FD"/>
+<polyline points="108.09,94.00 96.09,100.00 108.09,106.00 108.09,94.00" fill="none" stroke="#7C3AED" stroke-width="0.45"/>
+<text x="102.09" y="110.05" font-size="2.37" fill="#1F2937" text-anchor="middle" font-weight="700">PA</text>
+<text x="102.09" y="113.85" font-size="2.37" fill="#5B6472" text-anchor="middle">U15 · +20 dBm</text>
+<polyline points="79.92,77.00 83.92,77.00 83.92,60.00 94.33,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="96.09,60.00 93.89,59.08 93.89,60.92" fill="#7C3AED"/>
+<polyline points="96.09,100.00 83.92,100.00 83.92,83.00 81.68,83.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="79.92,83.00 82.12,82.08 82.12,83.92" fill="#7C3AED"/>
+<polyline points="108.09,60.00 122.50,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="124.26,60.00 122.06,59.08 122.06,60.92" fill="#7C3AED"/>
+<polyline points="136.26,60.00 150.68,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="152.44,60.00 150.24,59.08 150.24,60.92" fill="#7C3AED"/>
+<polyline points="164.44,60.00 178.85,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="180.61,60.00 178.41,59.08 178.41,60.92" fill="#7C3AED"/>
+<polyline points="192.61,60.00 207.02,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="208.78,60.00 206.58,59.08 206.58,60.92" fill="#7C3AED"/>
+<polyline points="220.78,60.00 235.20,60.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="236.96,60.00 234.76,59.08 234.76,60.92" fill="#7C3AED"/>
+<polyline points="236.96,100.00 222.54,100.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="220.78,100.00 222.98,99.08 222.98,100.92" fill="#7C3AED"/>
+<polyline points="208.78,100.00 194.37,100.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="192.61,100.00 194.81,99.08 194.81,100.92" fill="#7C3AED"/>
+<polyline points="180.61,100.00 166.20,100.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="164.44,100.00 166.64,99.08 166.64,100.92" fill="#7C3AED"/>
+<polyline points="152.44,100.00 138.02,100.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="136.26,100.00 138.46,99.08 138.46,100.92" fill="#7C3AED"/>
+<polyline points="124.26,100.00 109.85,100.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="108.09,100.00 110.29,99.08 110.29,100.92" fill="#7C3AED"/>
+<polygon points="164.44,80.00 164.23,81.55 163.63,83.00 162.68,84.24 161.44,85.20 159.99,85.80 158.44,86.00 156.88,85.80 155.44,85.20 154.19,84.24 153.24,83.00 152.64,81.55 152.44,80.00 152.64,78.45 153.24,77.00 154.19,75.76 155.44,74.80 156.88,74.20 158.44,74.00 159.99,74.20 161.44,74.80 162.68,75.76 163.63,77.00 164.23,78.45" fill="#FFF4D6"/>
+<polyline points="164.44,80.00 164.23,81.55 163.63,83.00 162.68,84.24 161.44,85.20 159.99,85.80 158.44,86.00 156.88,85.80 155.44,85.20 154.19,84.24 153.24,83.00 152.64,81.55 152.44,80.00 152.64,78.45 153.24,77.00 154.19,75.76 155.44,74.80 156.88,74.20 158.44,74.00 159.99,74.20 161.44,74.80 162.68,75.76 163.63,77.00 164.23,78.45 164.44,80.00" fill="none" stroke="#B7791F" stroke-width="0.45"/>
+<polyline points="154.94,80.00 155.52,79.10 156.10,78.44 156.69,78.20 157.27,78.44 157.85,79.10 158.44,80.00 159.02,80.90 159.60,81.56 160.19,81.80 160.77,81.56 161.35,80.90 161.94,80.00" fill="none" stroke="#B7791F" stroke-width="0.4"/>
+<text x="166.94" y="78.95" font-size="2.37" fill="#1F2937" text-anchor="start" font-weight="700">LO</text>
+<text x="166.94" y="82.75" font-size="2.37" fill="#5B6472" text-anchor="start">PLL 868 MHz</text>
+<polyline points="158.44,74.00 158.44,67.76" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="158.44,66.00 157.51,68.20 159.36,68.20" fill="#7C3AED"/>
+<polyline points="158.44,86.00 158.44,92.24" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="158.44,94.00 157.51,91.80 159.36,91.80" fill="#7C3AED"/>
+<rect x="12.00" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#F1E8FD" stroke="#7C3AED" stroke-width="0.35"/>
+<text x="20.50" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">RF stage</text>
+<rect x="37.73" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.35"/>
+<text x="46.23" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Block / IC</text>
+<rect x="65.50" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#FFF4D6" stroke="#B7791F" stroke-width="0.35"/>
+<text x="74.00" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Oscillator</text>
+<polyline points="92.67,177.00 97.17,177.00" fill="none" stroke="#7C3AED" stroke-width="0.5"/>
+<polygon points="99.17,177.00 96.97,176.08 96.97,177.92" fill="#7C3AED"/>
+<text x="101.17" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Signal direction</text>
+<rect x="185.00" y="173.00" width="100.00" height="25.00" rx="0.8" fill="#FFFFFF" stroke="#1F2937" stroke-width="0.3"/>
+<polyline points="185.00,182.00 285.00,182.00" fill="none" stroke="#1F2937" stroke-width="0.2"/>
+<text x="188.00" y="178.70" font-size="3.07" fill="#1F2937" text-anchor="start" font-weight="700">Example board</text>
+<text x="12.00" y="199.15" font-size="0.98" fill="#A8AEB8" text-anchor="start">TA2DOU d0ukan</text>
+<text x="188.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Code: DR00001</text>
+<text x="238.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Revision: R01</text>
+<text x="188.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Variant: —</text>
+<text x="238.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Date: 2026-12-28</text>
+</svg>

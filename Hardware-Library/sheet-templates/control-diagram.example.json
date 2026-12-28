@@ -1,0 +1,61 @@
+{
+  "loops": [
+    {
+      "name": "Heater temperature",
+      "setpoint": "Target 60 °C",
+      "controller": {"name": "PID", "part": "U1 · MCU firmware"},
+      "actuator": {"name": "PWM switch", "part": "Q1 · low-side FET"},
+      "plant": {"name": "Heater", "part": "R20 · 24 V 2 A"},
+      "sensor": {"name": "NTC + ADC", "part": "RT1 · 10 k"},
+      "drive": "PWM 1 kHz",
+      "effort": "0…48 W",
+      "output": "Temperature",
+      "feedback": "0…3.3 V",
+      "disturbance": "Ambient, airflow"
+    },
+    {
+      "name": "Charge current",
+      "setpoint": "ISET 1 A",
+      "controller": {"name": "Charger loop", "part": "U2 · BQ24075"},
+      "plant": {"name": "Li-ion cell", "part": "BT1 · 1S"},
+      "sensor": {"name": "Sense FET", "part": "inside U2"},
+      "drive": "Pass FET",
+      "output": "Cell current",
+      "feedback": "I sense"
+    }
+  ],
+  "flow": {
+    "name": "Power-up and fault handling",
+    "steps": [
+      {"id": "on", "text": "Power applied", "type": "start"},
+      {"id": "vin", "text": "VIN 9…30 V?", "type": "decision", "no": {"text": "Stay off", "to": "on"}},
+      {"id": "en", "text": "Enable 3V3 and 5V"},
+      {"id": "pg", "text": "Power-good in 10 ms?", "type": "decision", "no": {"text": "Fault LED, latch off", "fault": true}},
+      {"id": "rst", "text": "Release reset"},
+      {"id": "temp", "text": "Heater above 90 °C?", "type": "decision", "yes": {"text": "Heater off, retry", "to": "temp", "fault": true}},
+      {"id": "run", "text": "Normal operation", "type": "end"}
+    ]
+  },
+  "rf": {
+    "name": "868 MHz transceiver front end",
+    "antenna": {"name": "Antenna", "part": "J3 · SMA"},
+    "switch": {"name": "T/R switch", "part": "U9"},
+    "lo": {"name": "LO", "part": "PLL 868 MHz"},
+    "rx": [
+      {"type": "amp", "name": "LNA", "part": "U10 · +18 dB"},
+      {"type": "filter", "name": "SAW filter", "part": "FL1 · 868 MHz"},
+      {"type": "mixer", "name": "Mixer", "part": "U11"},
+      {"type": "filter", "name": "IF filter", "part": "FL2 · 10.7 MHz"},
+      {"type": "amp", "name": "IF amp", "part": "U12"},
+      {"type": "block", "name": "Demodulator", "part": "U1"}
+    ],
+    "tx": [
+      {"type": "block", "name": "Modulator", "part": "U1"},
+      {"type": "amp", "name": "IF amp", "part": "U13"},
+      {"type": "filter", "name": "IF filter", "part": "FL3"},
+      {"type": "mixer", "name": "Mixer", "part": "U14"},
+      {"type": "filter", "name": "Harmonic filter", "part": "FL4 · LPF"},
+      {"type": "amp", "name": "PA", "part": "U15 · +20 dBm"}
+    ]
+  }
+}

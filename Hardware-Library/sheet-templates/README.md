@@ -34,6 +34,7 @@ The same title block is on every sheet. These sheets look the same in every proj
 | Cover | Logo/icon box 40 × 25 mm at 5,5 · project name 8 mm bold centered at y 45 · `code  Rev  Variant` 4 mm at y 57 · company and date 3 mm at y 65 · 3D render box 160 × 85 mm centered, y 75–160 (angled 3D render after the PCB review, SCH-15) |
 | Contents | Table: sheet no · sheet name · content, 2.5 mm text; general notes under it |
 | Block diagram | Made by `projectctl.py block-diagram Hardware/block-diagram.json --kicad Hardware/block-diagram.kicad_sch` (INT-26); do not edit by hand |
+| Control diagrams (optional) | Made by `projectctl.py control-diagram Hardware/control-diagram.json --kicad Hardware/` from [control-diagram.example.json](control-diagram.example.json): `loops` → [control loops](../../docs/assets/control-loops-example.svg), `flow` → [flow chart](../../docs/assets/control-flow-example.svg), `rf` → [RF signal chain](../../docs/assets/rf-chain-example.svg). Only the keys given are drawn; do not edit by hand |
 | TOP LEVEL | One sheet symbol (block) per functional sheet, power flowing left to right, interface nets named on the links |
 | Revision history (last sheet) | Table: revision · date · what changed · why · approved by, 2.5 mm text, newest first; short lines, details stay in `REVISION-HISTORY.md`; a second sheet when full |
 

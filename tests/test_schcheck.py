@@ -83,6 +83,23 @@ class SchematicCheckTests(unittest.TestCase):
     def test_text_on_a_part(self):
         self.assertIn("text 'R1': lies on R2", self.check(part("R", "R1", 50, 50), part("R", "R2", 58.5, 43)))
 
+    def test_notes_on_parts_long_notes_and_too_much_text(self):
+        def note(text, x, y):
+            return f'(text "{text}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) (justify left bottom)))'
+        r1 = part("R", "R1", 50, 50)
+        self.assertEqual(self.check(r1, note("POWER INPUT", 30, 30)), "")
+        self.assertRegex(self.check(r1, note("Pull-up for I2C", 49, 51)), r"note 'Pull-up for I2C' \(.*\): lies on R1")
+        long = self.check(r1, note("line one\\nline two\\nline three\\nline four", 100, 100))
+        self.assertIn("4 lines", long)
+        many = self.check(r1, *[note("This note explains one more design choice", 100, 20 + 6 * i) for i in range(7)])
+        self.assertIn("7 notes", many)
+        self.assertIn("too much text on this sheet", many)
+        self.assertEqual(self.check(*[note("Cover page text that may be long " * 4, 20, 20 + 6 * i) for i in range(9)]), "")
+        frame = '(text_box "MCU" (at 30 30 0) (size 60 60) (effects (font (size 1.27 1.27))))'
+        self.assertEqual(self.check(r1, frame), "")
+        shown = r1[:-1] + ' (property "Footprint" "R_0402" (at 58 60 0) (effects (font (size 1.27 1.27)) (justify left))))'
+        self.assertIn("R1: more than reference and value shown", self.check(shown))
+
     def test_command(self):
         self.check(part("FET", "U1", 50, 50))
         out = io.StringIO()

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.83 — 2026-12-28
+
+- INT-26, SCH-15: optional control diagrams in the block diagram style, only when the board needs them. New `projectctl.py control-diagram` draws control loops (setpoint, controller, actuator, plant, sensor feedback), a flow chart (decisions, side branches, back arrows) and an RF signal chain (antenna, switch, amplifier, filter, mixer, LO) from one short JSON file as SVG, PNG and KiCad sheets. `scripts/controldiagram.py`, example input and pictures.
+- SCH-11: little text on circuit sheets (block titles and at most 6 short notes; reasoning goes to the Contents sheet or `Project-README.md`; parts show reference and value only). `check-sch` now also checks free text notes: on a part, wire or other text, too long, too many, extra fields shown. `sch-pdf` warns when the sheets are not clean.
+
 ## v1.82 — 2026-12-23
 
 Less to read and fewer questions, after a fresh-eyes audit. No rule ID removed.

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm" font-family="Arial, Helvetica, sans-serif">
+<rect width="297" height="210" fill="#FFFFFF"/>
+<text x="12.00" y="17.80" font-size="5.03" fill="#1F2937" text-anchor="start" font-weight="700">CONTROL FLOW</text>
+<text x="12.00" y="23.60" font-size="3.07" fill="#5B6472" text-anchor="start" font-weight="700">Power-up and fault handling</text>
+<rect x="89.45" y="30.00" width="44.00" height="11.00" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.45"/>
+<text x="111.45" y="36.60" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Power applied</text>
+<polyline points="111.45,41.00 111.45,46.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,48.00 110.53,45.80 112.37,45.80" fill="#475467"/>
+<polygon points="111.45,48.00 138.48,56.00 111.45,64.00 84.42,56.00" fill="#FFF4D6"/>
+<polyline points="111.45,48.00 138.48,56.00 111.45,64.00 84.42,56.00 111.45,48.00" fill="none" stroke="#B7791F" stroke-width="0.45"/>
+<text x="111.45" y="57.10" font-size="3.07" fill="#1F2937" text-anchor="middle">VIN 9…30 V?</text>
+<polyline points="138.48,56.00 154.72,56.00" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="156.48,56.00 154.28,55.08 154.28,56.92" fill="#475467"/>
+<text x="147.48" y="54.95" font-size="2.37" fill="#1F2937" text-anchor="middle">No</text>
+<rect x="156.48" y="50.50" width="42.10" height="11.00" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.45"/>
+<text x="177.53" y="57.10" font-size="3.07" fill="#1F2937" text-anchor="middle">Stay off</text>
+<text x="113.65" y="67.45" font-size="2.37" fill="#1F2937" text-anchor="start">Yes</text>
+<polyline points="111.45,64.00 111.45,69.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,71.00 110.53,68.80 112.37,68.80" fill="#475467"/>
+<rect x="89.45" y="71.00" width="44.00" height="11.00" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.45"/>
+<text x="111.45" y="77.60" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Enable 3V3 and 5V</text>
+<polyline points="111.45,82.00 111.45,87.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,89.00 110.53,86.80 112.37,86.80" fill="#475467"/>
+<polygon points="111.45,89.00 138.48,97.00 111.45,105.00 84.42,97.00" fill="#FFF4D6"/>
+<polyline points="111.45,89.00 138.48,97.00 111.45,105.00 84.42,97.00 111.45,89.00" fill="none" stroke="#B7791F" stroke-width="0.45"/>
+<text x="111.45" y="98.10" font-size="3.07" fill="#1F2937" text-anchor="middle">Power-good in 10 ms?</text>
+<polyline points="138.48,97.00 154.72,97.00" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="156.48,97.00 154.28,96.08 154.28,97.92" fill="#475467"/>
+<text x="147.48" y="95.95" font-size="2.37" fill="#1F2937" text-anchor="middle">No</text>
+<rect x="156.48" y="91.50" width="42.10" height="11.00" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.45"/>
+<text x="177.53" y="98.10" font-size="3.07" fill="#1F2937" text-anchor="middle">Fault LED, latch off</text>
+<text x="113.65" y="108.45" font-size="2.37" fill="#1F2937" text-anchor="start">Yes</text>
+<polyline points="111.45,105.00 111.45,110.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,112.00 110.53,109.80 112.37,109.80" fill="#475467"/>
+<rect x="89.45" y="112.00" width="44.00" height="11.00" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.45"/>
+<text x="111.45" y="118.60" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Release reset</text>
+<polyline points="111.45,123.00 111.45,128.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,130.00 110.53,127.80 112.37,127.80" fill="#475467"/>
+<polygon points="111.45,130.00 138.48,138.00 111.45,146.00 84.42,138.00" fill="#FFF4D6"/>
+<polyline points="111.45,130.00 138.48,138.00 111.45,146.00 84.42,138.00 111.45,130.00" fill="none" stroke="#B7791F" stroke-width="0.45"/>
+<text x="111.45" y="139.10" font-size="3.07" fill="#1F2937" text-anchor="middle">Heater above 90 °C?</text>
+<polyline points="138.48,138.00 154.72,138.00" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="156.48,138.00 154.28,137.08 154.28,138.92" fill="#475467"/>
+<text x="147.48" y="136.95" font-size="2.37" fill="#1F2937" text-anchor="middle">Yes</text>
+<rect x="156.48" y="132.50" width="42.10" height="11.00" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.45"/>
+<text x="177.53" y="139.10" font-size="3.07" fill="#1F2937" text-anchor="middle">Heater off, retry</text>
+<text x="113.65" y="149.45" font-size="2.37" fill="#1F2937" text-anchor="start">No</text>
+<polyline points="111.45,146.00 111.45,151.24" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="111.45,153.00 110.53,150.80 112.37,150.80" fill="#475467"/>
+<rect x="89.45" y="153.00" width="44.00" height="11.00" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.45"/>
+<text x="111.45" y="159.60" font-size="3.07" fill="#1F2937" text-anchor="middle" font-weight="700">Normal operation</text>
+<polyline points="198.58,138.00 204.58,138.00 204.58,127.80 113.51,127.80" fill="none" stroke="#0E7490" stroke-width="0.5"/>
+<polygon points="111.75,127.80 113.95,126.88 113.95,128.72" fill="#0E7490"/>
+<polyline points="198.58,56.00 208.58,56.00 208.58,35.50 135.21,35.50" fill="none" stroke="#0E7490" stroke-width="0.5"/>
+<polygon points="133.45,35.50 135.65,34.58 135.65,36.42" fill="#0E7490"/>
+<rect x="12.00" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#EEF1F5" stroke="#475467" stroke-width="0.35"/>
+<text x="20.50" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Start / end</text>
+<rect x="40.79" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#E3EEFF" stroke="#1D4ED8" stroke-width="0.35"/>
+<text x="49.29" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Action</text>
+<rect x="63.29" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#FFF4D6" stroke="#B7791F" stroke-width="0.35"/>
+<text x="71.79" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Decision</text>
+<rect x="89.02" y="175.40" width="6.00" height="3.20" rx="0.8" fill="#FDE8E6" stroke="#B42318" stroke-width="0.35"/>
+<text x="97.52" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Fault action</text>
+<polyline points="119.42,177.00 123.92,177.00" fill="none" stroke="#475467" stroke-width="0.5"/>
+<polygon points="125.92,177.00 123.72,176.08 123.72,177.92" fill="#475467"/>
+<text x="127.92" y="177.85" font-size="2.37" fill="#5B6472" text-anchor="start">Next step</text>
+<polyline points="12.00,182.50 16.50,182.50" fill="none" stroke="#0E7490" stroke-width="0.5"/>
+<polygon points="18.50,182.50 16.30,181.58 16.30,183.42" fill="#0E7490"/>
+<text x="20.50" y="183.35" font-size="2.37" fill="#5B6472" text-anchor="start">Back to a step</text>
+<rect x="185.00" y="173.00" width="100.00" height="25.00" rx="0.8" fill="#FFFFFF" stroke="#1F2937" stroke-width="0.3"/>
+<polyline points="185.00,182.00 285.00,182.00" fill="none" stroke="#1F2937" stroke-width="0.2"/>
+<text x="188.00" y="178.70" font-size="3.07" fill="#1F2937" text-anchor="start" font-weight="700">Example board</text>
+<text x="12.00" y="199.15" font-size="0.98" fill="#A8AEB8" text-anchor="start">TA2DOU d0ukan</text>
+<text x="188.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Code: DR00001</text>
+<text x="238.00" y="186.30" font-size="2.23" fill="#5B6472" text-anchor="start">Revision: R01</text>
+<text x="188.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Variant: —</text>
+<text x="238.00" y="190.90" font-size="2.23" fill="#5B6472" text-anchor="start">Date: 2026-12-28</text>
+</svg>

@@ -983,6 +983,17 @@ def build_parser():
                    help='Title box field, repeatable: "Designed=Dogu", "Checked=…", "Date=2026-11-30"')
     p.add_argument("--force", action="store_true", help="Overwrite existing files")
 
+    p = sub.add_parser("control-diagram", parents=[common],
+                       help="Draw control loops, a flow chart and an RF signal chain in the block diagram style (INT-26)")
+    p.add_argument("source", type=Path, help="JSON, see Hardware-Library/sheet-templates/control-diagram.example.json")
+    p.add_argument("--kicad", type=Path, metavar="FOLDER", help="Also write control-loops, control-flow and rf-chain .kicad_sch there")
+    p.add_argument("--variant", help="Variant letter for the file prefix")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--logo", type=Path, help="User's logo for the title box (PNG/JPG)")
+    p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE",
+                   help='Title box field, repeatable: "Designed=Dogu", "Checked=…", "Date=2026-11-30"')
+    p.add_argument("--force", action="store_true", help="Overwrite existing files")
+
     p = sub.add_parser("sch-pdf", parents=[common],
                        help="One schematic PDF in sheet order, cover first (SCH-08, SCH-15)")
     p.add_argument("source", type=Path, help="KiCad root .kicad_sch, or a schematic PDF from any EDA tool")
@@ -1220,6 +1231,41 @@ def make_symbol(args):
     return 0
 
 
+def control_diagram(args, state):
+    """Write <prefix>_CONTROL (loops), _FLOW (flow chart) and _RF (RF chain) .svg/.png and, if asked, KiCad sheets."""
+    blockdiagram, controldiagram = _import("blockdiagram"), _import("controldiagram")
+    out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
+    try:
+        data = controldiagram.load(args.source)
+        jobs = [(key, name, sheet, make) for key, name, sheet, make in (
+            ("loops", "CONTROL", "control-loops.kicad_sch", controldiagram.layout_loops),
+            ("flow", "FLOW", "control-flow.kicad_sch", controldiagram.layout_flow),
+            ("rf", "RF", "rf-chain.kicad_sch", controldiagram.layout_rf)) if data.get(key)]
+        files = [(out / f"{output_name(state, args.variant)}_{name}.svg", args.kicad / sheet if args.kicad else None, make)
+                 for _, name, sheet, make in jobs]
+        existing = [p.name for svg, sheet, _ in files for p in (svg, svg.with_suffix(".png"), sheet) if p and p.exists()]
+        if existing and not args.force:
+            raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
+        info = {k: str(v) for k, v in _header_info(args, state).items() if v}
+        out.mkdir(parents=True, exist_ok=True)
+        for svg, sheet, make in files:
+            page, drawing = make(data)
+            svg.write_text(blockdiagram.to_svg(page, drawing, info, args.logo), encoding="utf-8")
+            note = blockdiagram.to_png(page, drawing, info, svg.with_suffix(".png"), args.logo)
+            if sheet:
+                sheet.parent.mkdir(parents=True, exist_ok=True)
+                sheet.write_text(blockdiagram.to_kicad(page, drawing, info, f"hfa-{sheet.stem}"), encoding="utf-8")
+            for path in (svg, None if note else svg.with_suffix(".png"), sheet):
+                if path:
+                    print(f"WROTE: {path} ({page})" if path == svg else f"WROTE: {path}")
+            if note:
+                print(f"NOTE: {note}")
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    print("Next: look at the pictures and place the sheets after the block diagram sheet (SCH-15).")
+    return 0
+
+
 def block_diagram(args, state):
     """Write <prefix>_BLOCK.svg/.png and, if asked, the KiCad block diagram sheet."""
     blockdiagram = _import("blockdiagram")
@@ -1273,6 +1319,13 @@ def sch_pdf(args, state):
             out.mkdir(parents=True, exist_ok=True)
             count = schpdf.kicad_pdf(cli, release_export._run, args.source, target)
             print(f"NOTE: {count} sheets in page number order.")
+            try:  # the PDF is what the user reads: say so when text is on parts or there is too much of it
+                found = sum(len(problems) for _, problems, _ in _import("schcheck").check(args.source))
+            except (ValueError, OSError, IndexError, KeyError, TypeError):
+                found = 0
+            if found:
+                print(f"WARNING: check-sch finds {found} places that are hard to read (text on parts, long notes, bent "
+                      f"wires). Run check-sch, fix them and make the PDF again before showing it (SCH-11).")
     except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         raise InputError(str(exc)) from exc
     print(f"WROTE: {target}")
@@ -1387,6 +1440,8 @@ def main(argv=None):
             return collect_outputs(args, state, manufacturing)
         if cmd == "autoroute":
             return autoroute_cmd(args)
+        if cmd == "control-diagram":
+            return control_diagram(args, state)
         if cmd == "block-diagram":
             return block_diagram(args, state)
         if cmd == "sch-pdf":
