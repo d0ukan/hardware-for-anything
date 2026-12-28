@@ -146,6 +146,8 @@ def validate(data):
         for layer, use in (line.get("use") or {}).items():
             if not (isinstance(use, dict) and _number(use.get("w"))):
                 problems.append(f'line {name}: "use" for {layer} needs "w" (and "s" for a pair) in mm.')
+        if line.get("bends", "arc") != "arc":
+            problems.append(f'line {name}: "bends" can only be "arc" (smooth curves, RF-06); leave it out otherwise.')
         for key in ("skew", "match"):
             if key in line and not (isinstance(line[key], (int, float)) and line[key] >= 0):
                 problems.append(f'line {name}: "{key}" needs a length in mm.')

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.86 — 2026-12-28
+
+- RF layout: RF-03 (solder mask open over RF copper, ENIG or immersion silver), RF-04 (via stitching of the RF area and board edge), RF-06 (smooth arcs, radius at least 3× the width, on RF-B and RF-C), RF-08 (compartments: closed frames of exposed ground with a via row for the shield can or housing wall, identical channels), new RF-10 (printed RF structures: filter, divider, coupler, stub; simulated, drawn as exact copper, locked).
+- `check-length`: for lines with `"bends": "arc"` in the stack-up record it reports 45°/90° corners and arcs tighter than 3× the width.
+
 ## v1.85 — 2026-12-28
 
 - VER-08, RF-09: simulation results are kept, shown and reviewed. New `projectctl.py sparam` (Smith chart, dB plot, markers with VSWR and impedance, PASS/FAIL per limit from `.s1p`/`.s2p`) and `projectctl.py sim-plot` (SPICE curves with measured values and limits), in the fixed style. Files go to `Simulation/<block>/`. An own RF circuit needs S-parameter limits and the Smith chart. A separate simulation reviewer checks models, setup, limits and results. `scripts/simplot.py`.

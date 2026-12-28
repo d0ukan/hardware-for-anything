@@ -14,7 +14,7 @@
   ],
   "lines": [
     {"name": "USB", "type": "diff", "z": 90, "tol": 10, "nets": ["USB_D*"], "skew": 0.15, "layers": ["F.Cu"]},
-    {"name": "RF 50", "type": "gcpw", "z": 50, "tol": 10, "nets": ["RF_*"], "gap": 0.25, "layers": ["F.Cu"]},
+    {"name": "RF 50", "type": "gcpw", "z": 50, "tol": 10, "nets": ["RF_*"], "gap": 0.25, "layers": ["F.Cu"], "bends": "arc"},
     {"name": "Clock", "type": "single", "z": 50, "tol": 10, "nets": ["CLK*"], "match": 1.0,
      "use": {"F.Cu": {"w": 0.35}}, "from": "Manufacturer's calculator, 2026-12-28"}
   ]

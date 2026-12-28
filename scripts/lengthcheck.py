@@ -23,6 +23,8 @@ PAIR = re.compile(r"^(.*?)(_[PN]|[+-]|(?<=[0-9A-Z])[PN])$")
 EXACT = 0.006        # mm; a drawn width or gap this close to the record is the same
 STACK_TOL = 0.006    # mm; board file stack-up against the record
 COUPLED = 1.6        # a piece is coupled when its gap is at most this times the usual gap
+ARC_RADIUS = 3.0     # smallest arc radius of a curved line, in trace widths (RF-06)
+CORNER = 2.0         # degrees; two straight pieces that meet at more than this make a corner
 
 
 def _xy(node, key):
@@ -39,6 +41,34 @@ def _arc_length(a, m, b):
     r = math.dist((ux, uy), a)
     half = [2 * math.asin(min(1.0, math.dist(p, q) / (2 * r))) for p, q in ((a, m), (m, b))]
     return r * sum(half)
+
+
+def _arc_radius(a, m, b):
+    d = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1]))
+    if abs(d) < 1e-12:
+        return math.inf
+    sq = [p[0] ** 2 + p[1] ** 2 for p in (a, m, b)]
+    ux = (sq[0] * (m[1] - b[1]) + sq[1] * (b[1] - a[1]) + sq[2] * (a[1] - m[1])) / d
+    uy = (sq[0] * (b[0] - m[0]) + sq[1] * (a[0] - b[0]) + sq[2] * (m[0] - a[0])) / d
+    return math.dist((ux, uy), a)
+
+
+def corners(board, net):
+    """(sharp corners [(x, y, degrees)], tight arcs [(x, y, radius, width)]) of a line that must curve."""
+    curved = {(round(p[0], 3), round(p[1], 3)) for a, b, _, _ in board.arcs.get(net, ()) for p in (a, b)}
+    ends = defaultdict(list)
+    for layer, _, length, a, b in board.tracks[net]:
+        if length > 1e-6 and not any(arc[0] == a and arc[1] == b for arc in board.arcs.get(net, ())):
+            for here, there in ((a, b), (b, a)):
+                ends[(layer, round(here[0], 3), round(here[1], 3))].append(math.atan2(there[1] - here[1], there[0] - here[0]))
+    sharp = []
+    for (layer, x, y), found in sorted(ends.items()):
+        if len(found) == 2 and (x, y) not in curved:
+            turn = 180 - abs(math.degrees((found[0] - found[1] + math.pi) % (2 * math.pi) - math.pi))
+            if turn > CORNER:
+                sharp.append((x, y, turn))
+    tight = [(a[0], a[1], radius, width) for a, _, radius, width in board.arcs.get(net, ()) if radius < ARC_RADIUS * width - 1e-6]
+    return sharp, tight
 
 
 def _point_segment(p, a, b):
@@ -61,12 +91,14 @@ class Board:
         def net(node):
             found = _items(node, "net")
             return names.get(found[0][1], found[0][1]) if found and len(found[0]) > 1 else ""
-        self.tracks, self.vias = defaultdict(list), defaultdict(list)
+        self.tracks, self.vias, self.arcs = defaultdict(list), defaultdict(list), defaultdict(list)
         for kind in ("segment", "arc"):
             for node in _items(tree, kind):
                 a, b = _xy(node, "start"), _xy(node, "end")
                 length = _arc_length(a, _xy(node, "mid"), b) if kind == "arc" else math.dist(a, b)
                 self.tracks[net(node)].append((_items(node, "layer")[0][1], float(_items(node, "width")[0][1]), length, a, b))
+                if kind == "arc":
+                    self.arcs[net(node)].append((a, b, _arc_radius(a, _xy(node, "mid"), b), float(_items(node, "width")[0][1])))
         for node in _items(tree, "via"):
             self.vias[net(node)].append((_xy(node, "at"), _items(node, "layers")[0][1:]))
         self.stack = impedance.from_board(tree)
@@ -208,10 +240,25 @@ def check(path, record=None):
                              (f"about {want:.3f} mm wide on this layer; " if want else "") + "confirm with the manufacturer's calculator"))
         return f"≈{z:.0f} Ω"
 
+    def curves(name, line, members):
+        if (line or {}).get("bends") != "arc":
+            return
+        for net in members:
+            sharp, tight = corners(board, net)
+            if sharp:
+                where = ", ".join(f"x={x:g} y={y:g} ({turn:.0f}°)" for x, y, turn in sharp[:3])
+                problems.append((name, f"{len(sharp)} corners on a line that must curve: {where}" + (" …" if len(sharp) > 3 else ""),
+                                 f"bend with arcs of radius {ARC_RADIUS:g}× the width or more (RF-06)"))
+            if tight:
+                x, y, radius, width = min(tight, key=lambda t: t[2])
+                problems.append((name, f"{len(tight)} arcs tighter than {ARC_RADIUS:g}× the width; smallest radius {radius:.2f} mm at "
+                                 f"x={x:g} y={y:g} for width {width:g} mm", f"use a radius of {ARC_RADIUS * width:.2f} mm or more (RF-06)"))
+
     rows, groups = [], defaultdict(list)
     for base, (pos, neg) in sorted(pairs.items()):
         line = impedance.find_line(record, pos) if record else None
         a, b = measure(board, pos, depth), measure(board, neg, depth)
+        curves(base, line, (pos, neg))
         skew = abs(a[0] - b[0])
         limit = (line or {}).get("skew")
         shapes = []
@@ -251,6 +298,7 @@ def check(path, record=None):
                              "name both nets as a pair (+/-, _P/_N; DIF-09)"))
             continue
         total, layers, vias, _ = measure(board, net, depth)
+        curves(net.rsplit("/", 1)[-1], line, (net,))
         shapes = []
         for layer, (_, width) in sorted(layers.items()):
             got = geometry(net.rsplit("/", 1)[-1], line, layer, width, line.get("gap"))

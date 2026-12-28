@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.85 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.86 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -330,7 +330,7 @@ MCP sürümü, EDA uyumu ve gerçek araç fonksiyonları proje başında doğrul
 ## Batarya, RF ve High-Speed
 
 - **Batarya (bölüm 10, BAT-01…08):** Kart pille çalışıyor veya batarya şarj ediyorsa açılır: koruma, şarj IC, NTC, layout, uyku akımı, testler.
-- **RF ve high-speed (bölüm 05):** Kontrollü empedans, SI/PI profili ve banda göre RF kuralları (RF-01…RF-09). Düşük hızlı kartlarda N/A. Şablon tek başına RF performansını garanti etmez.
+- **RF ve high-speed (bölüm 05):** Kontrollü empedans, SI/PI profili ve banda göre RF kuralları (RF-01…RF-10). Düşük hızlı kartlarda N/A. Şablon tek başına RF performansını garanti etmez.
 
 ## Yerel kontrol komutları
 
@@ -415,7 +415,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 ![S-parametre örneği](docs/assets/sparam-example.svg)
 
-**`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar.
+**`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar. `"bends": "arc"` işaretli RF hatlarında 45°/90° köşeleri ve genişliğin 3 katından dar yayları da bulur. RF kuralları ayrıca RF bakırı üstünde açık lehim maskesini, baskılı filtre ve bölücüleri, ekranlı bölmeleri ve via dikişini kapsar (RF-03…RF-10).
 
 **`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
 

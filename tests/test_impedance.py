@@ -120,6 +120,20 @@ class ImpedanceTests(unittest.TestCase):
         self.assertIn("the board file says 0.0994 mm, the record 0.2104 mm", self.check(*usb(), stack=thin)[1])
         self.assertIn("no stack-up", " ".join(self.check(*usb(), stack="")[2]))
 
+    def test_rf_line_must_bend_with_wide_arcs(self):
+        def rf(*items):
+            return self.check(*(s.replace("0.283", "0.34") for s in items))[1]
+        corner = [seg("RF_IN", 0, 0, 10, 0), seg("RF_IN", 10, 0, 15, 5)]
+        self.assertIn("RF_IN: 1 corners on a line that must curve: x=10 y=0 (45°)", rf(*corner))
+        arc = '(arc (start 10 0) (mid {m} {m2}) (end {e} {e}) (width 0.34) (layer "F.Cu") (net "RF_IN"))'
+        wide = [seg("RF_IN", 0, 0, 10, 0), arc.format(m=11.4142, m2=0.5858, e=12).replace("(end 12 12)", "(end 12 2)"),
+                seg("RF_IN", 12, 2, 12, 10)]
+        self.assertEqual(rf(*wide), "")
+        tight = [seg("RF_IN", 0, 0, 10, 0), '(arc (start 10 0) (mid 10.3536 0.1464) (end 10.5 0.5) (width 0.34) (layer "F.Cu") (net "RF_IN"))',
+                 seg("RF_IN", 10.5, 0.5, 10.5, 10)]
+        self.assertIn("1 arcs tighter than 3× the width; smallest radius 0.50 mm", rf(*tight))
+        self.assertEqual(self.check(seg("CLK_A", 0, 0, 10, 0, 0.35), seg("CLK_A", 10, 0, 15, 5, 0.35))[1], "")
+
     def test_commands(self):
         tmp = Path(tempfile.mkdtemp())
 
