@@ -20,7 +20,7 @@
 - [ ] **DFM-03** — Do not use blind vias, buried vias, microvias, HDI or via-in-pad unless required.
 - [ ] **DFM-04** — Apply the via tenting and via sizes from PCB-25 (default: signal and GND vias tented). CHASSIS_GND vias stay open.
 - [ ] **DFM-05** — Unless required, do not choose special laminates, special copper thickness, special solder mask colors or extra manufacturing processes that increase cost.
-- [ ] **DFM-06** — Keep footprints, solder mask dams, pad spacing and component placement compatible with PCB/PCBA manufacturing limits.
+- [ ] **DFM-06** — Keep footprints, solder mask dams, pad spacing and component placement compatible with PCB/PCBA manufacturing limits. Machine assembly: three fiducials per assembled side unless the assembler adds its own (ask); `check-place` counts them.
 - [ ] **DFM-07** — Report to the user, with justification, every option outside standard manufacturing that increases cost.
 - [ ] **DFM-08** — Select components according to the approved sourcing strategy and assembly method. Verify the real MPN, footprint, stock, lifecycle information and the manufacturer's PCBA assembly capability; state clearly any information that cannot be confirmed.
 - [ ] **DFM-09** — If manual assembly or stencil + SMT was chosen, preserve the user-approved package size, pad access and rework requirements. If PCBA was chosen, verify the selected assembly service's component sourcing, package and assembly limits. Every BOM package must be one the user allowed (INT-59) or an approved exception.

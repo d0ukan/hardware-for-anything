@@ -1,0 +1,15 @@
+{
+  "ambient": 40,
+  "input": {"name": "VIN", "v": 12, "max_a": 1.0},
+  "rails": [
+    {"name": "+5V", "from": "VIN", "v": 5, "type": "buck", "eff": 0.88, "limit_a": 2.0, "part": "U1", "theta_ja": 45, "tj_max": 125},
+    {"name": "+3V3", "from": "+5V", "v": 3.3, "type": "ldo", "dropout": 0.3, "iq_ma": 0.06, "limit_a": 0.8, "part": "U2", "theta_ja": 60, "tj_max": 125},
+    {"name": "+3V3_RF", "from": "+3V3", "v": 3.3, "type": "switch", "r_ohm": 0.3, "limit_a": 0.5, "part": "FB1"}
+  ],
+  "loads": [
+    {"name": "MCU", "rail": "+3V3", "a": 0.12, "peak_a": 0.35},
+    {"name": "Radio", "rail": "+3V3_RF", "a": 0.05, "peak_a": 0.14},
+    {"name": "LEDs", "rail": "+5V", "a": 0.06},
+    {"name": "Sensor", "rail": "+3V3", "a": 0.01}
+  ]
+}

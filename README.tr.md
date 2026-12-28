@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.89 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.90 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -369,6 +369,9 @@ python scripts/projectctl.py sim-plot Simulation/buck/startup.txt --unit V --lim
 python scripts/projectctl.py check-current Hardware/board.kicad_pcb --net "+5V=2.5" --net "VIN=3"
 python scripts/projectctl.py check-netlist Hardware/board.net Hardware/board.kicad_pcb
 python scripts/projectctl.py cost Hardware/bom.csv --qty 1,10,100
+python scripts/projectctl.py check-place Hardware/board.kicad_pcb
+python scripts/projectctl.py power-budget Hardware/power-tree.json
+python scripts/projectctl.py gerber-preview Review/R01/gerber
 python scripts/projectctl.py impedance Hardware/stackup.json
 python scripts/projectctl.py check-length Hardware/board.kicad_pcb --stackup Hardware/stackup.json
 python scripts/projectctl.py check-release
@@ -413,15 +416,19 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **`autoroute` (isteğe bağlı yardımcı, her EDA aracı):** senin (veya MCP sunucusunun) çıkardığı Specctra `.dsn` üzerinde Freerouting'i arayüzsüz çalıştırır ve geri alınacak `.ses` dosyasını yazar; kaç net'in çizildiğini ve via sayısını raporlar. Freerouting'i her zaman çevrimdışı çalıştırır (kullanım verisi gönderilmez). Freerouting JAR ve onun Java'sı gerekir (2.4+ için Java 25, eskiler için Java 21; komut bunu JAR'dan okur) (`--jar`, `FREEROUTING_JAR` veya `~/.kicad-mcp/freerouting.jar`); hiçbir şey indirmez, eksik olanı açıklar. Sadece kötü kısmı yeniden çizmek için: o parçaları sil, kalanını kilitle, DSN'i tekrar çıkar ve yeniden çalıştır.
 
-**`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan.
+**`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan. `--connectors` her konnektörün pin ve net tablosunu `<prefix>_Connectors.md` olarak yazar (kablo ve karşı konnektör için).
 
-**`check-current`, `check-netlist`, `cost`:** `check-current` KiCad kartındaki güç hatlarının ve via'ların taşıdıkları akıma yetip yetmediğini kontrol eder (IPC-2221 formülü). `check-netlist` şematik netlist'ini kartla pin pin karşılaştırır: eksik parça, açık pin, bölünmüş net, kısa devre. `cost` BOM'dan birkaç üretim adedi için kart başına parça maliyetini toplar.
+**`check-current`, `check-netlist`, `cost`:** `check-current` KiCad kartındaki güç hatlarının ve via'ların taşıdıkları akıma yetip yetmediğini kontrol eder (IPC-2221 formülü). `check-netlist` şematik netlist'ini kartla pin pin karşılaştırır: eksik parça, açık pin, bölünmüş net, kısa devre. `cost` BOM'dan birkaç üretim adedi için kart başına parça maliyetini toplar. `check-current` bakır dökümlerini de, pad ile dökümün gövdesi arasındaki en dar yerine göre değerlendirir (ızgara tahmini).
+
+**`check-place`, `power-budget`, `gerber-preview`:** `check-place` her besleme pininden en yakın kondansatöre olan mesafeyi ölçer, test noktası olmayan besleme hatlarını listeler ve fiducial'ları sayar (KiCad kartı). `power-budget` `Hardware/power-tree.json` dosyasını yüklerden girişe doğru toplar: hat yükü, regülatör payı, ısı ve jonksiyon sıcaklığı. `gerber-preview` bir klasördeki gerçek Gerber ve drill dosyalarını üstten ve alttan çizer, eksik katmanı ve kart sınırının dışına taşan katmanı söyler (her EDA aracı).
+
+**Başka EDA araçlarının kartları:** kart kontrolleri (`check-length`, `check-current`, `check-netlist`, `check-place`, `check-silk`) KiCad 10 kuruluysa Altium, Eagle, PADS, CADSTAR ve P-CAD kartını da alır: kart geçici bir KiCad kopyasına çevrilir, asıl dosya sadece okunur. EasyEDA: önce Altium olarak dışa aktar.
 
 **`sparam` ve `sim-plot` (simülasyon sonuçları):** `sparam` bir Touchstone dosyasından (`.s1p`, `.s2p`: simülasyon, üretici verisi ya da VNA) Smith chart, dB grafiği ve GEÇTİ/KALDI tablosu çizer; `sim-plot` SPICE eğrilerini sınırlarıyla çizer. Aynı sabit stil; dosyalar `Simulation/<blok>/` içinde durur ve simülasyonu ayrı bir gözden geçirici kontrol eder (VER-08, RF-09).
 
 ![S-parametre örneği](docs/assets/sparam-example.svg)
 
-**`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar. `"bends": "arc"` işaretli RF hatlarında 45°/90° köşeleri ve genişliğin 3 katından dar yayları da bulur. RF kuralları ayrıca RF bakırı üstünde açık lehim maskesini, baskılı filtre ve bölücüleri, ekranlı bölmeleri, ekran kutularını ve via dikişini kapsar (RF-03…RF-10).
+**`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar. `"bends": "arc"` işaretli RF hatlarında 45°/90° köşeleri ve genişliğin 3 katından dar yayları da bulur. RF kuralları ayrıca RF bakırı üstünde açık lehim maskesini, baskılı filtre ve bölücüleri, ekranlı bölmeleri, ekran kutularını ve via dikişini kapsar (RF-03…RF-10). `check-length` kayıttaki her hattın altına da bakar: referans katmanda dolu düzlem var mı, hat bölünmüş düzlemin üstünden geçiyor mu, her katman değişiminin 2 mm yakınında dönüş via'sı var mı, via'nın kullanılmayan ucu (stub) ne kadar ve hangi frekansta rezonansa girer.
 
 **`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
 
@@ -435,7 +442,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **Şablon imzası:** bu şablonlarla üretilen çizimlerde, BOM/PnP dosyalarında ve 3D görüntülerde minik gri `TA2DOU d0ukan` yazar (şablonun yazarı); dosya özelliklerinde de vardır (PDF, XLSX, PNG). Kartın üstünde, Gerber, STEP ve CSV dosyalarında yoktur.
 
-**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları, parça veya tel üstüne gelen notları, fazla ya da uzun not yazılarını ve içi boş IC kutularını bulur; her biri için çözüm yazar. Stack-up kaydı varsa (şemanın yanındaki `stackup.json` ya da `--stackup`) empedansı önemli her hattın şemada olduğunu ve yanında empedans notu taşıdığını da kontrol eder ("50 Ω RF", "90 Ω diff", SCH-06) ve İçindekiler sayfası için hat listesini yazar. Sayfalar temiz değilse `sch-pdf` uyarır.
+**`check-sch` (isteğe bağlı yardımcı, KiCad):** düz gitmesi gerekirken kırılan hatları, dolambaçlı yolları, telinin dışında kalan net adlarını, ters GND'yi, üst üste yazıları, parça veya tel üstüne gelen notları, fazla ya da uzun not yazılarını ve içi boş IC kutularını bulur; her biri için çözüm yazar. Stack-up kaydı varsa (şemanın yanındaki `stackup.json` ya da `--stackup`) empedansı önemli her hattın şemada olduğunu ve yanında empedans notu taşıdığını da kontrol eder ("50 Ω RF", "90 Ω diff", SCH-06) ve İçindekiler sayfası için hat listesini yazar. Sayfalar temiz değilse `sch-pdf` uyarır. Empedans notu hattın yanında olmalıdır (60 mm içinde), netlere net class verilmiş olmalıdır; `--list-into contents.kicad_sch` hat listesini İçindekiler sayfasına yazar (bir yardımcının tasarım dosyasını değiştirdiği tek durum).
 
 **`make-symbol` (KiCad):** IC'nin içini fonksiyonel gösteren semboller çizer, datasheet'e daha az bakarsın:
 

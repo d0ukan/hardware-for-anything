@@ -4,7 +4,7 @@
 - [ ] **VER-01** — Verify all pin connections, footprints and design rules against the datasheets.
 - [ ] **VER-02** — Complete schematic ERC and PCB DRC checks. Do not leave unexplained errors or unapproved rule violations.
 - [ ] **VER-03** — Check the correctness of GND polygons and via connections.
-- [ ] **VER-04** — Verify layers, board outline, solder mask openings and holes in the Gerber and drill files.
+- [ ] **VER-04** — Verify layers, board outline, solder mask openings and holes in the Gerber and drill files. `projectctl.py gerber-preview <folder>` draws the real files, top and bottom, and names missing layers and layers outside the outline; look at both pictures.
 - [ ] **VER-05** — Check the BOM and Pick & Place (CPL) files needed for PCB manufacturing and PCBA assembly.
 - [ ] **VER-06** — Verify compliance with the manufacturer's current DFM limits and the selected order configuration.
 - [ ] **VER-07** — Perform the power budget, tolerance, worst-case, derating and thermal calculations the project needs. Use a calculator or script where applicable; perform only calculations that give meaningful results.

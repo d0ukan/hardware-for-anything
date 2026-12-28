@@ -120,8 +120,22 @@ class SchematicCheckTests(unittest.TestCase):
         self.assertEqual([where for where, _, _ in problems], ["line RF 50 (RF_OUT)", "line Clock"])
         self.assertIn("write '50 Ω RF'", problems[0][2])
         self.assertIn("no net named CLK*", problems[1][1])
-        self.assertEqual(len(notes), 1)
-        self.assertIn("'100 Ω'", notes[0])
+        self.assertEqual(len(notes), 2)
+        self.assertIn("net classes not checked", notes[0])
+        self.assertIn("'100 Ω'", notes[1])
+        self.path.with_suffix(".kicad_pro").write_text(
+            '{"net_settings": {"netclass_patterns": [{"netclass": "RF", "pattern": "RF_*"}]}}', encoding="utf-8")
+        self.path.write_text(self.path.read_text(encoding="utf-8").replace("(at 80 40 0)", "(at 250 180 0)"), encoding="utf-8")
+        rows, problems, notes = schcheck.controlled(self.path, record)
+        self.assertEqual([what.split(" on ")[0] for _, what, _ in problems],
+                         ["no net class", "its impedance note", "no impedance note", "no net named CLK* in the schematic"])
+        low = schcheck.write_list(self.path, rows)
+        schcheck.write_list(self.path, rows)
+        text = self.path.read_text(encoding="utf-8")
+        self.assertEqual(text.count("CONTROLLED LINES"), 1)
+        self.assertIn("USB · 90 Ω diff · USB_D+, USB_D-", text)
+        self.assertGreater(low, 180)
+        self.assertEqual(len(schcheck.controlled(self.path, record)[1]), 4)
         out = io.StringIO()
         stack = self.path.parent / "stackup.json"
         example = Path(projectctl.__file__).parents[1] / "Hardware-Library" / "drc-rules" / "stackup.example.json"

@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.90 — 2026-12-28
+
+- `check-sch`: the impedance note must be beside its line (within 60 mm) and the nets need a net class (KiCad project file or a directive label); `--list-into <sheet>` writes the controlled line list onto the Contents sheet (SCH-06).
+- `check-length` (DIF-05, LAY-17): for every line of the record it looks at the reference layer under the line (filled plane, uncovered length, crossing from one plane to another), wants a return via within 2 mm of each layer change and gives the via stub with its resonance; optional `"fmax"` (GHz) per line makes the stub a pass/fail.
+- `check-current` (LAY-15): copper pours are judged by their narrowest place between a pad or via and the body of the pour (grid estimate; thermal spokes counted together).
+- New `check-place` (LAY-25, LAY-06, DFM-06): way from every supply pin to its nearest capacitor, supply rails without a test point, fiducial count.
+- New `power-budget` (SCH-03, VER-07): `Hardware/power-tree.json` gives rail loads, regulator margin, heat and junction temperature; example in `Hardware-Library/drc-rules/`.
+- New `gerber-preview` (VER-04): draws the real Gerber and drill files, top and bottom, and names missing layers and layers outside the outline.
+- `pinmap --connectors` writes the pin table of every connector (SCH-17).
+- Board checks take Altium, Eagle, PADS, CADSTAR and P-CAD boards when KiCad 10 is installed (converted copy, original only read).
+- EMC part in `Manufacturing/templates/review-checklist.md` (INT-08).
+- `scripts/powerbudget.py`, `scripts/gerberview.py`.
+
 ## v1.89 — 2026-12-28
 
 - SCH-06: every net whose impedance matters (RF, clock, single-ended high-speed, differential) carries its value in the schematic ("50 Ω RF", "90 Ω diff") and is listed on the Contents sheet.

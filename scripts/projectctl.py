@@ -19,7 +19,9 @@ check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws I
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
 check-current, check-netlist and cost check power traces, schematic against board and parts cost.
 impedance gives trace width and gap from the manufacturer's stack-up
-(DIF-03/04); check-length measures length matching, widths and gaps on a KiCad board (DIF-11). They never change design files.
+(DIF-03/04); check-length measures length matching, widths, gaps, the plane under the line and return vias on a KiCad board (DIF-11).
+check-place measures decoupling distance and test point coverage; power-budget adds up the power tree; gerber-preview
+draws the manufacturing files. They never change design files, except check-sch --list-into on the sheet you name.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -962,6 +964,7 @@ def build_parser():
                        help="Write the firmware pin table and C header from a netlist of any EDA tool (SCH-17)")
     p.add_argument("netlist", type=Path, help="KiCad .net, Protel netlist, or CSV with Ref, Pin, Pin name, Net")
     p.add_argument("--ref", action="append", default=[], help="MCU or module, e.g. U1 (repeatable)")
+    p.add_argument("--connectors", action="store_true", help="Also write <prefix>_Connectors.md: pin and net of every connector")
     p.add_argument("--variant", help="Variant letter for the file prefix")
     p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
     p.add_argument("--force", action="store_true", help="Overwrite existing files")
@@ -997,6 +1000,22 @@ def build_parser():
     p.add_argument("--rise", type=float, help="Allowed temperature rise in °C (default 10)")
     p.add_argument("--stackup", type=Path, help="Stack-up record for the copper thickness (default: stackup.json beside the board)")
 
+    p = sub.add_parser("gerber-preview", parents=[common], help="Draw the Gerber and drill files of a folder, top and bottom, and name what is missing (VER-04)")
+    p.add_argument("folder", type=Path, help="Folder with the Gerber and drill files; they are only read")
+    p.add_argument("--variant", help="Variant letter for the file prefix")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--force", action="store_true", help="Overwrite existing files")
+
+    p = sub.add_parser("power-budget", parents=[common], help="Power tree: rail loads, regulator margin, heat and junction temperature (SCH-03, VER-07)")
+    p.add_argument("record", type=Path, nargs="?", help="Power tree record (default: Hardware/power-tree.json)")
+    p.add_argument("--report", type=Path, help="Write the power tree table to this Markdown file")
+
+    p = sub.add_parser("check-place", parents=[common],
+                       help="Decoupling capacitor distance and test point coverage of a KiCad board (LAY-25, LAY-06)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+    p.add_argument("--max", type=float, help="Longest way from a supply pin to its capacitor in mm (default 5)")
+    p.add_argument("--need", action="append", default=[], help="Net that is a supply or needs a test point too (repeatable, * allowed)")
+
     p = sub.add_parser("check-netlist", parents=[common],
                        help="Does the KiCad board connect the same pins as the schematic netlist (LAY-29)")
     p.add_argument("netlist", type=Path, help="Netlist from the schematic: KiCad .net, Protel or CSV (as for pinmap)")
@@ -1025,6 +1044,7 @@ def build_parser():
     p.add_argument("--only", action="store_true", help="Check this sheet only")
     p.add_argument("--ignore", default="", help="Parts whose empty box is fine (MCU, FPGA), e.g. U1,U4")
     p.add_argument("--stackup", type=Path, help="Stack-up record: controlled lines must be marked (default: stackup.json beside the sheet)")
+    p.add_argument("--list-into", type=Path, help="Write the controlled line list as a text into this sheet (the Contents sheet)")
 
     p = sub.add_parser("make-symbol", parents=[common], help="Draw KiCad symbols that show the inner function of the IC (SCH-18)")
     p.add_argument("source", type=Path, nargs="+",
@@ -1214,7 +1234,19 @@ def pinmap_cmd(args, state):
     pinmap = _import("pinmap")
     out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
     try:
-        paths, notes = pinmap.export(args.netlist, args.ref, out, output_name(state, args.variant), args.force)
+        paths, notes = ([], []) if args.connectors and not args.ref else \
+            pinmap.export(args.netlist, args.ref, out, output_name(state, args.variant), args.force)
+        if args.connectors:
+            text, count = pinmap.connectors(pinmap.read_netlist(args.netlist))
+            target = out / f"{output_name(state, args.variant)}_Connectors.md"
+            if target.exists() and not args.force:
+                raise ValueError(f"Already there: {target.name}. Use --force to overwrite.")
+            if not count:
+                raise ValueError("No connector (J, P, X, CN) in this netlist.")
+            out.mkdir(parents=True, exist_ok=True)
+            target.write_text(f"# Connector pins\n\n{text}", encoding="utf-8")
+            paths.append(target)
+            notes.append(f"{count} connectors. Check the mating half and the cable against this table (DFM-13).")
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
     for note in notes:
@@ -1308,8 +1340,92 @@ def check_current(args):
     if problems:
         print(f"CURRENT: {len(problems)} problems. Fix them, then run again and DRC.")
         return 1
-    print(f"CURRENT OK: {len(rows)} net and layer pairs (IPC-2221 formula). Copper pours and connectors are not calculated."
+    print(f"CURRENT OK: {len(rows)} net and layer pairs (IPC-2221 formula). Pours are a grid estimate; connectors are not calculated."
           if rows else "CURRENT: nothing to check.")
+    return 0
+
+
+def gerber_preview(args, state):
+    """Write <prefix>_GERBER-top/-bottom .svg and .png from the real manufacturing files (VER-04)."""
+    gerberview = _import("gerberview")
+    out = args.out or default_repo_root(args.state) / "Review" / state["design_revision"]
+    try:
+        if not args.folder.is_dir():
+            raise ValueError(f"{args.folder} is not a folder.")
+        layers, files, problems, notes = gerberview.load(args.folder)
+        if not any(layers.values()):
+            raise ValueError(f"No Gerber or drill file with content in {args.folder}.")
+        targets = [out / f"{output_name(state, args.variant)}_GERBER-{side}.svg" for side in ("top", "bottom")]
+        existing = [p.name for svg in targets for p in (svg, svg.with_suffix(".png")) if p.exists()]
+        if existing and not args.force:
+            raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
+        out.mkdir(parents=True, exist_ok=True)
+        for svg, side in zip(targets, ("top", "bottom")):
+            svg.write_text(gerberview.to_svg(layers, side), encoding="utf-8")
+            note = gerberview.to_png(layers, side, svg.with_suffix(".png"))
+            print(f"WROTE: {svg}" + ("" if note else f" and {svg.with_suffix('.png').name}"))
+        if note:
+            notes.append(note)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for where, what, fix in problems:
+        print(f"{where}: {what} -> {fix}")
+    if problems:
+        print(f"GERBER: {len(problems)} problems. Fix the export, then run again.")
+        return 1
+    print("GERBER OK: every needed layer is there and inside the outline. Look at both pictures, then at the manufacturer's viewer (VER-04).")
+    return 0
+
+
+def power_budget(args):
+    """Power tree with margin and heat (SCH-03, VER-07)."""
+    powerbudget = _import("powerbudget")
+    path = args.record or default_repo_root(args.state) / "Hardware" / "power-tree.json"
+    try:
+        data = powerbudget.load(path)
+        errors = powerbudget.validate(data)
+        if errors:
+            return _print_problems("POWER TREE", errors)
+        rows, problems = powerbudget.budget(data)
+        text = powerbudget.table(rows)
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(text, encoding="utf-8")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise InputError(str(exc)) from exc
+    print(text, end="")
+    for where, what, fix in problems:
+        print(f"{where}: {what} -> {fix}")
+    if args.report:
+        print(f"WROTE: {args.report}")
+    if problems:
+        print(f"POWER: {len(problems)} problems. Fix the design or the record, then run again.")
+        return 1
+    print("POWER OK: every rail has margin. The currents are as good as the datasheet values in the record; measure them at bring-up (VER-09).")
+    return 0
+
+
+def check_place(args):
+    """Decoupling distance and test point coverage (LAY-25, LAY-06)."""
+    boardcheck = _import("boardcheck")
+    try:
+        rows, problems, notes = boardcheck.check_place(args.board, args.max, args.need)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for where, what, fix in problems[:boardcheck.MAX_SHOWN]:
+        print(f"{where}: {what} -> {fix}")
+    if len(problems) > boardcheck.MAX_SHOWN:
+        print(f"... and {len(problems) - boardcheck.MAX_SHOWN} more.")
+    if problems:
+        print(f"PLACE: {len(problems)} problems, {len(rows)} supply pins measured. Fix them, then run again.")
+        return 1
+    far = max(rows, key=lambda r: r[3], default=None)
+    print(f"PLACE OK: {len(rows)} supply pins have a capacitor close by" + (f" (farthest {far[0]} to {far[2]}: {far[3]:.1f} mm)" if far else "")
+          + ". Which capacitor serves which pin is still looked at by eye (LAY-25).")
     return 0
 
 
@@ -1490,6 +1606,11 @@ def check_sch(args):
                 print("Controlled lines:")
                 for name, mark, nets, files in rows:
                     print(f"  {name} | {mark or 'see record'} | {', '.join(nets) or '-'} | {', '.join(files) or '-'}")
+            if rows and args.list_into:
+                low = schcheck.write_list(args.list_into, rows)
+                print(f"WROTE: line list into {args.list_into.name}" + (" (it runs off an A4 sheet: move it)" if low > 190 else ""))
+        elif args.list_into:
+            raise ValueError("--list-into needs a stack-up record (--stackup).")
     except (ValueError, OSError, KeyError, TypeError) as exc:
         raise InputError(str(exc)) from exc
     total = 0
@@ -1628,6 +1749,28 @@ def sch_pdf(args, state):
     return 0
 
 
+BOARD_COMMANDS = ("check-length", "check-current", "check-netlist", "check-place", "check-silk")
+
+
+def _board_file(args):
+    """A board of another EDA tool is converted to a KiCad copy in a temp folder; the original is only read."""
+    board = args.board
+    if board.suffix.lower() == ".kicad_pcb" or not board.is_file():
+        return
+    cli = _import("release_export").find_kicad_cli()
+    if not cli:
+        raise InputError(f"{board.name} is not a KiCad board. With KiCad 10 installed it is converted for the check "
+                         "(Altium, Eagle, PADS, CADSTAR, P-CAD); EasyEDA: export as Altium first.")
+    target = Path(tempfile.mkdtemp()) / f"{board.stem}.kicad_pcb"
+    done = subprocess.run([cli, "pcb", "import", "-o", str(target), str(board)], capture_output=True, text=True, check=False)
+    if not target.is_file():
+        raise InputError(f"kicad-cli could not convert {board.name} (needs KiCad 10): {(done.stderr or done.stdout).strip()[:200]}")
+    if hasattr(args, "stackup") and not args.stackup and (board.parent / "stackup.json").is_file():
+        args.stackup = board.parent / "stackup.json"
+    args.board = target
+    print(f"NOTE: {board.name} converted with kicad-cli for this check; zone fills, stack-up and net classes may differ from the original.")
+
+
 def _print_problems(label, errors, warnings=()):
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -1648,6 +1791,8 @@ def main(argv=None):
         state = load_state(args.state)
         cmd = args.command
         changed = change_detector(repo_root)
+        if cmd in BOARD_COMMANDS:
+            _board_file(args)
 
         if cmd == "validate":
             print("VALID: workflow state schema.")
@@ -1749,6 +1894,12 @@ def main(argv=None):
             return sim_picture(args, state, cmd)
         if cmd == "check-current":
             return check_current(args)
+        if cmd == "gerber-preview":
+            return gerber_preview(args, state)
+        if cmd == "power-budget":
+            return power_budget(args)
+        if cmd == "check-place":
+            return check_place(args)
         if cmd == "check-netlist":
             return check_netlist(args)
         if cmd == "cost":

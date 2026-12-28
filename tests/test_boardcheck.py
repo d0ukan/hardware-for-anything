@@ -43,6 +43,40 @@ class BoardCheckTests(unittest.TestCase):
         self.assertAlmostEqual(boardcheck.capacity(0.254, 0.035, 10, True), 0.45, delta=0.05)
         self.assertAlmostEqual(boardcheck.capacity(boardcheck.width_for(3, 0.035, 20, False), 0.035, 20, False), 3)
 
+    def test_pour_is_judged_by_its_narrowest_place(self):
+        def pour(neck):
+            lo, hi = 5 - neck / 2, 5 + neck / 2
+            pts = " ".join(f"(xy {x} {y})" for x, y in ((0, 0), (10, 0), (10, lo), (20, lo), (20, 0), (30, 0), (30, 10),
+                                                         (20, 10), (20, hi), (10, hi), (10, 10), (0, 10)))
+            pads = " ".join(f'(footprint "lib:J" (layer "F.Cu") (at {x} 5) (property "Reference" "{ref}" (at 0 0 0)) '
+                            f'(pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "+5V")))' for ref, x in (("J1", 5), ("J2", 25)))
+            return self.board(pads, f'(zone (net "+5V") (layer "F.Cu") (filled_polygon (layer "F.Cu") (pts {pts})))')
+        rows, problems, _ = boardcheck.check_current(pour(1.0), {"+5V": 3.0})
+        self.assertEqual(rows[0][2], "F.Cu pour")
+        self.assertAlmostEqual(rows[0][3], 1.0, delta=0.25)
+        self.assertIn("1 of 2 pads and vias reach it through less than", problems[0][1])
+        self.assertEqual(boardcheck.check_current(pour(4.0), {"+5V": 3.0})[1], [])
+
+    def test_decoupling_distance_and_test_points(self):
+        def part(ref, x, *pads, kind="smd", lib="lib"):
+            body = " ".join(f'(pad "{n}" {kind} rect (at 0 {i}) (size 1 1) (layers "F.Cu") (net "{net}"))' for i, (n, net) in enumerate(pads))
+            return f'(footprint "{lib}:{ref}" (layer "F.Cu") (at {x} 0) (property "Reference" "{ref}" (at 0 0 0)) {body})'
+        ic = part("U1", 0, ("1", "+3V3"), ("2", "GND"), ("3", "VDDA"), ("4", "SIG"))
+        rows, problems, notes = boardcheck.check_place(self.board(ic, part("C1", 9, ("1", "+3V3"), ("2", "GND"))))
+        text = " | ".join(f"{where}: {what}" for where, what, _ in problems)
+        self.assertIn("U1.1 (+3V3): nearest capacitor C1 is 9.0 mm away", text)
+        self.assertIn("U1.3 (VDDA): no capacitor to ground", text)
+        self.assertIn("+3V3: no test point", text)
+        self.assertIn("GND: no test point", text)
+        good = self.board(ic.replace('"VDDA"', '"+3V3"'), part("C1", 2, ("1", "+3V3"), ("2", "GND")), part("TP1", 20, ("1", "+3V3")),
+                          part("J1", 30, ("1", "GND"), kind="thru_hole", lib="TestPoint"))
+        rows, problems, notes = boardcheck.check_place(good)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(rows), 2)
+        self.assertIn("1 nets have neither a test point nor a through-hole pin: SIG", notes[0])
+        self.assertIn("SIG: no test point", self.run_cmd("check-place", str(good), "--need", "SIG")[1])
+        self.assertEqual(self.run_cmd("check-place", str(good))[0], 0)
+
     def test_narrow_trace_inner_layer_and_too_few_vias(self):
         path = self.board(track("+5V", 0.3), track("+5V", 1.5, layer="In1.Cu", y=2), track("+5V", 1.5, layer="B.Cu", y=4),
                           track("+5V", 0.2, 0.5, y=6), '(via (at 20 0) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "+5V"))',

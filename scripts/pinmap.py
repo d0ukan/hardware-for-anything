@@ -206,6 +206,21 @@ def header(table, prefix):
     return "\n".join(lines + ["", f"#endif /* {guard} */", ""]), unresolved
 
 
+def connectors(rows):
+    """Pin table of every connector (J, P, X, CN) as Markdown, for cables and the user."""
+    found = {}
+    for ref, pin, name, net, *_ in rows:
+        if re.match(r"(J|P|X|CN|CON)\d", ref):
+            found.setdefault(ref, []).append((pin, name, net))
+    out = []
+    for ref in sorted(found, key=lambda r: (re.sub(r"\d+$", "", r), int(re.search(r"\d+", r)[0]))):
+        out += [f"## {ref}", "", "| Pin | Pin name | Net |", "| :--- | :--- | :--- |"]
+        for pin, name, net in sorted(found[ref], key=lambda p: (not p[0].isdigit(), int(p[0]) if p[0].isdigit() else 0, p[0])):
+            out.append(f"| {pin} | {'' if name in ('~', pin) else name} | {'—' if _unconnected(net) else net.rsplit('/', 1)[-1]} |")
+        out.append("")
+    return "\n".join(out), len(found)
+
+
 def export(netlist, refs, out_dir, prefix, force=False):
     """Write <prefix>_PinMap.csv and <prefix>_pins.h; return (paths, notes)."""
     table = build(read_netlist(netlist), refs)

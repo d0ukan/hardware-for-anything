@@ -25,6 +25,14 @@ def via(net, x, y):
     return f'(via (at {x} {y}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "{net}"))'
 
 
+def plane(layer, net="GND", x1=-20, y1=-20, x2=80, y2=80, fill=True):
+    pts = f"(pts (xy {x1} {y1}) (xy {x2} {y1}) (xy {x2} {y2}) (xy {x1} {y2}))"
+    return f'(zone (net "{net}") (layer "{layer}") (polygon {pts})' + (f' (filled_polygon (layer "{layer}") {pts}))' if fill else ")")
+
+
+PLANES = (plane("In1.Cu"), plane("In2.Cu"))
+
+
 def usb(extra=0.0, gap=0.17, width=0.283):
     pitch = gap + width
     return [seg("/USB_D+", 0, 0, 20, 0, width), seg("/USB_D-", 0, pitch, 20 + extra, pitch, width)]
@@ -75,9 +83,9 @@ class ImpedanceTests(unittest.TestCase):
         self.assertIn('needs "gap"', problems(lambda d: d["lines"][1].pop("gap")))
         self.assertIn('"type" must be', problems(lambda d: d["lines"][0].update(type="pair")))
 
-    def check(self, *items, record=RECORD, stack=STACK):
+    def check(self, *items, record=RECORD, stack=STACK, planes=PLANES):
         path = Path(tempfile.mkdtemp()) / "b.kicad_pcb"
-        path.write_text(f"(kicad_pcb (version 20240108) {stack} {' '.join(items)})", encoding="utf-8")
+        path.write_text(f"(kicad_pcb (version 20240108) {stack} {' '.join(items + tuple(planes))})", encoding="utf-8")
         self.path = path
         rows, problems, notes = lengthcheck.check(path, record)
         return rows, " | ".join(f"{where}: {what}" for where, what, _ in problems), notes
@@ -109,7 +117,8 @@ class ImpedanceTests(unittest.TestCase):
         record = copy.deepcopy(RECORD)
         record["lines"] = [{"name": "Any", "type": "single", "nets": ["SIG"]}]
         old = ('(net 1 "SIG") (segment (start 0 0) (end 10 0) (width 0.2) (layer "F.Cu") (net 1)) '
-               '(via (at 10 0) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1)) '
+               '(via (at 10 0) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1)) (net 2 "GND") '
+               '(via (at 10 1) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 2)) '
                '(segment (start 10 0) (end 20 0) (width 0.2) (layer "B.Cu") (net 1)) '
                '(arc (start 20 0) (mid 20.7071 0.2929) (end 21 1) (width 0.2) (layer "B.Cu") (net 1))')
         rows, problems, _ = self.check(old, record=record)
@@ -133,6 +142,27 @@ class ImpedanceTests(unittest.TestCase):
                  seg("RF_IN", 10.5, 0.5, 10.5, 10)]
         self.assertIn("1 arcs tighter than 3× the width; smallest radius 0.50 mm", rf(*tight))
         self.assertEqual(self.check(seg("CLK_A", 0, 0, 10, 0, 0.35), seg("CLK_A", 10, 0, 15, 5, 0.35))[1], "")
+
+    def test_plane_under_the_line_return_via_and_stub(self):
+        clk = [seg("CLK1", 0, 0, 20, 0, 0.35)]
+        self.assertEqual(self.check(*clk)[1], "")
+        self.assertIn("CLK1: no plane on In1.Cu under the line on F.Cu", self.check(*clk, planes=())[1])
+        self.assertIn("the zone there is not filled", self.check(*clk, planes=[plane("In1.Cu", fill=False)])[1])
+        self.assertIn("CLK1: 4.0 mm on F.Cu run over no copper of In1.Cu, first at x=15.00",
+                      self.check(*clk, planes=[plane("In1.Cu", x2=15)])[1])
+        split = [plane("In1.Cu", x2=10), plane("In1.Cu", "+3V3", x1=10)]
+        self.assertIn("crosses from the GND plane to the +3V3 plane on In1.Cu at x=10", self.check(*clk, planes=split)[1])
+        inner = clk + ['(via (at 20 0) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "CLK1"))',
+                       seg("CLK1", 20, 0, 40, 0, 0.35, "In1.Cu")]
+        record = copy.deepcopy(RECORD)
+        record["lines"][2].update(layers=["F.Cu", "In1.Cu"], use=None)
+        rows, problems, notes = self.check(*inner, record=record, planes=PLANES + (plane("F.Cu"),))
+        self.assertIn("1 layer changes without a return via within 2 mm; x=20.00 y=0.00: none on the board", problems)
+        self.assertTrue(any("via stub 1.32 mm" in n and "resonates near 27 GHz" in n for n in notes), notes)
+        record["lines"][2]["fmax"] = 10
+        _, problems, _ = self.check(*inner, via("GND", 21, 0), record=record, planes=PLANES + (plane("F.Cu"),))
+        self.assertNotIn("return via", problems)
+        self.assertIn("the line carries 10 GHz", problems)
 
     def test_commands(self):
         tmp = Path(tempfile.mkdtemp())

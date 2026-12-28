@@ -4,7 +4,8 @@ Used by `projectctl.py check-length`. Reads the routed copper of a .kicad_pcb, f
 pairs by name (DIF-09) and the lines of the stack-up record, and reports for each: length with via
 heights, delay, difference inside the pair against its limit, group matching, the width and gap
 drawn on each layer against the record or against the target impedance, and the layer changes.
-The board is only read. A continuous reference plane, stubs and return vias are not checked here.
+For lines of the record it also looks under the line: filled plane on the reference layer, no
+split crossed, a return via beside each layer change and the via stub. The board is only read.
 """
 
 import math
@@ -25,6 +26,12 @@ STACK_TOL = 0.006    # mm; board file stack-up against the record
 COUPLED = 1.6        # a piece is coupled when its gap is at most this times the usual gap
 ARC_RADIUS = 3.0     # smallest arc radius of a curved line, in trace widths (RF-06)
 CORNER = 2.0         # degrees; two straight pieces that meet at more than this make a corner
+SAMPLE = 0.25        # mm between the points looked at under a line
+OPEN = 1.0           # mm of a line that may lie over no plane (pad and via clearances)
+OWN = 1.2            # mm around the line's own vias and ends that is not looked at
+RETURN = 2.0         # mm from a layer change to the nearest return via
+STUB = 3.0           # the stub of a via must resonate above this times the highest frequency
+GROUND = re.compile(r"(^|/)[ADP]?GND|VSS|EARTH", re.I)
 
 
 def _xy(node, key):
@@ -102,9 +109,120 @@ class Board:
         for node in _items(tree, "via"):
             self.vias[net(node)].append((_xy(node, "at"), _items(node, "layers")[0][1:]))
         self.stack = impedance.from_board(tree)
+        self.zones, self.unfilled = defaultdict(list), set()
+        for node in _items(tree, "zone"):
+            if not net(node):
+                continue
+            filled = _items(node, "filled_polygon")
+            for poly in filled:
+                pts = [(float(p[1]), float(p[2])) for p in _items(_items(poly, "pts")[0], "xy")]
+                if len(pts) > 2:
+                    xs, ys = zip(*pts)
+                    self.zones[_items(poly, "layer")[0][1]].append((net(node), (min(xs), min(ys), max(xs), max(ys)), pts))
+            if not filled:
+                self.unfilled |= {name for key in ("layer", "layers") for found in _items(node, key) for name in found[1:]}
 
     def nets(self):
         return [n for n in self.tracks if n]
+
+
+def _inside(point, pts):
+    x, y, hit = point[0], point[1], False
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def _plane_at(board, layer, point):
+    for name, box, pts in board.zones.get(layer, ()):
+        if box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3] and _inside(point, pts):
+            return name
+    return None
+
+
+def under(board, net, layer, plane):
+    """What lies on `plane` under the net's tracks on `layer`: (open mm, first open point, plane nets in order)."""
+    ends = Counter((round(p[0], 3), round(p[1], 3)) for t in board.tracks[net] for p in t[3:5])
+    skip = [at for at, _ in board.vias.get(net, ())] + [p for p, n in ends.items() if n == 1]
+    missing, first, seen = 0.0, None, []
+    for where, _, length, a, b in board.tracks[net]:
+        if where != layer or length < 1e-6:
+            continue
+        steps = max(1, round(math.dist(a, b) / SAMPLE))
+        for i in range(steps + 1):
+            p = (a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps)
+            if any(math.dist(p, q) < OWN for q in skip):
+                continue
+            name = _plane_at(board, plane, p)
+            if name is None:
+                missing += math.dist(a, b) / steps
+                first = first or p
+            elif not seen or seen[-1][0] != name:
+                seen.append((name, p))
+    return missing, first, seen
+
+
+def reference(order, depth, layer):
+    """Copper layers that can carry the return current of `layer`, nearest first."""
+    i = order.index(layer)
+    near = [order[j] for j in (i - 1, i + 1) if 0 <= j < len(order)]
+    return sorted(near, key=lambda name: abs(depth[name] - depth[layer]))
+
+
+def structure(board, net, depth, er=4.3, fmax=None):
+    """Problems (what, fix) and notes of one controlled net: plane under it, return vias, via stubs."""
+    order, problems, notes = sorted(depth, key=depth.get), [], []
+    mine = {t[0] for t in board.tracks[net]}
+    planes = Counter()
+    for layer in sorted(mine & set(order)):
+        best = None
+        for plane in reference(order, depth, layer):
+            if board.zones.get(plane):
+                found = under(board, net, layer, plane)
+                if best is None or found[0] < best[1][0]:
+                    best = (plane, found)
+        if best is None:
+            near = reference(order, depth, layer)
+            empty = bool(set(near) & board.unfilled)
+            problems.append((f"no plane on {' or '.join(near)} under the line on {layer}" + ("; the zone there is not filled" if empty else ""),
+                             ("refill all zones and save the board" if empty else "draw a ground plane there") + " (DIF-05)"))
+            continue
+        plane, (missing, first, seen) = best
+        planes.update(name for name, _ in seen)
+        if missing > OPEN:
+            problems.append((f"{missing:.1f} mm on {layer} run over no copper of {plane}, first at x={first[0]:.2f} y={first[1]:.2f}",
+                             "close the gap in the plane or move the line (DIF-05)"))
+        if len({name for name, _ in seen}) > 1:
+            name, p = seen[1]
+            problems.append((f"on {layer} it crosses from the {seen[0][0]} plane to the {name} plane on {plane} at x={p[0]:.2f} y={p[1]:.2f}",
+                             "keep the line over one plane; where it must cross, put a stitching capacitor beside it (LAY-17)"))
+    back = planes.most_common(1)[0][0] if planes else None
+    ground = [at for name, vias in board.vias.items() if name != net and (name == back or GROUND.search(name)) for at, _ in vias]
+    far, stub = [], (0.0, None)
+    for at, span in board.vias.get(net, ()):
+        used = [depth[t[0]] for t in board.tracks[net] if t[0] in depth and min(math.dist(t[3], at), math.dist(t[4], at)) < 0.02]
+        if len(set(used)) < 2:
+            continue
+        gap = min((math.dist(at, g) for g in ground), default=math.inf)
+        if gap > RETURN:
+            far.append((at, gap))
+        ends = [depth[name] for name in span if name in depth]
+        if len(ends) == 2:
+            stub = max(stub, (max(min(used) - min(ends), max(ends) - max(used)), at), key=lambda s: s[0])
+    if far:
+        at, gap = max(far, key=lambda f: f[1])
+        how = "none on the board" if math.isinf(gap) else f"nearest {gap:.1f} mm away"
+        problems.append((f"{len(far)} layer changes without a return via within {RETURN:g} mm; x={at[0]:.2f} y={at[1]:.2f}: {how}",
+                         "place a ground via beside each signal via (LAY-17)"))
+    if stub[0] > 0.05:
+        ghz = 299.79 / (4 * stub[0] * math.sqrt(er))
+        text = f"via stub {stub[0]:.2f} mm at x={stub[1][0]:.2f} y={stub[1][1]:.2f} resonates near {ghz:.0f} GHz"
+        if fmax and ghz < STUB * fmax:
+            problems.append((f"{text}; the line carries {fmax:g} GHz", "change layers so that the via is used end to end, or back-drill / use a blind via"))
+        elif not fmax:
+            notes.append(f"{text}; fine while the signal stays below about {ghz / STUB:.0f} GHz (give \"fmax\" in the record to have it checked).")
+    return problems, notes
 
 
 def _heights(stack):
@@ -254,11 +372,22 @@ def check(path, record=None):
                 problems.append((name, f"{len(tight)} arcs tighter than {ARC_RADIUS:g}× the width; smallest radius {radius:.2f} mm at "
                                  f"x={x:g} y={y:g} for width {width:g} mm", f"use a radius of {ARC_RADIUS * width:.2f} mm or more (RF-06)"))
 
+    ers = [x["er"] for x in stack or () if x.get("er")]
+
+    def below(name, line, members):
+        if not (line and depth):
+            return
+        for net in members:
+            found, extra = structure(board, net, depth, sum(ers) / len(ers) if ers else 4.3, line.get("fmax"))
+            problems.extend((f"{name} ({net.rsplit('/', 1)[-1]})" if len(members) > 1 else name, what, fix) for what, fix in found)
+            notes.extend(f"{net.rsplit('/', 1)[-1]}: {text}" for text in extra)
+
     rows, groups = [], defaultdict(list)
     for base, (pos, neg) in sorted(pairs.items()):
         line = impedance.find_line(record, pos) if record else None
         a, b = measure(board, pos, depth), measure(board, neg, depth)
         curves(base, line, (pos, neg))
+        below(base, line, (pos, neg))
         skew = abs(a[0] - b[0])
         limit = (line or {}).get("skew")
         shapes = []
@@ -299,6 +428,7 @@ def check(path, record=None):
             continue
         total, layers, vias, _ = measure(board, net, depth)
         curves(net.rsplit("/", 1)[-1], line, (net,))
+        below(net.rsplit("/", 1)[-1], line, (net,))
         shapes = []
         for layer, (_, width) in sorted(layers.items()):
             got = geometry(net.rsplit("/", 1)[-1], line, layer, width, line.get("gap"))

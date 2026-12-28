@@ -6,9 +6,12 @@ label on neighboring pins, labels hanging at a corner, upside-down GND, wires th
 empty IC boxes. Files are only read. Connections are ERC's job, not checked here.
 """
 
+import json
 import math
 import re
+import uuid
 from collections import Counter, defaultdict
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 try:
@@ -32,6 +35,8 @@ GENERAL_PIN = re.compile(r"^(?:GPIO|IO|GP|P[A-K]|P)_?\d", re.I)
 LABELS = ("label", "global_label", "hierarchical_label")
 OHM = r"\s*(?:Ω|Ω|ohms?\b|R\b)"
 KINDS = {"diff": "diff", "gcpw": "RF", "single": "single"}
+NEAR = 60.0         # an impedance note this close to a label of its line is beside it
+LIST_TITLE = "CONTROLLED LINES"
 
 
 def _num(values):
@@ -404,11 +409,41 @@ def line_mark(line):
     return f"{line['z']:g} Ω {KINDS.get(line.get('type'), '')}".strip() if line.get("z") else ""
 
 
+def _class_patterns(root):
+    """Net class patterns of the KiCad project beside the root sheet, or None without a project file."""
+    project = Path(root).with_suffix(".kicad_pro")
+    if not project.is_file():
+        return None
+    try:
+        nets = json.loads(project.read_text(encoding="utf-8-sig")).get("net_settings") or {}
+    except ValueError:
+        return None
+    found = [p.get("pattern", "") for p in nets.get("netclass_patterns") or [] if p.get("netclass") not in ("", "Default")]
+    return found + [n for n, c in (nets.get("netclass_assignments") or {}).items() if c]
+
+
+def _in_class(net, patterns):
+    for pattern in patterns:
+        tail = pattern.rsplit("/", 1)[-1]
+        if fnmatchcase(net, pattern) or fnmatchcase(net, tail):
+            return True
+        try:
+            if re.fullmatch(pattern, net) or re.fullmatch(tail, net):
+                return True
+        except re.error:
+            pass
+    return False
+
+
+def _gap(box, point):
+    return math.hypot(max(box[0] - point[0], 0, point[0] - box[2]), max(box[1] - point[1], 0, point[1] - box[3]))
+
+
 def controlled(root, record, only=False):
     """Controlled lines of the stack-up record against the schematic: (rows, problems, notes).
 
-    A row is (line name, mark, net names, sheet files). A line needs its nets in the schematic
-    and, on a sheet that shows them, a note with its impedance.
+    A row is (line name, mark, net names, sheet files). A line needs its nets in the schematic,
+    a note with its impedance beside them and a net class.
     """
     todo, seen, sheets = [Path(root)], set(), []
     while todo:
@@ -417,32 +452,85 @@ def controlled(root, record, only=False):
             continue
         seen.add(path.resolve())
         tree = _sexpr(path.read_text(encoding="utf-8-sig"))[0]
-        names = {n[1] for kind in LABELS for n in _items(tree, kind)}
-        texts = [str(n[1]) for kind in ("text", "text_box") for n in _items(tree, kind) if len(n) > 1]
-        sheets.append((path.name, names, " \n ".join(texts)))
+        places = defaultdict(list)
+        for kind in LABELS:
+            for n in _items(tree, kind):
+                places[n[1]].append(tuple(_num(_items(n, "at")[0][1:3])))
+        free = [(str(n[1]), _note(n)[1]) for kind in ("text", "text_box") for n in _items(tree, kind)
+                if len(n) > 1 and str(n[1]).strip() and not str(n[1]).startswith(LIST_TITLE)]
+        flags = any(_items(tree, kind) for kind in ("netclass_flag", "directive_label"))
+        sheets.append((path.name, places, free, flags))
         if not only:
             todo += [path.parent / p[2] for sheet in _items(tree, "sheet") for p in _items(sheet, "property")
                      if p[1] in ("Sheetfile", "Sheet file")]
+    patterns = _class_patterns(root)
     rows, problems, notes, known = [], [], [], set()
+    if patterns is None and not any(s[3] for s in sheets):
+        notes.append("net classes not checked: no KiCad project file beside the root sheet")
     for line in record.get("lines") or []:
-        mark, here = line_mark(line), [(f, {n for n in names if find_line({"lines": [line]}, n)}, text)
-                                       for f, names, text in sheets]
+        mark = line_mark(line)
+        here = [(f, {n for n in places if find_line({"lines": [line]}, n)}, places, free, flags)
+                for f, places, free, flags in sheets]
         here = [h for h in here if h[1]]
-        nets = sorted({n for _, found, _ in here for n in found})
-        rows.append((line["name"], mark, nets, [f for f, _, _ in here]))
+        nets = sorted({n for h in here for n in h[1]})
+        rows.append((line["name"], mark, nets, [h[0] for h in here]))
+        where = f"line {line['name']}" + (f" ({', '.join(nets[:4])})" if nets else "")
         if not nets:
-            problems.append((f"line {line['name']}", f"no net named {', '.join(line['nets'])} in the schematic",
+            problems.append((where, f"no net named {', '.join(line['nets'])} in the schematic",
                              "name the nets as the stack-up record says, or correct the record (DIF-09)"))
             continue
+        if not any(h[4] for h in here) and patterns is not None and not all(_in_class(n, patterns) for n in nets):
+            problems.append((where, "no net class", f"give these nets their net class, e.g. {KINDS.get(line.get('type'), 'RF')} (SCH-06)"))
         if not line.get("z"):
             continue
         known.add(f"{line['z']:g}")
         value = re.compile(rf"(?<![\d.,]){re.escape(format(line['z'], 'g'))}{OHM}", re.I)
-        if not any(value.search(text) for _, _, text in here):
-            problems.append((f"line {line['name']} ({', '.join(nets[:4])})", f"no impedance note on {', '.join(f for f, _, _ in here[:3])}",
-                             f"write '{mark}' beside the line and give it its net class (SCH-06)"))
-    for name, _, text in sheets:
+        for name, found, places, free, _ in here:
+            gaps = [min(_gap(box, p) for n in found for p in places[n]) for text, box in free if value.search(text)]
+            if not gaps:
+                problems.append((where, f"no impedance note on {name}", f"write '{mark}' beside the line (SCH-06)"))
+            elif min(gaps) > NEAR:
+                problems.append((where, f"its impedance note on {name} is {min(gaps):.0f} mm away",
+                                 f"move the note beside the line (within {NEAR:g} mm)"))
+    for name, _, free, _ in sheets:
+        text = " \n ".join(t for t, _ in free)
         for value in sorted(set(re.findall(rf"(?<![\d.,])(\d+(?:\.\d+)?){OHM}\s*(?:diff|single|RF|imp)", text, re.I))):
             if f"{float(value):g}" not in known:
                 notes.append(f"{name}: the note '{value} Ω' has no line with this impedance in the stack-up record (DIF-03)")
     return rows, problems, notes
+
+
+def write_list(sheet, rows):
+    """Put the line list as one text on a KiCad sheet (the Contents sheet); an older list is replaced."""
+    path = Path(sheet)
+    raw = path.read_text(encoding="utf-8-sig")
+    tree = _sexpr(raw)[0]
+    if tree[0] != "kicad_sch":
+        raise ValueError(f"{path.name}: give a KiCad schematic sheet (.kicad_sch).")
+    start = raw.find(f'(text "{LIST_TITLE}')
+    if start >= 0:  # cut the old list: walk to its closing bracket
+        depth, quoted, i = 0, False, start
+        while i < len(raw):
+            c = raw[i]
+            if quoted:
+                i += c == "\\"
+                quoted = c != '"'
+            elif c == '"':
+                quoted = True
+            elif c in "()":
+                depth += 1 if c == "(" else -1
+                if not depth:
+                    break
+            i += 1
+        raw = raw[:start].rstrip(" \t") + raw[i + 1:].lstrip("\r\n")
+        tree = _sexpr(raw)[0]
+    boxes = [_note(n)[1] for kind in ("text", "text_box") for n in _items(tree, kind) if len(n) > 1 and str(n[1]).strip()]
+    x, y = (min(b[0] for b in boxes), max(b[3] for b in boxes) + 8) if boxes else (20, 30)
+    lines = [LIST_TITLE] + [f"{name} · {mark or 'see record'} · {', '.join(nets) or '-'}" for name, mark, nets, _ in rows]
+    text = "\\n".join(line.replace("\\", "\\\\").replace('"', '\\"') for line in lines)
+    item = (f'\t(text "{text}"\n\t\t(exclude_from_sim no)\n\t\t(at {x:g} {y:g} 0)\n\t\t(effects\n\t\t\t(font\n\t\t\t\t(size {TEXT} {TEXT})\n'
+            f'\t\t\t)\n\t\t\t(justify left top)\n\t\t)\n\t\t(uuid "{uuid.uuid4()}")\n\t)\n')
+    end = raw.rstrip().rfind(")")
+    path.write_text(raw[:end].rstrip(" \t") + ("" if raw[:end].rstrip(" \t").endswith("\n") else "\n") + item + ")\n",
+                    encoding="utf-8", newline="\n")
+    return y + TEXT * 1.62 * len(lines)
