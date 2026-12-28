@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.87 — 2026-12-28
+
+- RF-08: shield cans. Type (frame with lid, clips or one piece), inside height, footprint with segmented pads and gaps for traces, lowest cavity resonance above the band, heat under the can, BOM and 3D model, first measurement without lid.
+
 ## v1.86 — 2026-12-28
 
 - RF layout: RF-03 (solder mask open over RF copper, ENIG or immersion silver), RF-04 (via stitching of the RF area and board edge), RF-06 (smooth arcs, radius at least 3× the width, on RF-B and RF-C), RF-08 (compartments: closed frames of exposed ground with a via row for the shield can or housing wall, identical channels), new RF-10 (printed RF structures: filter, divider, coupler, stub; simulated, drawn as exact copper, locked).

@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.86 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.87 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -415,7 +415,7 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 ![S-parameter example](docs/assets/sparam-example.svg)
 
-**`impedance` and `check-length` (controlled lines):** `Hardware/stackup.json` holds the manufacturer's real stack-up (every layer's thickness and Er) and the lines with their targets. `impedance` gives width and gap per layer (microstrip outside, stripline inside, coplanar with ground) as a first value to confirm with the manufacturer's calculator. `check-length` measures a KiCad board: pair and group length matching, delay, drawn width and gap against the record, and writes the line table. For RF lines marked `"bends": "arc"` it also finds 45°/90° corners and arcs tighter than 3× the width. RF rules also cover open solder mask over RF copper, printed filters and dividers, shielded compartments and via stitching (RF-03…RF-10).
+**`impedance` and `check-length` (controlled lines):** `Hardware/stackup.json` holds the manufacturer's real stack-up (every layer's thickness and Er) and the lines with their targets. `impedance` gives width and gap per layer (microstrip outside, stripline inside, coplanar with ground) as a first value to confirm with the manufacturer's calculator. `check-length` measures a KiCad board: pair and group length matching, delay, drawn width and gap against the record, and writes the line table. For RF lines marked `"bends": "arc"` it also finds 45°/90° corners and arcs tighter than 3× the width. RF rules also cover open solder mask over RF copper, printed filters and dividers, shielded compartments, shield cans and via stitching (RF-03…RF-10).
 
 **`check-silk` (optional helper, KiCad boards):** finds silkscreen text on pads, under parts, on other text, at the board edge, on bare copper or closer to another part, and gives a free position for each designator in your PCB-20 order. It only reads the `.kicad_pcb`. Text sizes are estimated, so DRC and a render stay the final check.
 
