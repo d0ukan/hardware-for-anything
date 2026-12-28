@@ -16,7 +16,8 @@ and C header from a netlist (SCH-17). check-silk finds unreadable silkscreen tex
 board and suggests a free position (LAY-30). sch-pdf makes one schematic PDF with the cover
 first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26).
 check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws ICs with their
-inner function (SCH-18). They never change design files.
+inner function (SCH-18). impedance gives trace width and gap from the manufacturer's stack-up
+(DIF-03/04); check-length measures length matching, widths and gaps on a KiCad board (DIF-11). They never change design files.
 
 When the project is a git repository, approvals and reviews also store the git
 commit they were recorded at. They always store SHA-256 hashes of the design
@@ -961,6 +962,18 @@ def build_parser():
     p.add_argument("--order", default="above,right,left,below", help="Position order from PCB-20")
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
+    p = sub.add_parser("impedance", parents=[common],
+                       help="Width and gap of the controlled lines from the manufacturer's stack-up (DIF-03, DIF-04, RF-03)")
+    p.add_argument("record", type=Path, nargs="?", default=Path("Hardware/stackup.json"), help="Stack-up record (default: Hardware/stackup.json)")
+    p.add_argument("--from-board", type=Path, help="Start the record from the stack-up in a KiCad board file")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing record")
+
+    p = sub.add_parser("check-length", parents=[common],
+                       help="Measure length matching, widths and gaps of the controlled lines on a KiCad board (LAY-28, DIF-11)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+    p.add_argument("--stackup", type=Path, help="Stack-up record (default: stackup.json beside the board)")
+    p.add_argument("--report", type=Path, help="Write the line table (DIF-11) to this Markdown file")
+
     p = sub.add_parser("check-sch", parents=[common], help="Readability check of KiCad schematic sheets (SCH-10, SCH-11, SCH-18)")
     p.add_argument("sheet", type=Path, help="Root .kicad_sch (sheets below it are checked too)")
     p.add_argument("--only", action="store_true", help="Check this sheet only")
@@ -1186,6 +1199,92 @@ def check_silk(args):
         print(f"SILK: {len(problems)} of {total} texts are hard to read. Apply the moves, then run again, DRC and look at a render.")
         return 1
     print(f"SILK OK: {total} texts. Still run DRC and look at a render (LAY-30).")
+    return 0
+
+
+def impedance_cmd(args):
+    """Stack-up record -> structure, width, gap and delay of each controlled line."""
+    impedance = _import("impedance")
+    try:
+        if args.from_board:
+            if args.record.exists() and not args.force:
+                raise InputError(f"Already there: {args.record}. Use --force to overwrite.")
+            tree = _import("pinmap")._sexpr(args.from_board.read_text(encoding="utf-8-sig"))
+            layers = impedance.from_board(tree[0] if tree else [])
+            if not layers:
+                raise ValueError(f"{args.from_board.name} has no stack-up (Board Setup > Physical Stackup). "
+                                 f"Copy {impedance.EXAMPLE.name} from Hardware-Library/drc-rules/ instead.")
+            args.record.parent.mkdir(parents=True, exist_ok=True)
+            args.record.write_text(json.dumps({"manufacturer": "", "stackup": "", "source": "", "checked": "",
+                                               "layers": layers, "lines": []}, indent=2) + "\n", encoding="utf-8")
+            print(f"WROTE: {args.record}")
+            print("Next: fill manufacturer, stackup, source and checked, compare every thickness and Er with the "
+                  "manufacturer's data, add the lines, then run impedance again (DIF-03).")
+            return 0
+        data = impedance.load(args.record)
+        problems = impedance.validate(data)
+        if problems:
+            return _print_problems("STACK-UP", problems)
+        rows = impedance.plan(data)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    print(f"Stack-up: {data['manufacturer']} · {data['stackup']} · checked {data['checked']}")
+    bad = 0
+    for name, layer, structure, width, gap, z, target, tol, delay, confirmed, note in rows:
+        shape = "no geometry" if not width else f"width {width:.3f} mm" + (f", gap {gap:.3f} mm" if gap else "")
+        value = "" if not z else f" -> {z:.1f} ohm" + (f" (target {target:g} ±{tol:g} %)" if target else "") + f", {delay:.2f} ps/mm"
+        print(f"  {name} · {layer} · {structure}: {shape}{value} · "
+              f"{'confirmed by the manufacturer' if confirmed else 'formula only'}" + (f" · {note}" if note else ""))
+        bad += bool(note)
+    if not rows:
+        print('  No lines yet: add them under "lines" (name, type, z, nets).')
+    open_rows = sum(1 for row in rows if not row[9])
+    if bad:
+        print(f"IMPEDANCE: {bad} lines do not reach their target. Change the layer, the gap or the stack-up.")
+        return 1
+    if open_rows:
+        print(f"IMPEDANCE: {open_rows} lines are formula values (about 6 % off, solder mask not counted). Confirm each with the "
+              'manufacturer\'s calculator, write the result under "use" with "from", then route (DIF-06).')
+    else:
+        print("IMPEDANCE OK: every line carries the manufacturer's geometry. Set it in the net classes (DIF-04).")
+    return 0
+
+
+def check_length(args):
+    """Measured lengths, widths and gaps of the controlled lines (LAY-28, DIF-05, DIF-11)."""
+    lengthcheck, impedance = _import("lengthcheck"), _import("impedance")
+    record_path = args.stackup or args.board.parent / "stackup.json"
+    try:
+        record = None
+        if args.stackup or record_path.is_file():
+            record = impedance.load(record_path)
+            problems = impedance.validate(record)
+            if problems:
+                return _print_problems("STACK-UP", problems)
+        rows, problems, notes = lengthcheck.check(args.board, record)
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(lengthcheck.table(rows), encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for row in rows:
+        skew = "" if row["skew"] is None else f", difference {row['skew']:.3f} mm" + \
+            (f" (limit {row['limit']:g})" if row["limit"] is not None else " (no limit given)")
+        delay = "" if row["delay"] is None else f", {row['delay']:.0f} ps"
+        print(f"  {row['name']} [{row['line']}]: {row['length']:.2f} mm{delay}{skew}, {row['vias']} vias · {row['shape']}")
+    for where, what, fix in problems:
+        print(f"{where}: {what} -> {fix}")
+    if args.report:
+        print(f"WROTE: {args.report}")
+    if problems:
+        print(f"LENGTH: {len(problems)} problems in {len(rows)} lines. Fix them, then run again and DRC.")
+        return 1
+    if not rows:
+        print("LENGTH: no pair and no line of the record found on this board.")
+        return 0
+    print(f"LENGTH OK: {len(rows)} lines. Reference plane, stubs and return vias are not checked here (DIF-10, LAY-17).")
     return 0
 
 
@@ -1450,6 +1549,10 @@ def main(argv=None):
             return check_silk(args)
         if cmd == "check-sch":
             return check_sch(args)
+        if cmd == "impedance":
+            return impedance_cmd(args)
+        if cmd == "check-length":
+            return check_length(args)
         if cmd == "make-symbol":
             return make_symbol(args)
         if cmd == "pinmap":

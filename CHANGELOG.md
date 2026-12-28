@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.84 — 2026-12-28
+
+- DIF-03, DIF-04, DIF-11, LAY-28: controlled lines are calculated and measured, not estimated. `Hardware/stackup.json` records the manufacturer's stack-up (every layer's thickness and Er) and the lines. New `projectctl.py impedance` gives width, gap and delay per layer (microstrip, stripline, coplanar with ground; formulas within about 6 % of a 2D field solve in 22 compared cases). New `projectctl.py check-length` measures a KiCad board: pair and group matching, delay, drawn width and gap against the record, stack-up in the board file against the record, and writes the DIF-11 table. `scripts/impedance.py`, `scripts/lengthcheck.py`, example record.
+
 ## v1.83 — 2026-12-28
 
 - INT-26, SCH-15: optional control diagrams in the block diagram style, only when the board needs them. New `projectctl.py control-diagram` draws control loops (setpoint, controller, actuator, plant, sensor feedback), a flow chart (decisions, side branches, back arrows) and an RF signal chain (antenna, switch, amplifier, filter, mixer, LO) from one short JSON file as SVG, PNG and KiCad sheets. `scripts/controldiagram.py`, example input and pictures.

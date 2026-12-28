@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.83 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.84 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -362,6 +362,8 @@ python scripts/projectctl.py make-symbol Hardware/symbols.json --out Hardware/fu
 python scripts/projectctl.py check-sch Hardware/board.kicad_sch
 python scripts/projectctl.py sch-pdf Hardware/board.kicad_sch
 python scripts/projectctl.py check-silk Hardware/board.kicad_pcb
+python scripts/projectctl.py impedance Hardware/stackup.json
+python scripts/projectctl.py check-length Hardware/board.kicad_pcb --stackup Hardware/stackup.json
 python scripts/projectctl.py check-release
 python -m unittest discover -s tests -v
 python scripts/check_repo.py
@@ -405,6 +407,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`autoroute` (isteğe bağlı yardımcı, her EDA aracı):** senin (veya MCP sunucusunun) çıkardığı Specctra `.dsn` üzerinde Freerouting'i arayüzsüz çalıştırır ve geri alınacak `.ses` dosyasını yazar; kaç net'in çizildiğini ve via sayısını raporlar. Freerouting'i her zaman çevrimdışı çalıştırır (kullanım verisi gönderilmez). Freerouting JAR ve onun Java'sı gerekir (2.4+ için Java 25, eskiler için Java 21; komut bunu JAR'dan okur) (`--jar`, `FREEROUTING_JAR` veya `~/.kicad-mcp/freerouting.jar`); hiçbir şey indirmez, eksik olanı açıklar. Sadece kötü kısmı yeniden çizmek için: o parçaları sil, kalanını kilitle, DSN'i tekrar çıkar ve yeniden çalıştır.
 
 **`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan.
+
+**`impedance` ve `check-length` (kontrollü hatlar):** `Hardware/stackup.json` üreticinin gerçek katman yapısını (her katmanın kalınlığı ve Er değeri) ve hedefleriyle hatları tutar. `impedance` katman katman genişlik ve aralık verir (dışta microstrip, içte stripline, topraklı eş düzlemli); bu ilk değerdir, üreticinin hesaplayıcısıyla doğrulanır. `check-length` KiCad kartını ölçer: çift ve grup uzunluk eşleme, gecikme, çizilen genişlik ve aralığın kayıtla uyumu; hat tablosunu yazar.
 
 **`check-silk` (isteğe bağlı yardımcı, KiCad kartları):** pad'e binen, parça altında kalan, başka yazıya binen, kart kenarına veya açık bakıra gelen ya da başka parçaya daha yakın duran yazıları bulur; her designator için PCB-20 sırasına göre boş bir yer önerir. `.kicad_pcb` dosyasını sadece okur. Yazı boyutu tahminidir; son kontrol yine DRC ve render'dır.
 

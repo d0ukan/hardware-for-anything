@@ -1,0 +1,21 @@
+{
+  "manufacturer": "Example values - replace with your manufacturer",
+  "stackup": "4 layers, 1.6 mm, 7628 prepreg",
+  "source": "Manufacturer's stack-up page or order confirmation",
+  "checked": "2026-12-28",
+  "layers": [
+    {"copper": "F.Cu", "t": 0.035},
+    {"dielectric": "prepreg 7628", "t": 0.2104, "er": 4.4},
+    {"copper": "In1.Cu", "t": 0.0152},
+    {"dielectric": "core", "t": 1.065, "er": 4.6},
+    {"copper": "In2.Cu", "t": 0.0152},
+    {"dielectric": "prepreg 7628", "t": 0.2104, "er": 4.4},
+    {"copper": "B.Cu", "t": 0.035}
+  ],
+  "lines": [
+    {"name": "USB", "type": "diff", "z": 90, "tol": 10, "nets": ["USB_D*"], "skew": 0.15, "layers": ["F.Cu"]},
+    {"name": "RF 50", "type": "gcpw", "z": 50, "tol": 10, "nets": ["RF_*"], "gap": 0.25, "layers": ["F.Cu"]},
+    {"name": "Clock", "type": "single", "z": 50, "tol": 10, "nets": ["CLK*"], "match": 1.0,
+     "use": {"F.Cu": {"w": 0.35}}, "from": "Manufacturer's calculator, 2026-12-28"}
+  ]
+}
