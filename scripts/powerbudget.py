@@ -134,6 +134,36 @@ def budget(data):
     return rows, problems
 
 
+def bring_up(data, rows, probes=None, title=""):
+    """First power-up steps with expected values from the power tree (VER-09); probes: {net: where to measure}."""
+    source, probes = data["input"], probes or {}
+    where = lambda net: probes.get(net) or probes.get(net.lstrip("+")) or "test point or pin of this net"
+    rails = {r["name"]: r for r in data.get("rails") or []}
+    rows = [r for r in rows if r[0] in rails]
+    first = sum(r[6] for r in rows if rails[r[0]]["from"] == source["name"]) + sum(x["a"] for x in data["loads"] if x["rail"] == source["name"])
+    limit = max(0.05, round(first * 1.5, 2))
+    steps = [("Look at the board: bridges, turned or missing parts, polarity", "whole board", "no fault")]
+    steps += [(f"Power off: resistance {name} to GND", where(name), "not a short (well above 10 Ω)")
+              for name in [source["name"]] + [r[0] for r in rows]]
+    steps.append((f"Supply set to {source['v']:g} V, current limit {limit:g} A, then power on", where(source["name"]),
+                  f"about {first:.3f} A or less; at the limit: power off"))
+    for row in rows:
+        rail = rails[row[0]]
+        tol = rail.get("tol", 5)
+        steps.append((f"Voltage of {row[0]} (made by {row[9] or rail['type']})", where(row[0]),
+                      f"{row[1] * (1 - tol / 100):.3g} … {row[1] * (1 + tol / 100):.3g} V"))
+    warm = [f"{r[9] or r[0]} about {r[7]:.2f} W" + (f", {r[8]:.0f} °C inside" if r[8] is not None else "") for r in rows if r[7] >= 0.1]
+    steps.append(("After 5 minutes: hot parts (finger near it, or thermal camera)", ", ".join(warm) or "regulators", "warm at most; nothing too hot to touch"))
+    steps += [("Reset and clock (crystal or oscillator)", "", "running"), ("Programming / debug connection, if any", "", "connects"),
+              ("Interface and function tests (INT-24 acceptance criteria)", "", "passed"),
+              ("Write the measured values into REVIEW_LOG.md", "", "recorded")]
+    lines = [f"# {title} Bring-up plan (VER-09)".replace("#  ", "# "), "",
+             "Go in order. Write what you measured; a step not done stays \"not verified\". Out of limits: power off first.", "",
+             "| # | Step | Where | Expected | Measured |", "| --: | :-- | :-- | :-- | :-- |"]
+    lines += [f"| {i} | {step} | {place} | {expect} | |" for i, (step, place, expect) in enumerate(steps, 1)]
+    return "\n".join(lines) + "\n"
+
+
 def table(rows):
     """The power tree as a Markdown table (SCH-03)."""
     def cell(value, digits=3, unit=""):

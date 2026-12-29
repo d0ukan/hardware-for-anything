@@ -270,7 +270,26 @@ def _parts(tree, names):
     return found
 
 
-def check_place(path, limit=None, need=()):
+def probe_points(path):
+    """{net name without sheet path: test point, or a through-hole pin} for the bring-up plan."""
+    tree = _tree(path)
+    found = {}
+    for ref, name, pads in _parts(tree, {n[1]: n[2] for n in _items(tree, "net") if len(n) > 2}):
+        probe = bool(re.match(r"TP\d", ref)) or "testpoint" in name.lower().replace("_", "")
+        for pad, _, net, through in pads:
+            short = net.rsplit("/", 1)[-1]
+            if short and (probe or through) and (probe or short not in found):
+                found[short] = ref if probe else f"{ref}.{pad}"
+    return found
+
+
+def _to_segment(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = 0.0 if not (dx or dy) else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+
+
+def check_place(path, limit=None, need=(), edge=None):
     """Decoupling distance (LAY-25), test point coverage (LAY-06), 3D models (LAY-34): (rows, problems, notes)."""
     tree = _tree(path)
     limit = limit or DECAP
@@ -312,6 +331,22 @@ def check_place(path, limit=None, need=()):
         bare_parts.sort()
         problems.append((", ".join(bare_parts[:12]) + (f" and {len(bare_parts) - 12} more" if len(bare_parts) > 12 else ""),
                          "no 3D model", "add the checked model before the placement is shown (LAY-34, LAY-35)"))
+    if edge:
+        outline = [(a, b) for n in tree if isinstance(n, list) and str(n[0]).startswith("gr_") and n[0] != "gr_circle"
+                   and any(v == "Edge.Cuts" for k in ("layer", "layers") for x in _items(n, k) for v in x[1:])
+                   for pts in [_outline(n)] for a, b in zip(pts, pts[1:])]
+        close, meant = [], []
+        for ref, name, pads in parts:
+            gap = min((_to_segment(at, a, b) for _, at, _, _ in pads for a, b in outline), default=None)
+            if gap is not None and gap < edge and not FIDUCIAL.match(ref) and not NO_BODY.search(name.replace("_", "")):
+                (meant if re.match(r"(J|P|CN|X|USB|ANT|SW|BT)\d", ref) else close).append((gap, ref))
+        if close:
+            close.sort()
+            problems.append((", ".join(f"{ref} ({gap:.1f} mm)" for gap, ref in close[:12]) + (f" and {len(close) - 12} more" if len(close) > 12 else ""),
+                             f"pad closer than {edge:g} mm to the board edge", "move it in, or use edge rails / a panel and record it (PCB-24, LAY-13)"))
+        if meant:
+            notes.append(f"At the edge on purpose (connector, switch, antenna)? {', '.join(ref for _, ref in sorted(meant)[:12])}. "
+                         "Check them against the panel rails and V-cut (PCB-24).")
     probes, reach = defaultdict(list), set()
     for ref, name, pads in parts:
         for _, _, net, through in pads:

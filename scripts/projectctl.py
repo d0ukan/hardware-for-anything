@@ -18,6 +18,8 @@ first (SCH-15). block-diagram draws the block diagram in the fixed style (INT-26
 check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws ICs with their
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
 check-current, check-netlist and cost check power traces, schematic against board and parts cost.
+derating and tolerance check part stress and worst-case corners (VER-07); diff lists what changed between two
+revisions; bring-up writes the first power-up plan (VER-09); stop and audit record and list the user stops (AI-02).
 impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths, gaps, the plane under the line and return vias on a KiCad board (DIF-11).
 check-place measures decoupling distance and test point coverage; power-budget adds up the power tree; gerber-preview
@@ -1084,11 +1086,29 @@ def build_parser():
     p.add_argument("record", type=Path, nargs="?", help="Power tree record (default: Hardware/power-tree.json)")
     p.add_argument("--report", type=Path, help="Write the power tree table to this Markdown file")
 
+    for name, text in (("derating", "Part stress against the derating limits from Hardware/derating.json (VER-07)"),
+                       ("tolerance", "Worst-case corners of dividers, filters and thresholds from Hardware/tolerance.json (VER-07)")):
+        p = sub.add_parser(name, parents=[common], help=text)
+        p.add_argument("record", type=Path, nargs="?", help=f"Record (default: Hardware/{name}.json)")
+        p.add_argument("--report", type=Path, help="Write the table to this Markdown file")
+
+    p = sub.add_parser("bring-up", parents=[common], help="Write the first power-up plan with expected values from the power tree (VER-09)")
+    p.add_argument("record", type=Path, nargs="?", help="Power tree record (default: Hardware/power-tree.json)")
+    p.add_argument("--board", type=Path, help="KiCad board: names the test point or pin of every rail; it is only read")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing plan")
+
+    p = sub.add_parser("diff", parents=[common], help="What changed between two netlists, two BOM CSVs or two KiCad boards (REV-08, LAY-33)")
+    p.add_argument("old", type=Path)
+    p.add_argument("new", type=Path)
+    p.add_argument("--report", type=Path, help="Write the change table to this Markdown file")
+
     p = sub.add_parser("check-place", parents=[common],
                        help="Decoupling capacitor distance, test point coverage and missing 3D models of a KiCad board (LAY-25, LAY-06, LAY-34)")
     p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
     p.add_argument("--max", type=float, help="Longest way from a supply pin to its capacitor in mm (default 5)")
     p.add_argument("--need", action="append", default=[], help="Net that is a supply or needs a test point too (repeatable, * allowed)")
+    p.add_argument("--edge", type=float, help="Smallest distance from a pad to the board edge in mm (PCB-24: 3 without rails, 1 with rails or a panel)")
 
     p = sub.add_parser("check-netlist", parents=[common],
                        help="Does the KiCad board connect the same pins as the schematic netlist (LAY-29)")
@@ -1481,11 +1501,83 @@ def power_budget(args):
     return 0
 
 
+def calc_cmd(args, cmd):
+    """Derating or tolerance table from its record (VER-07)."""
+    designcalc = _import("designcalc")
+    path = args.record or default_repo_root(args.state) / "Hardware" / f"{cmd}.json"
+    try:
+        data = designcalc.load(path, f"{cmd}.example.json")
+        rows, problems = getattr(designcalc, cmd)(data)
+        text = getattr(designcalc, f"{cmd}_table")(rows)
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(text, encoding="utf-8")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise InputError(str(exc)) from exc
+    print(text, end="")
+    for where, what, fix in problems:
+        print(f"{where}: {what} -> {fix}")
+    if args.report:
+        print(f"WROTE: {args.report}")
+    label = cmd.upper()
+    if problems:
+        print(f"{label}: {len(problems)} problems. Fix the design or the record, then run again.")
+        return 1
+    print(f"{label} OK: {len(rows)} rows inside their limits. The result is as good as the values in the record.")
+    return 0
+
+
+def bring_up(args, state):
+    """Bring-up plan from the power tree (VER-09)."""
+    powerbudget = _import("powerbudget")
+    path = args.record or default_repo_root(args.state) / "Hardware" / "power-tree.json"
+    prefix = output_name(state)
+    out = (args.out or default_repo_root(args.state) / "Review" / state["design_revision"]) / f"{prefix}_BringUp.md"
+    if out.exists() and not args.force:
+        raise InputError(f"{out} exists; use --force to overwrite it (measured values in it would be lost).")
+    try:
+        data = powerbudget.load(path)
+        errors = powerbudget.validate(data)
+        if errors:
+            return _print_problems("POWER TREE", errors)
+        rows, problems = powerbudget.budget(data)
+        probes = _import("boardcheck").probe_points(args.board) if args.board else None
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(powerbudget.bring_up(data, rows, probes, prefix), encoding="utf-8")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise InputError(str(exc)) from exc
+    print(f"WROTE: {out} ({len(rows)} rails" + (", measuring points from the board" if probes else "") + ").")
+    if problems:
+        print(f"NOTE: the power tree has {len(problems)} open problems; run power-budget first.")
+    return 0
+
+
+def diff_cmd(args):
+    """Changes between two revisions of a netlist, BOM or board (REV-08, LAY-33)."""
+    revdiff = _import("revdiff")
+    try:
+        kind, rows = revdiff.diff(args.old, args.new)
+        text = revdiff.table(kind, args.old, args.new, rows)
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(text, encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for change, item, detail in rows[:60]:
+        print(f"{change}: {item}" + (f" ({detail})" if detail else ""))
+    if len(rows) > 60:
+        print(f"... and {len(rows) - 60} more" + ("." if args.report else "; use --report for the whole table."))
+    if args.report:
+        print(f"WROTE: {args.report}")
+    print(f"DIFF ({kind}): {len(rows)} changes." if rows else f"DIFF ({kind}): no change.")
+    return 0
+
+
 def check_place(args):
     """Decoupling distance and test point coverage (LAY-25, LAY-06)."""
     boardcheck = _import("boardcheck")
     try:
-        rows, problems, notes = boardcheck.check_place(args.board, args.max, args.need)
+        rows, problems, notes = boardcheck.check_place(args.board, args.max, args.need, args.edge)
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
     for note in notes:
@@ -2037,6 +2129,12 @@ def main(argv=None):
             return check_current(args)
         if cmd == "gerber-preview":
             return gerber_preview(args, state)
+        if cmd in ("derating", "tolerance"):
+            return calc_cmd(args, cmd)
+        if cmd == "bring-up":
+            return bring_up(args, state)
+        if cmd == "diff":
+            return diff_cmd(args)
         if cmd == "power-budget":
             return power_budget(args)
         if cmd == "check-place":

@@ -1,0 +1,13 @@
+{
+  "profile": "standard",
+  "parts": [
+    {"ref": "C1", "kind": "ceramic-voltage", "rated": 25, "applied": 12},
+    {"ref": "C4", "kind": "ceramic-voltage", "rated": 10, "applied": 5},
+    {"ref": "C7", "kind": "electrolytic-voltage", "rated": 25, "applied": 12},
+    {"ref": "R5", "kind": "resistor-power", "rated": 0.1, "applied": 0.03},
+    {"ref": "L1", "kind": "inductor-current", "rated": 2.2, "applied": 1.1},
+    {"ref": "D1", "kind": "diode-voltage", "rated": 40, "applied": 12},
+    {"ref": "D1", "kind": "diode-current", "rated": 2, "applied": 1.0},
+    {"ref": "F1", "kind": "fuse-current", "rated": 1.5, "applied": 1.0}
+  ]
+}

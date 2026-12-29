@@ -99,6 +99,17 @@ class BoardCheckTests(unittest.TestCase):
         self.assertIn("NAME=AMPS", self.run_cmd("check-current", str(path), "--net", "+5V")[1])
         self.assertIn("Give the currents", self.run_cmd("check-current", str(path))[1])
 
+    def test_parts_too_close_to_the_board_edge(self):
+        edge = '(gr_rect (start 0 0) (end 40 30) (stroke (width 0.1)) (layer "Edge.Cuts"))'
+        near = footprint("R1", ("1", "A"), ("2", "B")).replace("(at 0 0) (property", "(at 1.5 15) (property")
+        plug = footprint("J1", ("1", "A"), ("2", "GND")).replace("(at 0 0) (property", "(at 20 1) (property")
+        inside = footprint("R2", ("1", "A"), ("2", "B")).replace("(at 0 0) (property", "(at 20 15) (property")
+        board = self.board(edge, near, plug, inside)
+        _, problems, notes = boardcheck.check_place(board, edge=3)
+        self.assertIn(("R1 (1.5 mm)", "pad closer than 3 mm to the board edge"), [(w, t) for w, t, _ in problems])
+        self.assertIn("At the edge on purpose (connector, switch, antenna)? J1.", " ".join(notes))
+        self.assertNotIn("board edge", " ".join(t for _, t, _ in boardcheck.check_place(board)[1]))
+
     def test_chassis_ring_needs_its_stitching_vias(self):
         ring = '(gr_rect (start 0 0) (end 40 30) (stroke (width 1.5)) (layer "F.Mask"))'
         via = lambda x, y, net="GND": f'(via (at {x} {y}) (size 1.2) (drill 0.8) (layers "F.Cu" "B.Cu") (net "{net}"))'

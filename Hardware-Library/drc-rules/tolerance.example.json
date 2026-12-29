@@ -1,0 +1,10 @@
+{
+  "circuits": [
+    {"name": "+3V3 feedback divider", "unit": "V", "formula": "vref * (1 + rt / rb)",
+     "values": {"vref": [0.8, 1.5], "rt": [31600, 1], "rb": [10000, 1]}, "min": 3.2, "max": 3.45},
+    {"name": "Input filter corner", "unit": "Hz", "formula": "1 / (2 * pi * r * c)",
+     "values": {"r": [10000, 1], "c": [1e-7, 10]}, "min": 130, "max": 190},
+    {"name": "Current limit", "unit": "A", "formula": "vsense / rs",
+     "values": {"vsense": [0.05, 5], "rs": [0.047, 1]}, "min": 0.95}
+  ]
+}

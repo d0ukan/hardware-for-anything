@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.00 — 2026-12-30
+
+- New `derating` (VER-07): rating against stress of each part from `Hardware/derating.json`, limits by part kind and profile.
+- New `tolerance` (VER-07): worst corners of a formula with the tolerance of each value from `Hardware/tolerance.json`.
+- New `diff` (REV-08, LAY-33): changes between two netlists, two BOM CSVs or two KiCad boards.
+- New `bring-up` (VER-09): first power-up plan from the power tree, with measuring points from the board.
+- `check-place --edge <mm>` (PCB-24): parts closer to the board edge than the limit; connectors are listed as a note.
+- Examples: `derating.example.json`, `tolerance.example.json` in `Hardware-Library/drc-rules/`.
+
 ## v1.99 — 2026-12-30
 
 - User stops are enforced by the tool: `projectctl.py stop <block-diagram|schematic|placement|pcb> OK|SKIPPED --evidence "…"`; the schematic review, G0.5, the PCB review and G1 are refused without their stops; `next` and `status` show them. New projects have them on; a project without `stops` in its state works as before.

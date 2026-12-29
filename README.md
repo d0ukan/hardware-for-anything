@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.99 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.00 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -371,7 +371,11 @@ python scripts/projectctl.py sim-plot Simulation/buck/startup.txt --unit V --lim
 python scripts/projectctl.py check-current Hardware/board.kicad_pcb --net "+5V=2.5" --net "VIN=3"
 python scripts/projectctl.py check-netlist Hardware/board.net Hardware/board.kicad_pcb
 python scripts/projectctl.py cost Hardware/bom.csv --qty 1,10,100
-python scripts/projectctl.py check-place Hardware/board.kicad_pcb
+python scripts/projectctl.py check-place Hardware/board.kicad_pcb --edge 3
+python scripts/projectctl.py derating
+python scripts/projectctl.py tolerance
+python scripts/projectctl.py bring-up --board Hardware/board.kicad_pcb
+python scripts/projectctl.py diff old.net new.net
 python scripts/projectctl.py power-budget Hardware/power-tree.json
 python scripts/projectctl.py gerber-preview Review/R01/gerber
 python scripts/projectctl.py impedance Hardware/stackup.json
@@ -423,6 +427,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers. `--connectors` writes `<prefix>_Connectors.md`, the pin and net table of every connector for cables and mating parts.
 
 **`check-current`, `check-netlist`, `cost`:** `check-current` checks whether the power traces and vias of a KiCad board are wide enough for their currents (IPC-2221 formula). `check-netlist` compares the schematic netlist with the board pin by pin: missing parts, open pins, split nets, shorts; it also reports a chassis ring that is open somewhere (a corner or notch it does not follow; connector shell pads on the chassis net count as closed) or whose stitching vias are missing. `cost` adds up the parts cost per board for several build quantities from the BOM. `check-current` also judges each copper pour by its narrowest place between a pad and the body of the pour (a grid estimate).
+
+**`derating`, `tolerance`, `diff`, `bring-up`:** `derating` compares what each stressed part is rated for with what the circuit puts on it (`Hardware/derating.json`). `tolerance` works out dividers, filters and thresholds at their worst corners from a formula and the tolerance of each value (`Hardware/tolerance.json`). `diff <old> <new>` lists what changed between two netlists, two BOMs or two KiCad boards. `bring-up` writes the first power-up plan with expected voltages, current limit and measuring points from the power tree. `check-place --edge 3` lists parts too close to the board edge.
 
 **`check-place`, `power-budget`, `gerber-preview`:** `check-place` measures the way from every supply pin to its nearest capacitor, lists supply rails without a test point and parts without a 3D model, and counts fiducials (KiCad board). `power-budget` adds up `Hardware/power-tree.json` from the loads to the input: rail load, regulator margin, heat and junction temperature. `gerber-preview` draws the real Gerber and drill files of a folder, top and bottom, and names missing layers and layers outside the outline (any EDA tool).
 
