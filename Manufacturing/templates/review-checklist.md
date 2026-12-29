@@ -31,6 +31,14 @@ Short checklist; details are in the relevant `rules/` section. Write findings in
 - [ ] Free copper is tied to GND with vias, no floating islands (GND-05, GND-08)
 - [ ] A lab measures; none of this proves compliance (INT-08)
 
+## RF (only with an RF circuit, section 05)
+- [ ] Line, mask, finish and laminate as calculated; loss estimated (RF-03, DIF-04)
+- [ ] Via fence, stitched ground, layer change with GND vias and no stub (RF-04)
+- [ ] GND vias at the pads, PA heat path, bias feed and DC block (RF-05); arcs, tapers, plane cutout under wide pads (RF-06)
+- [ ] Connector launch, antenna from its reference design, keepout, pi network, ESD part in the match (RF-07)
+- [ ] Compartments and shield (RF-08); printed structures locked and simulated (RF-10)
+- [ ] S-parameters against limits, test connector or thru line; "calculated", "simulated" or "measured" is stated (RF-09)
+
 ## Manufacturing (rules/09)
 - [ ] File names match the prefix, each variant has its own BOM/PnP (REL-03)
 - [ ] `projectctl.py check-bom` clean; alternate parts checked (DFM-14); user-supplied parts DNP in BOM, not in PnP (DFM-16)

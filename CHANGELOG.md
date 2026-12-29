@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.94 — 2026-12-30
+
+- RF-03…RF-09 extended, no new rule: laminate and loss (RF-03), RF via transition and unstitched ground (RF-04), PA heat, bias feed and DC block (RF-05), plane cutout under wide pads (RF-06), printed and chip antennas, ESD on RF ports (RF-07), test connector and thru line (RF-09).
+- Review checklist: RF part.
+
 ## v1.93 — 2026-12-30
 
 - RF-10: printed inductors and capacitors are named (small values, from about 1 GHz, value/Q/self-resonance from simulation); phase and length meanders get a spacing and symmetry rule.
