@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.97 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.98 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -143,6 +143,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - **First test together** (VER-09): when the boards arrive the AI guides you step by step, what to measure and what to expect.
 - **Learns from mistakes** (VER-14): faults and corrections go to `Hardware-Library/catalog/lessons.csv`; the next project checks it first.
 - **A short summary before every approval** (MGR-18): done, decisions, risks, next; a block diagram and key parts list before the schematic, a board sketch before the PCB, cost and stock before the outputs.
+- **Schematic changes are checked again:** every change after the review is re-checked by a separate agent: one for a small change, two for a critical block, three for a structural change. Calculations and simulations of the touched block are run again; the old result counts as outdated (REV-08, VER-08).
 - **Routing review by depth:** one separate routing pass at Light; at Medium and High two independent agents go over the layout net by net (needless bends, detours, stubs, loops…); shared findings are fixed, disagreements are argued once and the Manager or you decide (REV-22).
 - **Clean output documents:** one standard look with the same title block on every page and your logo, name, signature or document number if you give them; you choose the language (default English); every PDF and drawing layer is rendered and checked for overlapping text (REL-05).
 - **Only parts you can buy:** no NRND / Last Time Buy / EOL / Obsolete parts without your OK; stock is checked, written into the BOM (`Lifecycle`, `Stock`, `Checked`) and re-checked before G1; `check-bom` warns on risky parts (DFM-17, REV-20).

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.98 — 2026-12-30
+
+- REV-08: every schematic change after its review is re-reviewed by a separate agent, one, two or three by the size of the change; `check-sch`, ERC, `power-budget` and `pinmap` run again where they apply.
+- VER-08: calculations and simulations of a changed block are outdated until they are run again with the same limits; untouched blocks are not repeated.
+
 ## v1.97 — 2026-12-30
 
 - GND-01: the chassis ring goes all the way round; openings only at an antenna keepout, an edge connector or an approved isolation gap, each recorded. `check-netlist` names every opening of 5 mm or more along the board edge (keepout areas are left out).

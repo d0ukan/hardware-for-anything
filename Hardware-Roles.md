@@ -4,7 +4,7 @@
 
 | Document | HW AI Agent Roles & Workflow |
 | :--- | :--- |
-| **Version** | v1.97 |
+| **Version** | v1.98 |
 | **Team structure** | 1 Hardware Manager + 1 Hardware Designer + 1 Hardware Reviewer (2 independent Reviewers at review depth High, INT-53) |
 | **AI / Model** | Provider- and client-independent |
 | **Shared design rules** | [Hardware-Rules.md](Hardware-Rules.md) |
@@ -78,7 +78,7 @@ Roles are not model or product names. Codex, Claude, Gemini, DeepSeek and other 
 - [ ] **REV-05** — Audit that both the project-specific rules and the `Hardware-Rules.md` items are applied.
 - [ ] **REV-06** — After Gerber/drill, BOM and PnP/CPL files are generated, check them independently. Verify layers, holes, board outline, component matching, positions, rotations, assembly side and that the files match the approved design revision. Check the document renders for overlapping text (REL-05).
 - [ ] **REV-07** — Record the issues found in a single numbered review report; for each finding give location, evidence, severity and the expected fix.
-- [ ] **REV-08** — After the Designer makes fixes, review the fixed areas and their effects again; run the required regression checks.
+- [ ] **REV-08** — After the Designer makes fixes, review the fixed areas and their effects again; run the required regression checks. **Every schematic change after its review** (fix, LAY-33, user request) gets a re-review of the changed area by a separate agent with clean context, sized by the change, not by habit: **1 reviewer** for a value or a single part; **2 independent reviewers** when it touches a critical block (power, protection, clock, RF, high-speed, analog front end, safety) or the review depth is Medium; **3** for a structural change (new block, other main IC, changed rail or interface) or at depth High. With two or three, compare as in REV-22. Rerun `check-sch`, ERC and, where they apply, `power-budget` and `pinmap`; calculations and simulations of a touched block are redone (VER-08).
 - [ ] **REV-09** — Do not mark an item you could not verify as passed. If there are critical gaps, report the review result as BLOCKED or REWORK.
 - [ ] **REV-10** — Where applicable, review that each board and the board-to-board connections, external connectors/mating parts, ready-made modules, diagnostic indicators and the complete CAD assembly match the approved requirements. Record multi-PCB findings with the board ID and the shared design revision; a system review PASS is given only when all in-scope checks are complete.
 - [ ] **REV-11** — If there are RF/high-speed requirements, review the related HS/DIF/RF checks and the real analysis evidence. In the Aerospace profile also check the section 08 AVI items. When using an EDA tool or MCP connection, do not mark checks that did not actually run as PASS.

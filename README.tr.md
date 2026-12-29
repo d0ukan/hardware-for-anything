@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.97 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.98 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -143,6 +143,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - **İlk test birlikte** (VER-09): kart gelince AI adım adım yönlendirir; neyi ölçeceğini ve kaç çıkması gerektiğini söyler.
 - **Hatalardan ders alır** (VER-14): arızalar ve düzeltmeler `Hardware-Library/catalog/lessons.csv` dosyasına yazılır; sonraki projede önce ona bakılır.
 - **Her onaydan önce kısa özet** (MGR-18): yapılan, kararlar, riskler, sırada ne var; şematikten önce blok diyagram ve ana parça listesi, PCB'den önce kart taslağı, çıktılardan önce maliyet ve stok.
+- **Şematik değişikliği yeniden kontrol edilir:** incelemeden sonraki her değişikliğe ayrı bir ajan yeniden bakar: küçük değişiklikte bir, kritik blokta iki, yapısal değişiklikte üç ajan. Dokunulan bloğun hesabı ve simülasyonu yeniden koşar; eski sonuç geçersiz sayılır (REV-08, VER-08).
 - **Routing kontrolü yoğunluğa göre:** Light'ta tek ayrı routing turu; Medium ve High'da iki bağımsız ajan layout'u net net inceler (gereksiz köşe, dolaşma, stub, döngü…); ortak bulgular düzeltilir, farklı görüşler bir kez tartışılır, sonra Manager veya sen karar verirsin (REV-22).
 - **Temiz üretim dokümanları:** her sayfada aynı antetle tek bir standart görünüm; verirsen logon, firma adın, imzan veya doküman numaran eklenir; dili sen seçersin (varsayılan İngilizce); her PDF ve çizim katmanı render edilip üst üste binen yazı için kontrol edilir (REL-05).
 - **Sadece alınabilir parçalar:** NRND / Son Alım / EOL / Obsolete parçalar senin onayın olmadan kullanılmaz; stok kontrol edilir, BOM'a yazılır (`Lifecycle`, `Stock`, `Checked`) ve G1'den önce tekrar kontrol edilir; `check-bom` riskli parçada uyarı verir (DFM-17, REV-20).
