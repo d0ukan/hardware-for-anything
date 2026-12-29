@@ -1447,7 +1447,7 @@ def check_netlist(args):
         print(f"NETLIST: {len(problems)} differences between schematic and board. Fix them, then run again.")
         return 1
     if ring:
-        print(f"NETLIST OK ({parts} parts, {pins} pins, {nets} nets match), but the ring is not stitched.")
+        print(f"NETLIST OK ({parts} parts, {pins} pins, {nets} nets match), but the ring is open or not stitched.")
         return 1
     print(f"NETLIST OK: {parts} parts, {pins} pins, {nets} nets match. Unrouted connections are DRC's job (LAY-29).")
     return 0

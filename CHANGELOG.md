@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.97 — 2026-12-30
+
+- GND-01: the chassis ring goes all the way round; openings only at an antenna keepout, an edge connector or an approved isolation gap, each recorded. `check-netlist` names every opening of 5 mm or more along the board edge (keepout areas are left out).
+
 ## v1.96 — 2026-12-30
 
 - `check-netlist` also checks the chassis ring (GND-02): ring copper (chassis net, or long open solder mask shapes) with no stitching via within 6 mm is reported. GND-02, LAY-29 and the review checklist name it.

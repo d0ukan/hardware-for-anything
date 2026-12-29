@@ -113,7 +113,21 @@ class BoardCheckTests(unittest.TestCase):
         self.assertEqual(boardcheck.check_ring(self.board(track, *(via(x, 0, "CHASSIS_GND") for x in range(0, 31, 3)))), [])
         code, text = self.run_cmd("check-netlist", str(self.tmp / "sch.csv"), str(self.board(*PARTS, track)))
         self.assertEqual(code, 1)
-        self.assertIn("the ring is not stitched", text)
+        self.assertIn("the ring is open or not stitched", text)
+
+    def test_chassis_ring_goes_all_the_way_round(self):
+        edge = '(gr_rect (start 0 0) (end 40 30) (stroke (width 0.1)) (layer "Edge.Cuts"))'
+        via = lambda x, y: f'(via (at {x} {y}) (size 1.2) (drill 0.8) (layers "F.Cu" "B.Cu") (net "CHASSIS"))'
+        def ring(*corners):
+            lines = [f'(segment (start {a[0]} {a[1]}) (end {b[0]} {b[1]}) (width 1.5) (layer "F.Cu") (net "CHASSIS"))' for a, b in zip(corners, corners[1:])]
+            return lines + [via(a[0] + (b[0] - a[0]) * i / 14, a[1] + (b[1] - a[1]) * i / 14) for a, b in zip(corners, corners[1:]) for i in range(15)]
+        full = ring((1, 1), (39, 1), (39, 29), (1, 29), (1, 1))
+        self.assertEqual(boardcheck.check_ring(self.board(edge, *full)), [])
+        part = ring((1, 1), (20, 1)) + ring((39, 1), (39, 29), (1, 29), (1, 1))
+        found = boardcheck.check_ring(self.board(edge, *part))
+        self.assertEqual([(w, t) for w, t, _ in found], [("ring, top edge from 23.0, 0.0 to 35.0, 0.0", "open for about 13 mm")])
+        keepout = '(zone (net 0) (layer "F.Cu") (keepout (copperpour not_allowed)) (polygon (pts (xy 22 0) (xy 38 0) (xy 38 8) (xy 22 8))))'
+        self.assertEqual(boardcheck.check_ring(self.board(edge, keepout, *part)), [])
 
     def test_netlist_matches_or_names_the_difference(self):
         self.assertEqual(self.run_cmd("check-netlist", str(self.tmp / "sch.csv"), str(self.board(*PARTS)))[0], 0)
