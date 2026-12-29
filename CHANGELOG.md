@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.93 — 2026-12-30
+
+- RF-10: printed inductors and capacitors are named (small values, from about 1 GHz, value/Q/self-resonance from simulation); phase and length meanders get a spacing and symmetry rule.
+
 ## v1.92 — 2026-12-30
 
 - REV-22, LAY-35: after placement and before the user sees it, a separate agent takes one quick look at the placement for routability (ratsnest crossings, escape room, parts in the way of critical paths, block order, decoupling); clear findings are fixed, the rest are shown with the placement images.
