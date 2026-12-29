@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.98 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v1.99 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -114,6 +114,7 @@ Manager anlatım tercihi ve proje fikrinden (INT-55) sonra proje adı, proje kod
 - AI "Ne yapmak istiyorsun? Yoksa ben proje fikri önereyim mi?" diye sorar; fikir istersen önceki projelerine ve ilgi alanlarına göre 3–5 fikir sunar (INT-55). Senin seçmediğin bir projeye başlamaz.
 - Başta **boyut sınırı** (konnektörler dahil en fazla en × boy × yükseklik, ya da "mümkün olduğunca küçük" / "sınır yok", INT-19) ve **katman sayısı** sorulur: senin hedefin, ya da AI uygun en düşük sayıyı (2, 4, 6 …) seçip nedenini söyler (INT-20).
 - **Tasarımı sen de kontrol edebilirsin (isteğe bağlı):** şematik review'dan sonra AI "Şematik bitti, kontrol etmek ister misin?" diye sorar. Evet dersen şematiği PDF ve görsel olarak gösterir, EDA programında açıp bakmanı ister; hayır dersen devam eder. G1'den önce PCB için aynısı 3D görsellerle yapılır (SCH-08, LAY-32).
+- **AI seni atlayamaz:** kapıların arasındaki dört durak (blok diyagram, şematik kontrolü, yerleşim, PCB kontrolü) senin kendi sözünle kayda geçer; kayıt yoksa araç sonraki incelemeyi ve kapıyı reddeder. `AGENTS.md`'nin başında kısa bir "dur ve sor" listesi var, tercihlerin tek tabloda tutulur ve her aşamada okunur, `projectctl.py audit` eksik veya eskimiş her şeyi listeler (AI-02).
 - **Önce yerleşim, routing senin onayınla:** AI yerleşim ve routing'i tek seferde yapmaz. Yerleşim tercihini sorar, sadece parçaları yerleştirir; ayrı bir ajan routing kolay olsun diye yerleşime hızlıca bakar (çapraz bağlantılar, çıkış yeri, kritik yolun önündeki parçalar; REV-22), sonra üstten, alttan, yandan ve açılı 3D görselleri kısa bir özet ve kendi önerileriyle gösterir (ör. "güç yolu kısalsın diye J2'yi sol kenara al"). Bir parçanın 3D modeli eksikken yerleşim bitmiş sayılmaz. Routing ancak sen yerleşime okey dedikten sonra başlar (LAY-35).
 - **Daha hızlı ve az token'lı routing (karma):** yerleşim onayıyla birlikte AI routing yöntemini de sorar. Autorouter varsa varsayılan: kritik netleri (güç, switching, kristal, RF, diferansiyel çift) AI elle çizer ve kilitler, kalanını Freerouting (ücretsiz, yerel) veya EDA programının kendi router'ı çizer; sonra cleanup, DRC ve routing kontrolü hepsini denetler. Sorunlar görselle gösterilir ve AI "ben mi düzelteyim, sen mi?" diye sorar; sadece kötü kısım yeniden çizilir. Bulut router'lar sadece sen istersen (LAY-14, REV-22).
 - **Proje başında araç sürümleri kontrol edilir:** EDA programı, MCP sunucusu ve Freerouting son sürümle karşılaştırılır; güncelleme sadece senin onayınla (INT-54).
@@ -389,10 +390,12 @@ python scripts/projectctl.py set design_revision R01
 python scripts/projectctl.py set requirements_revision REQ-1
 python scripts/projectctl.py set review_depth Medium
 python scripts/projectctl.py approve G0 --revision REQ-1 --evidence "Kullanıcı onayı" --by "<isim>"
+python scripts/projectctl.py stop block-diagram OK --evidence "Kullanıcı: blok diyagram tamam"
 python scripts/projectctl.py review schematic PASS --revision R01 --evidence "REVIEW_LOG.md, R01 şematik"
 python scripts/projectctl.py set pcb_requirements_revision PCB-1
 python scripts/projectctl.py approve G0.5 --revision PCB-1 --evidence "Kullanıcı PCB onayı"
 python scripts/projectctl.py review pcb PASS --revision R01 --evidence "REVIEW_LOG.md, R01 PCB"
+python scripts/projectctl.py audit
 python scripts/projectctl.py approve G1 --revision R01 --evidence "Kullanıcı export onayı"
 python scripts/projectctl.py deliverables BOM PnP Gerber SCH ASSY FAB
 python scripts/projectctl.py manifest
@@ -419,7 +422,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan. `--connectors` her konnektörün pin ve net tablosunu `<prefix>_Connectors.md` olarak yazar (kablo ve karşı konnektör için).
 
-**`check-current`, `check-netlist`, `cost`:** `check-current` KiCad kartındaki güç hatlarının ve via'ların taşıdıkları akıma yetip yetmediğini kontrol eder (IPC-2221 formülü). `check-netlist` şematik netlist'ini kartla pin pin karşılaştırır: eksik parça, açık pin, bölünmüş net, kısa devre; şase halkası bir yerde açıksa veya dikiş via'ları eksikse onu da bildirir. `cost` BOM'dan birkaç üretim adedi için kart başına parça maliyetini toplar. `check-current` bakır dökümlerini de, pad ile dökümün gövdesi arasındaki en dar yerine göre değerlendirir (ızgara tahmini).
+**`check-current`, `check-netlist`, `cost`:** `check-current` KiCad kartındaki güç hatlarının ve via'ların taşıdıkları akıma yetip yetmediğini kontrol eder (IPC-2221 formülü). `check-netlist` şematik netlist'ini kartla pin pin karşılaştırır: eksik parça, açık pin, bölünmüş net, kısa devre; şase halkası bir yerde açıksa (dönmediği köşe veya girinti; şase netindeki konnektör gövde pad'leri kapalı sayılır) veya dikiş via'ları eksikse onu da bildirir. `cost` BOM'dan birkaç üretim adedi için kart başına parça maliyetini toplar. `check-current` bakır dökümlerini de, pad ile dökümün gövdesi arasındaki en dar yerine göre değerlendirir (ızgara tahmini).
 
 **`check-place`, `power-budget`, `gerber-preview`:** `check-place` her besleme pininden en yakın kondansatöre olan mesafeyi ölçer, test noktası olmayan besleme hatlarını ve 3D modeli olmayan parçaları listeler, fiducial'ları sayar (KiCad kartı). `power-budget` `Hardware/power-tree.json` dosyasını yüklerden girişe doğru toplar: hat yükü, regülatör payı, ısı ve jonksiyon sıcaklığı. `gerber-preview` bir klasördeki gerçek Gerber ve drill dosyalarını üstten ve alttan çizer, eksik katmanı ve kart sınırının dışına taşan katmanı söyler (her EDA aracı).
 

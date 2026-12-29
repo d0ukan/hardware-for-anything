@@ -53,6 +53,48 @@ class ProjectGateTests(unittest.TestCase):
         self.assertTrue(gate_errors(self.pending, layout=True))
         self.assertTrue(gate_errors(self.pending, release=True))
 
+    def test_user_stops_block_the_next_step_until_recorded(self):
+        import scripts.projectctl as ctl
+        state = self.approved()
+        self.assertEqual(ctl.stop_errors(state), [])  # a project without "stops" keeps working as before
+        state["stops"] = {}
+        self.assertEqual(len(gate_errors(state, layout=True)), 2)
+        self.assertEqual(len(gate_errors(state)), 4)
+        with self.assertRaises(ctl.StateError):
+            ctl.record_stop(state, "placement", "SKIPPED", None)
+        for name in ctl.STOPS:
+            ctl.record_stop(state, name, "SKIPPED" if name == "schematic" else "OK", "user: ok")
+        self.assertEqual(gate_errors(state), [])
+        state["design_revision"] = "R2"
+        self.assertIn("User stop 'placement' is not recorded for R2", " ".join(ctl.stop_errors(state)))
+        state["stops"]["extra"] = {"status": "OK", "revision": "R2", "evidence": "x"}
+        with self.assertRaises(ctl.StateError):
+            validate_state(state)
+
+    def test_next_step_names_the_stop_and_audit_lists_it(self):
+        import contextlib, io, json, tempfile
+        from pathlib import Path
+        import scripts.projectctl as ctl
+        state = self.approved()
+        state["stops"] = {}
+        for key in ("schematic", "pcb"):
+            state["reviews"][key] = {"status": "PENDING", "revision": None, "evidence": None}
+        state["review_depth"] = "Light"
+        self.assertIn("STOP and ask the user: show the block diagram", ctl.next_step(state, Path("_"))[1])
+        folder = Path(tempfile.mkdtemp())
+        path = folder / "workflow-state.json"
+        path.write_text(json.dumps(state), encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            refused = ctl.main(["review", "schematic", "PASS", "--revision", "R1", "--evidence", "x", "--state", str(path)])
+            ctl.main(["stop", "block-diagram", "OK", "--evidence", "user: ok", "--state", str(path)])
+            accepted = ctl.main(["review", "schematic", "PASS", "--revision", "R1", "--evidence", "x", "--state", str(path)])
+            code = ctl.main(["audit", "--state", str(path)])
+        self.assertEqual((refused, accepted, code), (2, 0, 1))
+        self.assertIn("the user comes first", out.getvalue())
+        self.assertIn("OK       stop block-diagram: OK: user: ok", out.getvalue())
+        self.assertIn("MISSING  stop placement", out.getvalue())
+
     def test_export_approved_but_release_pending(self):
         state = self.approved()
         self.assertEqual(gate_errors(state), [])

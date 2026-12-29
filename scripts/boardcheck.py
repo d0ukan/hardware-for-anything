@@ -34,7 +34,7 @@ SUPPLY = re.compile(r"^\+|^V(CC|DD|IN|BAT|BUS|SYS|REF|PP|IO)|^[AD]VDD|^\d+V\d*|\
 FIDUCIAL = re.compile(r"(FID|FD)\d", re.I)
 CHASSIS = re.compile(r"chassis|shield|earth|frame|(^|[/_])pe$", re.I)
 RING_PITCH, RING_MIN = 3.0, 20.0  # stitching via spacing (GND-02); shortest copper that counts as a ring
-RING_REACH, RING_GAP = 4.0, 5.0  # ring copper this close to the board edge closes it; shortest opening that is named
+RING_REACH, RING_SHELL, RING_GAP = 3.0, 5.0, 5.0  # ring copper / chassis pad this close to the board edge closes it; shortest opening named
 NO_BODY = re.compile(r"testpoint|fiducial|mountinghole|solderjumper|nettie|logo|symbol", re.I)  # footprints that need no 3D model
 RINGS = (0.2, 0.4, 0.6)  # mm outside a pad where the copper that joins it to the pour is counted
 
@@ -381,31 +381,39 @@ def check_ring(path):
     found = [(f"ring ({what}) at {far[0][0]:.1f}, {far[0][1]:.1f}",
               f"about {len(far)} of {len(samples)} mm have no stitching via within {limit:g} mm ({len(vias)} vias found)",
               f"add stitching vias every {RING_PITCH:g} mm along the ring (GND-02)")] if far else []
-    edge = [p for n in tree if isinstance(n, list) and str(n[0]).startswith("gr_") and n[0] != "gr_circle"
-            and "Edge.Cuts" in layers(n) for p in _outline(n)]
-    if not edge:
-        return found
-    x0, y0, x1, y1 = min(p[0] for p in edge), min(p[1] for p in edge), max(p[0] for p in edge), max(p[1] for p in edge)
+    edge = [_outline(n) for n in tree if isinstance(n, list) and str(n[0]).startswith("gr_") and n[0] != "gr_circle"
+            and "Edge.Cuts" in layers(n)]
     boxes = []  # keepout areas (antenna): no ring is expected there
     for zone in _items(tree, "zone"):
         pts = _outline(zone) if _items(zone, "keepout") else []
         if pts:
             boxes.append((min(p[0] for p in pts) - 2, min(p[1] for p in pts) - 2, max(p[0] for p in pts) + 2, max(p[1] for p in pts) + 2))
-    sides = (("top", x0, y0, x1, y0), ("right", x1, y0, x1, y1), ("bottom", x0, y1, x1, y1), ("left", x0, y0, x0, y1))
-    for side, ax, ay, bx, by in sides:
-        steps, run = max(1, int(math.dist((ax, ay), (bx, by)))), []
-        for i in range(steps + 2):
-            p = (ax + (bx - ax) * i / steps, ay + (by - ay) * i / steps)
-            closed = i > steps or any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for b in boxes) \
-                or any(math.dist(p, s) <= RING_REACH for s in samples)
-            if not closed:
-                run.append(p)
-                continue
-            if len(run) >= RING_GAP:
-                a, b = run[0], run[-1]
-                found.append((f"ring, {side} edge from {a[0]:.1f}, {a[1]:.1f} to {b[0]:.1f}, {b[1]:.1f}", f"open for about {len(run)} mm",
-                              "close the ring, or record why it is open there (antenna keepout, edge connector, approved isolation; GND-01)"))
-            run = []
+    # a connector shell or mounting pad on the chassis net carries the ring across its place
+    shell = [at for _, _, pads in _parts(tree, names) for _, at, net, _ in pads if CHASSIS.search(net.rsplit("/", 1)[-1])] if on_net else []
+    bare = []  # outline points with no ring copper near them, one per mm
+    for pts in edge:
+        for a, b in zip(pts, pts[1:]):
+            steps = max(1, int(math.dist(a, b)))
+            for i in range(steps + 1):
+                p = (a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps)
+                if not any(k[0] <= p[0] <= k[2] and k[1] <= p[1] <= k[3] for k in boxes) \
+                        and all(math.dist(p, s) > RING_REACH for s in samples) and all(math.dist(p, s) > RING_SHELL for s in shell):
+                    bare.append(p)
+    while bare:  # neighbouring points make one opening, whatever the order of the outline pieces
+        group, rest = [bare[0]], bare[1:]
+        grown = True
+        while grown:
+            near = [p for p in rest if any(math.dist(p, g) <= 1.5 for g in group[-40:])]
+            grown = bool(near)
+            group += near
+            rest = [p for p in rest if p not in near]
+        bare = rest
+        size = len(set((round(x), round(y)) for x, y in group))
+        if size >= RING_GAP:
+            xs, ys = [g[0] for g in group], [g[1] for g in group]
+            found.append((f"ring, board edge from {min(xs):.1f}, {min(ys):.1f} to {max(xs):.1f}, {max(ys):.1f}", f"open for about {size} mm",
+                          "take the ring round this corner or notch, join it to the connector shell pads there, "
+                          "or record why it is open (antenna keepout, approved isolation; GND-01)"))
     return found
 
 

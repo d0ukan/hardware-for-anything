@@ -38,5 +38,27 @@
     "revision": null,
     "evidence": null
   },
+  "stops": {
+    "block-diagram": {
+      "status": "PENDING",
+      "revision": null,
+      "evidence": null
+    },
+    "schematic": {
+      "status": "PENDING",
+      "revision": null,
+      "evidence": null
+    },
+    "placement": {
+      "status": "PENDING",
+      "revision": null,
+      "evidence": null
+    },
+    "pcb": {
+      "status": "PENDING",
+      "revision": null,
+      "evidence": null
+    }
+  },
   "blocking_issues": []
 }

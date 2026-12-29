@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.99 — 2026-12-30
+
+- User stops are enforced by the tool: `projectctl.py stop <block-diagram|schematic|placement|pcb> OK|SKIPPED --evidence "…"`; the schematic review, G0.5, the PCB review and G1 are refused without their stops; `next` and `status` show them. New projects have them on; a project without `stops` in its state works as before.
+- New `projectctl.py audit`: one list of every gate, review, stop and evidence file that is done, missing or outdated.
+- `AGENTS.md` starts with a six-line "stop and ask" list; `Project-README.md` has a "User preferences" table that is read at every stage; AI-02 asks for a five-line summary at every stop.
+- Chassis ring (GND-01): follows every corner and notch and joins the connector shell pads; `check-netlist` walks the real board outline and counts chassis pads as closing the ring.
+
 ## v1.98 — 2026-12-30
 
 - REV-08: every schematic change after its review is re-reviewed by a separate agent, one, two or three by the size of the change; `check-sch`, ERC, `power-budget` and `pinmap` run again where they apply.

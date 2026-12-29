@@ -125,7 +125,11 @@ class BoardCheckTests(unittest.TestCase):
         self.assertEqual(boardcheck.check_ring(self.board(edge, *full)), [])
         part = ring((1, 1), (20, 1)) + ring((39, 1), (39, 29), (1, 29), (1, 1))
         found = boardcheck.check_ring(self.board(edge, *part))
-        self.assertEqual([(w, t) for w, t, _ in found], [("ring, top edge from 23.0, 0.0 to 35.0, 0.0", "open for about 13 mm")])
+        self.assertEqual([(w, t) for w, t, _ in found], [("ring, board edge from 22.0, 0.0 to 36.0, 0.0", "open for about 15 mm")])
+        shell = footprint("J1", ("S1", "CHASSIS"), ("S2", "CHASSIS")).replace("(at 0 0) (property", "(at 26 1) (property").replace("(at 1 0)", "(at 6 0)")
+        self.assertEqual(boardcheck.check_ring(self.board(edge, shell, *part)), [])
+        corner = ring((6, 1), (39, 1), (39, 29), (1, 29), (1, 6))
+        self.assertIn("open for about 8 mm", boardcheck.check_ring(self.board(edge, *corner))[0][1])
         keepout = '(zone (net 0) (layer "F.Cu") (keepout (copperpour not_allowed)) (polygon (pts (xy 22 0) (xy 38 0) (xy 38 8) (xy 22 8))))'
         self.assertEqual(boardcheck.check_ring(self.board(edge, keepout, *part)), [])
 

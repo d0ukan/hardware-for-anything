@@ -53,6 +53,13 @@ Classify requirements as Mandatory / Preferred / Flexible / Unclear / N/A. Recor
 | Requirement ID | Requirement / target | Priority | Source / approval | Verification / acceptance criterion |
 | :--- | :--- | :--- | :--- | :--- |
 
+## User preferences
+
+Everything the user asked for or corrected ("do it this way", "not like that"), in their words. The AI adds a line at once and reads this table at the start of every stage (AGENTS.md, short list).
+
+| Preference | Applies to | Said on |
+| :--- | :--- | :--- |
+
 ## Project-specific extra rules
 
 | Rule ID | Applies to board / area | User rule or approved exception | Source / approval |

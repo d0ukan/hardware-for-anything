@@ -4,7 +4,7 @@
 
 | Document | HW AI Design Rules |
 | :--- | :--- |
-| **Version** | v1.98 |
+| **Version** | v1.99 |
 | **Scope** | Project Intake · Schematic Design · PCB Intake · PCB Layout · DFM · PCBA · Conditional RF and Aerospace (Aviation) rules · Revision, variants and outputs · Conditional battery/charging |
 | **Target manufacturers** | JLCPCB / PCBWay (Hobby default); user-approved manufacturer for other profiles |
 | **Design priority** | Reliability · Manufacturability · Cost/performance per project goal (INT-48) · Token efficiency |
@@ -43,7 +43,7 @@ At each stage read only these files; add conditional sections only if relevant. 
 | Review | `rules/06-verification.md`, `Hardware-Roles.md` §1.3, `Manufacturing/templates/review-checklist.md`, relevant section | — |
 | Outputs / release | `rules/09-release.md`, `rules/03-dfm-cost.md` (DFM-14, DFM-16), `Manufacturing/templates/README.md` | — |
 
-To see the next step and its command: `python scripts/projectctl.py next`.
+To see the next step and its command: `python scripts/projectctl.py next`; what is missing or outdated: `python scripts/projectctl.py audit`. Do not read a later stage's files ahead of time.
 
 ---
 

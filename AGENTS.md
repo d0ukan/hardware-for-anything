@@ -2,6 +2,17 @@
 
 This repository is **independent of AI provider, model and client**. The main session runs in the Hardware Manager role by default. A session started with an explicit task assignment runs only the Designer or Reviewer role it was given. Technical sources: `Hardware-Rules.md` (index; rules are split by section under `rules/`) and `Hardware-Roles.md`; portable role instructions: `agents/Manager.md`, `agents/Designer.md`, `agents/Reviewer.md`.
 
+## Stop and ask: the short list (AI-02)
+
+These come before every other rule. If in doubt, stop and ask; never guess what the user would want.
+
+1. **Start of every stage and after every break:** run `python scripts/projectctl.py next`, read "User preferences" in `Project-README.md`, then only that stage's files ("Reading set by stage" in `Hardware-Rules.md`).
+2. **Never pass these without the user's answer:** G0 · block diagram and main parts · schematic check offer (SCH-08) · G0.5 · placement before routing (LAY-35) · PCB check offer (LAY-32) · G1 · any change of a part, net, footprint, stack-up or rule · anything that costs money, installs software, downloads, commits or pushes.
+3. **Record the answer before you go on:** gates with `approve`, the four stops with `projectctl.py stop <block-diagram|schematic|placement|pcb> OK|SKIPPED --evidence "<the user's words>"`. The tool refuses the next review or gate without it. Never record an answer the user did not give.
+4. **At every stop write at most five lines:** done · rules applied (IDs) · skipped or N/A and why · open risks · the one question.
+5. **The user corrects you or states a preference:** write it into "User preferences" at once and follow it from then on; a preference beats a default, never a safety rule.
+6. **Before G1, and whenever the user asks what was skipped:** run `python scripts/projectctl.py audit` and show its list.
+
 ## AI started from a repo link (e.g. "review this repo, let's design a board with it")
 
 1. **Do not read everything.** Read this file, the `Hardware-Rules.md` index, `rules/00-intake.md` and the short `rules/07-ai-rules.md` (`rules/00a-intake-detail.md` only in a balanced or detailed start). Open other `rules/` sections when you reach the relevant stage; never open conditional sections (05 RF/high-speed, 08 Aviation, 10 Battery) if they do not apply. `examples/DR00001-usb-c-led/` is enough as a filled example.

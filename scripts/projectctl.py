@@ -66,6 +66,14 @@ SETTABLE_FIELDS = TEXT_FIELDS + OPTIONAL_TEXT_FIELDS
 HASH_FIELDS = {"schematic": "schematic_sha256", "design": "design_sha256"}
 OPTIONAL_RECORD_FIELDS = ("recorded_on", "recorded_by", "commit", "manifest_sha256") + tuple(HASH_FIELDS.values())
 GATES = {"G0": "input_approval", "G0.5": "pcb_input_approval", "G1": "export_approval"}
+# User stops between the gates (AI-02): name -> (what the user is shown or asked, what it unlocks).
+STOPS = {
+    "block-diagram": ("Block diagram and main parts shown, user OK (SCH-15, AI-02)", "the schematic review"),
+    "schematic": ("User asked whether to check the schematic (SCH-08)", "G0.5"),
+    "placement": ("Placement shown with images, user OK before routing (LAY-35)", "the PCB review"),
+    "pcb": ("User asked whether to check the PCB (LAY-32)", "G1"),
+}
+STOP_STATES = ("PENDING", "OK", "SKIPPED")
 RESERVED_RELEASE_NAMES = {"templates"}
 JUNK_FILES = {"thumbs.db", "desktop.ini", ".ds_store"}
 
@@ -156,6 +164,15 @@ def validate_state(state):
         if key in reviews:
             validate_record(reviews[key], f"reviews.{key}", REVIEW_STATES, "PASS")
 
+    stops = state.get("stops")
+    if stops is not None:
+        if not isinstance(stops, dict) or set(stops) - set(STOPS):
+            raise StateError(f"stops must be an object with: {', '.join(STOPS)}.")
+        for key, record in stops.items():
+            validate_record(record, f"stops.{key}", STOP_STATES, "OK")
+            if record["status"] == "SKIPPED" and not (nonempty_text(record["revision"]) and nonempty_text(record["evidence"])):
+                raise StateError(f"stops.{key} SKIPPED requires a revision and evidence (the user's words).")
+
     blockers = state.get("blocking_issues")
     if not isinstance(blockers, list) or not all(nonempty_text(x) for x in blockers):
         raise StateError("blocking_issues must be an array of nonempty issue IDs.")
@@ -234,6 +251,32 @@ def record_problem(record, label, expected_status, revision, scope=None, changed
     return None
 
 
+def stop_errors(state, names=tuple(STOPS)):
+    """Missing user stops; a project whose state has no "stops" (started before v1.99) is not checked."""
+    stops, design = state.get("stops"), state["design_revision"]
+    if stops is None:
+        return []
+    found = []
+    for name in names:
+        record = stops.get(name) or {}
+        if record.get("status") not in ("OK", "SKIPPED") or record.get("revision") != design:
+            found.append(f"User stop '{name}' is not recorded for {design or 'this revision'}: {STOPS[name][0]}. "
+                         f'Do it, then: projectctl.py stop {name} OK --evidence "<what the user said>"')
+    return found
+
+
+def record_stop(state, name, status, evidence, by=None):
+    if name not in STOPS:
+        raise StateError(f"Unknown stop: {name}")
+    if not nonempty_text(state["design_revision"]):
+        raise StateError("Set design_revision first.")
+    record = {}
+    _set_record(record, status, status, state["design_revision"] if status != "PENDING" else None,
+                evidence if status != "PENDING" else None, by)
+    state.setdefault("stops", {})[name] = record
+    return validate_state(state)
+
+
 def gate_errors(state, *, layout=False, release=False, changed=None):
     """Return unmet conditions for layout, export or final manufacturing release.
 
@@ -280,6 +323,7 @@ def gate_errors(state, *, layout=False, release=False, changed=None):
     errors += second_review_errors(state, "schematic", design, "schematic", changed)
     if not layout:
         errors += second_review_errors(state, "pcb", design, "design", changed)
+    errors += stop_errors(state, ("block-diagram", "schematic") if layout else tuple(STOPS))
     if state["blocking_issues"]:
         errors.append("Open blocking issues: " + ", ".join(state["blocking_issues"]))
     return errors
@@ -804,23 +848,40 @@ def next_step(state, folder, changed=None):
         if cond:
             return who, what, cmd
     req, pcb = state["requirements_revision"], state["pcb_requirements_revision"]
+
+    def stop(name, do):
+        if stop_errors(state, (name,)):
+            return "Manager", f"STOP and ask the user: {do}", f'python scripts/projectctl.py stop {name} OK --evidence "<what the user said>"'
+        return None
     ordered = [
         (state["input_approval"], "G0 input approval", "APPROVED", req, None,
          "Manager", "Record the user's G0 approval",
          f'python scripts/projectctl.py approve G0 --revision {req} --evidence "<approval reference>"'),
-        (state["reviews"]["schematic"], "Schematic review", "PASS", design, "schematic",
-         "Reviewer", "Review the schematic; commit the design; record the result",
-         f'python scripts/projectctl.py review schematic PASS --revision {design} --evidence "REVIEW_LOG.md#..."'),
     ]
     for record, label, status, rev, scope, who, what, cmd in ordered:
         if record_problem(record, label, status, rev, scope, changed):
             return who, what, cmd
+    asked = stop("block-diagram", "show the block diagram and main parts, wait for the OK (SCH-15, AI-02)")
+    if asked:
+        return asked
+    if record_problem(state["reviews"]["schematic"], "Schematic review", "PASS", design, "schematic", changed):
+        return ("Reviewer", "Review the schematic; commit the design; record the result",
+                f'python scripts/projectctl.py review schematic PASS --revision {design} --evidence "REVIEW_LOG.md#..."')
     if second_review_errors(state, "schematic", design, "schematic", changed):
         return "Reviewer 2", "Independent second schematic review (VER-13, clean context)", \
             f'python scripts/projectctl.py review schematic PASS --second --by "<reviewer 2>" --revision {design} --evidence "REVIEW_LOG.md#..."'
     if not nonempty_text(pcb):
         return "Manager", "Record the PCB input revision (G0.5 questions)", \
             "python scripts/projectctl.py set pcb_requirements_revision <PCB-1>"
+    asked = stop("schematic", "do you want to check the schematic before the PCB? (SCH-08; SKIPPED if the user says no)")
+    if asked:
+        return asked
+    if record_problem(state["pcb_input_approval"], "G0.5", "APPROVED", pcb, None, changed):
+        return ("Manager", "Ask if the user wants to check the schematic (SCH-08); record the user's G0.5 approval; then layout",
+                f'python scripts/projectctl.py approve G0.5 --revision {pcb} --evidence "<approval reference>"')
+    asked = stop("placement", "show the placement images and suggestions, wait for the OK before routing (LAY-35)")
+    if asked:
+        return asked
     ordered = [
         (state["pcb_input_approval"], "G0.5", "APPROVED", pcb, None,
          "Manager", "Ask if the user wants to check the schematic (SCH-08); record the user's G0.5 approval; then layout",
@@ -836,6 +897,9 @@ def next_step(state, folder, changed=None):
     if second_review_errors(state, "pcb", design, "design", changed):
         return "Reviewer 2", "Independent second PCB review (VER-13, clean context)", \
             f'python scripts/projectctl.py review pcb PASS --second --by "<reviewer 2>" --revision {design} --evidence "REVIEW_LOG.md#..."'
+    asked = stop("pcb", "do you want to check the PCB before export? (LAY-32; SKIPPED if the user says no)")
+    if asked:
+        return asked
     if record_problem(state["export_approval"], "G1", "APPROVED", design, "design", changed):
         return ("Manager", "Ask if the user wants to check the PCB (LAY-32); record the user's G1 export approval",
                 f'python scripts/projectctl.py approve G1 --revision {design} --evidence "<approval reference>"')
@@ -891,6 +955,16 @@ def build_parser():
     p.add_argument("--revision", required=True)
     p.add_argument("--evidence", required=True)
     p.add_argument("--by")
+
+    p = sub.add_parser("stop", parents=[common],
+                       help="Record that the user was shown or asked at a stop (AI-02); later steps are refused without it")
+    p.add_argument("name", choices=tuple(STOPS))
+    p.add_argument("status", choices=STOP_STATES, help="OK: user agreed · SKIPPED: user said to skip it · PENDING: reset")
+    p.add_argument("--evidence", help="What the user said, in their words or a reference to it")
+    p.add_argument("--by")
+
+    sub.add_parser("audit", parents=[common],
+                   help="One list of every gate, review, user stop and evidence file: what is done, missing or outdated")
 
     p = sub.add_parser("revoke", parents=[common], help="Reset an approval to PENDING")
     p.add_argument("gate", choices=tuple(GATES))
@@ -1788,6 +1862,50 @@ def _print_problems(label, errors, warnings=()):
     return 0
 
 
+def audit(state, root, manufacturing, changed):
+    """Print every record and evidence file with OK / MISSING / OUTDATED; exit 1 when something is missing."""
+    design, prefix = state["design_revision"], None
+    try:
+        prefix = output_name(state, None)
+    except StateError:
+        pass
+    rows = []
+
+    def add(what, problem, hint=""):
+        rows.append(("OK" if not problem else "OUTDATED" if "changed" in problem or "revision does" in problem else "MISSING", what, problem or hint))
+    for gate, key in GATES.items():
+        rev = {"G0": state["requirements_revision"], "G0.5": state["pcb_requirements_revision"]}.get(gate, design)
+        add(f"{gate} approval", record_problem(state[key], gate, "APPROVED", rev, "design" if gate == "G1" else None, changed),
+            state[key].get("evidence") or "")
+    for kind, scope in (("schematic", "schematic"), ("pcb", "design"), ("manufacturing", "design")):
+        add(f"{kind} review", record_problem(state["reviews"][kind], kind, "PASS", design, scope, changed), state["reviews"][kind].get("evidence") or "")
+    for kind, scope in (("schematic", "schematic"), ("pcb", "design")):
+        for problem in second_review_errors(state, kind, design, scope, changed):
+            add(f"second {kind} review", problem)
+    if state.get("stops") is None:
+        rows.append(("NOTE", "user stops", "not tracked in this project; record one with `stop` to turn them on"))
+    else:
+        for name in STOPS:
+            record = state["stops"].get(name) or {}
+            add(f"stop {name}", f"not recorded for {design}: {STOPS[name][0]}" if stop_errors(state, (name,)) else None,
+                f"{record.get('status', '')}: {record.get('evidence') or ''}")
+    review = root / "Review" / (design or "_")
+    placed = (state.get("stops") or {}).get("placement", {}).get("status") == "OK"
+    files = [(root / "Project-README.md", True), (root / "REVIEW_LOG.md", state["reviews"]["schematic"]["status"] != "PENDING")]
+    if prefix:
+        files += [(review / f"{prefix}_PLACE-{name}.png", placed) for name in ("top", "bottom", "3D-iso")]
+    for path, needed in files:
+        if needed:
+            add(f"file {path.relative_to(root).as_posix()}", None if path.is_file() else "not found")
+    if state["blocking_issues"]:
+        rows.append(("MISSING", "blocking issues", ", ".join(state["blocking_issues"])))
+    for status, what, detail in rows:
+        print(f"{status:9}{what}" + (f": {detail}" if detail else ""))
+    bad = sum(1 for r in rows if r[0] in ("MISSING", "OUTDATED"))
+    print(f"AUDIT: {bad} of {len(rows)} items missing or outdated." if bad else f"AUDIT OK: {len(rows)} items.")
+    return 1 if bad else 0
+
+
 def main(argv=None):
     args = build_parser().parse_args(argv)
     project_root = default_repo_root(args.state)
@@ -1815,6 +1933,8 @@ def main(argv=None):
             print("Export gate:", "BLOCKED" if gate_errors(state, changed=changed) else "READY")
             print("Release gate:", "BLOCKED" if gate_errors(state, release=True, changed=changed) else "READY")
             print("Blocking issues:", ", ".join(state["blocking_issues"]) or "none")
+            if state.get("stops") is not None:
+                print("User stops:", ", ".join(f"{n} {(state['stops'].get(n) or {}).get('status', 'PENDING')}" for n in STOPS))
             return 0
 
         if cmd == "next":
@@ -1840,6 +1960,21 @@ def main(argv=None):
                 return 1
             print("BOM OK.")
             return 0
+
+        if cmd == "stop":
+            record_stop(state, args.name, args.status, args.evidence, args.by)
+            save_state(args.state, state)
+            print(f"UPDATED: stop {args.name} {args.status} recorded in {args.state.name}.")
+            return 0
+        if cmd == "audit":
+            return audit(state, project_root, manufacturing, changed)
+        needs = {("review", "schematic"): ("block-diagram",), ("approve", "G0.5"): ("block-diagram", "schematic"),
+                 ("review", "pcb"): ("block-diagram", "schematic", "placement"), ("approve", "G1"): tuple(STOPS)}
+        key = (cmd, getattr(args, "kind", None) or getattr(args, "gate", None))
+        if key in needs and getattr(args, "status", "PASS") == "PASS":
+            missing = stop_errors(state, needs[key])
+            if missing:
+                raise StateError("Not recorded yet, the user comes first:\n- " + "\n- ".join(missing))
 
         if cmd in ("set", "deliverables", "approve", "revoke", "review", "block", "unblock"):
             commit = git_head(repo_root)

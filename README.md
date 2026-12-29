@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.98 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v1.99 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -114,6 +114,7 @@ After the answer style and the project idea (INT-55), the Manager asks for the p
 - The AI asks "What would you like to build? Or shall I suggest some ideas?" If you want ideas, it offers 3–5 ideas based on your earlier projects and interests (INT-55). It never starts a project you did not pick.
 - Early questions include the **size limit** (max L × W × H incl. connectors, or "as small as possible" / "no limit", INT-19) and the **layer count**: your target, or the AI picks the lowest suitable count (2, 4, 6 …) and says why (INT-20).
 - **Check the design yourself (optional):** after the schematic review the AI asks "The schematic is done. Do you want to check it?" On yes it shows the schematic as PDF and images and asks you to open it in your EDA tool; on no it continues. The same for the PCB with 3D images before G1 (SCH-08, LAY-32).
+- **The AI cannot skip you:** four stops between the gates (block diagram, schematic check, placement, PCB check) are recorded with your own words; the tool refuses the next review or gate without the record. A short "stop and ask" list sits at the top of `AGENTS.md`, your preferences are kept in one table and read at every stage, and `projectctl.py audit` lists everything missing or outdated (AI-02).
 - **Placement first, routing after your OK:** the AI does not place and route in one go. It asks your placement preference, places the parts only, a separate agent takes a quick look at it for routability (crossing connections, escape room, parts in the way of critical paths; REV-22), then it shows top, bottom, side and angled 3D images with a short summary and its own suggestions (e.g. "move J2 to the left edge for a shorter power path"). The placement is not finished while a part has no 3D model. Routing starts only after you say the placement is OK (LAY-35).
 - **Faster routing with fewer tokens (hybrid):** with your placement OK the AI also asks how to route. Default when an autorouter is available: the AI routes the critical nets (power, switching, crystal, RF, diff pairs) by hand and locks them, Freerouting (free, local) or your EDA tool's own router does the rest, then cleanup, DRC and the routing review check everything. Problems are shown as images and the AI asks whether it fixes them or you do; only the bad part is re-routed. Cloud routers only if you ask (LAY-14, REV-22).
 - **Tool versions checked at project start:** EDA tool, MCP server and Freerouting are compared with their latest release; updates only with your OK (INT-54).
@@ -389,10 +390,12 @@ python scripts/projectctl.py set design_revision R01
 python scripts/projectctl.py set requirements_revision REQ-1
 python scripts/projectctl.py set review_depth Medium
 python scripts/projectctl.py approve G0 --revision REQ-1 --evidence "User approval" --by "<name>"
+python scripts/projectctl.py stop block-diagram OK --evidence "User: block diagram is fine"
 python scripts/projectctl.py review schematic PASS --revision R01 --evidence "REVIEW_LOG.md, R01 schematic"
 python scripts/projectctl.py set pcb_requirements_revision PCB-1
 python scripts/projectctl.py approve G0.5 --revision PCB-1 --evidence "User PCB approval"
 python scripts/projectctl.py review pcb PASS --revision R01 --evidence "REVIEW_LOG.md, R01 PCB"
+python scripts/projectctl.py audit
 python scripts/projectctl.py approve G1 --revision R01 --evidence "User export approval"
 python scripts/projectctl.py deliverables BOM PnP Gerber SCH ASSY FAB
 python scripts/projectctl.py manifest
@@ -419,7 +422,7 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **`pinmap` (optional helper, any EDA tool):** reads a KiCad netlist, a Protel netlist (Altium, EasyEDA, OrCAD …) or a CSV with Ref, Pin, Pin name and Net, and writes `<prefix>_PinMap.csv` and `<prefix>_pins.h` for the chosen part. GPIO numbers come from the pin names (`IO21`, `PA5`, `P1.04`); a pin without one is left as a comment, never guessed. Protel netlists have no pin names, so use the CSV if you want the numbers. `--connectors` writes `<prefix>_Connectors.md`, the pin and net table of every connector for cables and mating parts.
 
-**`check-current`, `check-netlist`, `cost`:** `check-current` checks whether the power traces and vias of a KiCad board are wide enough for their currents (IPC-2221 formula). `check-netlist` compares the schematic netlist with the board pin by pin: missing parts, open pins, split nets, shorts; it also reports a chassis ring that is open somewhere or whose stitching vias are missing. `cost` adds up the parts cost per board for several build quantities from the BOM. `check-current` also judges each copper pour by its narrowest place between a pad and the body of the pour (a grid estimate).
+**`check-current`, `check-netlist`, `cost`:** `check-current` checks whether the power traces and vias of a KiCad board are wide enough for their currents (IPC-2221 formula). `check-netlist` compares the schematic netlist with the board pin by pin: missing parts, open pins, split nets, shorts; it also reports a chassis ring that is open somewhere (a corner or notch it does not follow; connector shell pads on the chassis net count as closed) or whose stitching vias are missing. `cost` adds up the parts cost per board for several build quantities from the BOM. `check-current` also judges each copper pour by its narrowest place between a pad and the body of the pour (a grid estimate).
 
 **`check-place`, `power-budget`, `gerber-preview`:** `check-place` measures the way from every supply pin to its nearest capacitor, lists supply rails without a test point and parts without a 3D model, and counts fiducials (KiCad board). `power-budget` adds up `Hardware/power-tree.json` from the loads to the input: rail load, regulator margin, heat and junction temperature. `gerber-preview` draws the real Gerber and drill files of a folder, top and bottom, and names missing layers and layers outside the outline (any EDA tool).
 
