@@ -32,6 +32,8 @@ MAX_CELLS = 250000
 DECAP = 5.0           # mm from a supply pin to its nearest capacitor (LAY-25)
 SUPPLY = re.compile(r"^\+|^V(CC|DD|IN|BAT|BUS|SYS|REF|PP|IO)|^[AD]VDD|^\d+V\d*|\dV\d", re.I)
 FIDUCIAL = re.compile(r"(FID|FD)\d", re.I)
+CHASSIS = re.compile(r"chassis|shield|earth|frame|(^|[/_])pe$", re.I)
+RING_PITCH, RING_MIN = 3.0, 20.0  # stitching via spacing (GND-02); shortest copper that counts as a ring
 NO_BODY = re.compile(r"testpoint|fiducial|mountinghole|solderjumper|nettie|logo|symbol", re.I)  # footprints that need no 3D model
 RINGS = (0.2, 0.4, 0.6)  # mm outside a pad where the copper that joins it to the pour is counted
 
@@ -332,6 +334,54 @@ def check_place(path, limit=None, need=()):
             notes.append(f"{side}: {smd} SMD parts, {marks} fiducials. Machine assembly wants 3 per assembled side unless the assembler "
                          "puts its own on the panel rails; ask (DFM-06).")
     return rows, problems, notes
+
+
+def _outline(node):
+    """Corner points of a segment, line, rectangle, arc or polygon node."""
+    xy = lambda key: [(float(n[1]), float(n[2])) for n in _items(node, key)]
+    if node[0] in ("gr_rect", "fp_rect") and xy("start") and xy("end"):
+        (x0, y0), (x1, y1) = xy("start")[0], xy("end")[0]
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    pts = [(float(p[1]), float(p[2])) for group in _items(node, "pts") for p in _items(group, "xy")]
+    if not pts:
+        for outline in _items(node, "polygon"):
+            pts += _outline(outline)
+    return pts + pts[:1] if pts else xy("start") + xy("mid") + xy("end")
+
+
+def check_ring(path):
+    """Stitching vias of a chassis ring (GND-02): [(where, what, fix)].
+
+    The ring is the copper of a chassis net, or else long solder mask openings drawn on the board.
+    """
+    tree = _tree(path)
+    names = {n[1]: n[2] for n in _items(tree, "net") if len(n) > 2}
+    short = lambda node: _net_name(node, names).rsplit("/", 1)[-1]
+    layers = lambda node: [v for key in ("layer", "layers") for n in _items(node, key) for v in n[1:]]
+    copper = [_outline(n) for key in ("segment", "arc", "zone") for n in _items(tree, key)
+              if CHASSIS.search(short(n)) and any(v.endswith(".Cu") for v in layers(n))]
+    on_net = bool(copper)
+    if not on_net:
+        copper = [_outline(n) for n in tree if isinstance(n, list) and (str(n[0]).startswith("gr_") or n[0] == "zone")
+                  and n[0] != "gr_text" and any(v.endswith(".Mask") for v in layers(n))]
+    samples = []
+    for pts in copper:
+        for a, b in zip(pts, pts[1:]):
+            steps = max(1, int(math.dist(a, b)))
+            samples += [(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps) for i in range(steps)]
+    if len(samples) < RING_MIN:
+        return []
+    vias = [(float(a[1]), float(a[2])) for v in _items(tree, "via") if not on_net or CHASSIS.search(short(v)) for a in _items(v, "at")]
+    if on_net:
+        vias += [at for _, _, pads in _parts(tree, names) for _, at, net, through in pads if through and CHASSIS.search(net.rsplit("/", 1)[-1])]
+    limit = 2 * RING_PITCH
+    far = [p for p in samples if all(math.dist(p, v) > limit for v in vias)]
+    if not far:
+        return []
+    what = "chassis net" if on_net else "open solder mask"
+    return [(f"ring ({what}) at {far[0][0]:.1f}, {far[0][1]:.1f}",
+             f"about {len(far)} of {len(samples)} mm have no stitching via within {limit:g} mm ({len(vias)} vias found)",
+             f"add stitching vias every {RING_PITCH:g} mm along the ring (GND-02)")]
 
 
 def board_pads(path):

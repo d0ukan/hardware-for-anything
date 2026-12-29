@@ -2,7 +2,7 @@
 ## 02 · Chassis, Ground & Polygon
 
 - [ ] **GND-01** — Only if CHASSIS_GND ring use was explicitly approved in section 00B, create a CHASSIS_GND copper ring at least **1.50 mm** wide around the board edge on all applicable copper layers. If the user does not want it, this item and GND-02/GND-03 are N/A.
-- [ ] **GND-02** — When the CHASSIS_GND ring is used, connect the rings with stitching vias of **0.80 mm** drill diameter at **3.00 mm** spacing.
+- [ ] **GND-02** — When the CHASSIS_GND ring is used, connect the rings with stitching vias of **0.80 mm** drill diameter at **3.00 mm** spacing, along the whole ring and on every piece of it. A ring without its vias is not finished: KiCad: `projectctl.py check-netlist` reports ring copper with no via within 6 mm (LAY-29); look at the top and bottom render as well.
 - [ ] **GND-03** — When the CHASSIS_GND ring is used, keep the ring on the top and bottom layers free of solder mask. Preserve PCB edge clearances and a suitable surface finish.
 - [ ] **GND-04** — Treat the CHASSIS_GND and circuit GND nets separately. Apply the connection or isolation architecture approved in section 00. If isolation is required, maintain the project-approved clearance and creepage values on all relevant layers and connections. Do not merge the nets without user approval.
 - [ ] **GND-05** — Fill suitable free copper areas on all layers with the relevant GND polygons. Preserve isolated nets, dedicated power layers and required clearances to other nets. Polygon gap and via fence next to RF or controlled-impedance lines follow section 05; do not leave an uncalculated pour next to the line, and do not pour copper into the antenna keepout area.

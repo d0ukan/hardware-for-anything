@@ -99,6 +99,22 @@ class BoardCheckTests(unittest.TestCase):
         self.assertIn("NAME=AMPS", self.run_cmd("check-current", str(path), "--net", "+5V")[1])
         self.assertIn("Give the currents", self.run_cmd("check-current", str(path))[1])
 
+    def test_chassis_ring_needs_its_stitching_vias(self):
+        ring = '(gr_rect (start 0 0) (end 40 30) (stroke (width 1.5)) (layer "F.Mask"))'
+        via = lambda x, y, net="GND": f'(via (at {x} {y}) (size 1.2) (drill 0.8) (layers "F.Cu" "B.Cu") (net "{net}"))'
+        around = [via(x, y) for x in range(0, 41, 4) for y in (0, 30)] + [via(x, y) for y in range(0, 31, 5) for x in (0, 40)]
+        self.assertEqual(boardcheck.check_ring(self.board(*PARTS)), [])
+        self.assertEqual(boardcheck.check_ring(self.board(ring, *around)), [])
+        found = boardcheck.check_ring(self.board(ring, *[v for v in around if "(at 40 " not in v]))
+        self.assertIn("open solder mask", found[0][0])
+        self.assertIn("21 of 140 mm", found[0][1])
+        track = '(segment (start 0 0) (end 30 0) (width 1.5) (layer "F.Cu") (net "CHASSIS_GND"))'
+        self.assertIn("0 vias found", boardcheck.check_ring(self.board(track, via(5, 0)))[0][1])
+        self.assertEqual(boardcheck.check_ring(self.board(track, *(via(x, 0, "CHASSIS_GND") for x in range(0, 31, 3)))), [])
+        code, text = self.run_cmd("check-netlist", str(self.tmp / "sch.csv"), str(self.board(*PARTS, track)))
+        self.assertEqual(code, 1)
+        self.assertIn("the ring is not stitched", text)
+
     def test_netlist_matches_or_names_the_difference(self):
         self.assertEqual(self.run_cmd("check-netlist", str(self.tmp / "sch.csv"), str(self.board(*PARTS)))[0], 0)
         renamed = [p.replace('"+5V"', '"Net-(U1-OUT)"') for p in PARTS]

@@ -1434,14 +1434,20 @@ def check_netlist(args):
     boardcheck = _import("boardcheck")
     try:
         problems, (parts, pins, nets) = boardcheck.check_netlist(args.netlist, args.board)
+        ring = boardcheck.check_ring(args.board)
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
     for where, what, fix in problems[:boardcheck.MAX_SHOWN]:
         print(f"{where}: {what} -> {fix}")
     if len(problems) > boardcheck.MAX_SHOWN:
         print(f"... and {len(problems) - boardcheck.MAX_SHOWN} more.")
+    for where, what, fix in ring:
+        print(f"{where}: {what} -> {fix}")
     if problems:
         print(f"NETLIST: {len(problems)} differences between schematic and board. Fix them, then run again.")
+        return 1
+    if ring:
+        print(f"NETLIST OK ({parts} parts, {pins} pins, {nets} nets match), but the ring is not stitched.")
         return 1
     print(f"NETLIST OK: {parts} parts, {pins} pins, {nets} nets match. Unrouted connections are DRC's job (LAY-29).")
     return 0

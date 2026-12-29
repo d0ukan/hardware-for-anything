@@ -13,7 +13,7 @@ Short checklist; details are in the relevant `rules/` section. Write findings in
 - [ ] User-supplied parts match the exact product (REV-16)
 
 ## PCB (rules/02, 04, 05)
-- [ ] G0.5 decisions applied (outline, stack-up, ring, silkscreen PCB-17…21)
+- [ ] G0.5 decisions applied (outline, stack-up, ring with its stitching vias and open mask GND-01…03, silkscreen PCB-17…21)
 - [ ] Layout: reference layout, input protection, switching loop, crystal (LAY-08…13)
 - [ ] Routing: shortest path, no split planes, power/HV rules (LAY-14…24)
 - [ ] SI/PI: decoupling loop, impedance, length/delay matching (LAY-25…29, DIF/HS/RF)

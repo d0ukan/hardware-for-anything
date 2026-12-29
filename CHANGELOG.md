@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.96 — 2026-12-30
+
+- `check-netlist` also checks the chassis ring (GND-02): ring copper (chassis net, or long open solder mask shapes) with no stitching via within 6 mm is reported. GND-02, LAY-29 and the review checklist name it.
+
 ## v1.95 — 2026-12-30
 
 - LAY-35, LAY-34: the placement is not finished while a placed part has no checked 3D model; the placement OK and routing wait, unless the user accepts a named part without one.
