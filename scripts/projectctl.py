@@ -1011,7 +1011,7 @@ def build_parser():
     p.add_argument("--report", type=Path, help="Write the power tree table to this Markdown file")
 
     p = sub.add_parser("check-place", parents=[common],
-                       help="Decoupling capacitor distance and test point coverage of a KiCad board (LAY-25, LAY-06)")
+                       help="Decoupling capacitor distance, test point coverage and missing 3D models of a KiCad board (LAY-25, LAY-06, LAY-34)")
     p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
     p.add_argument("--max", type=float, help="Longest way from a supply pin to its capacitor in mm (default 5)")
     p.add_argument("--need", action="append", default=[], help="Net that is a supply or needs a test point too (repeatable, * allowed)")

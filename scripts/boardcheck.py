@@ -32,6 +32,7 @@ MAX_CELLS = 250000
 DECAP = 5.0           # mm from a supply pin to its nearest capacitor (LAY-25)
 SUPPLY = re.compile(r"^\+|^V(CC|DD|IN|BAT|BUS|SYS|REF|PP|IO)|^[AD]VDD|^\d+V\d*|\dV\d", re.I)
 FIDUCIAL = re.compile(r"(FID|FD)\d", re.I)
+NO_BODY = re.compile(r"testpoint|fiducial|mountinghole|solderjumper|nettie|logo|symbol", re.I)  # footprints that need no 3D model
 RINGS = (0.2, 0.4, 0.6)  # mm outside a pad where the copper that joins it to the pour is counted
 
 
@@ -267,15 +268,19 @@ def _parts(tree, names):
 
 
 def check_place(path, limit=None, need=()):
-    """Decoupling distance (LAY-25) and test point coverage (LAY-06): (rows, problems, notes)."""
+    """Decoupling distance (LAY-25), test point coverage (LAY-06), 3D models (LAY-34): (rows, problems, notes)."""
     tree = _tree(path)
     limit = limit or DECAP
-    sides = []
+    sides, bare_parts = [], []
     for footprint in _items(tree, "footprint") + _items(tree, "module"):
         ref = next((p[2] for p in _items(footprint, "property") if p[1] == "Reference"), "?")
         pads = _items(footprint, "pad")
         kind = "smd" if any(len(p) > 2 and p[2] == "smd" for p in pads) and not any(len(p) > 2 and p[2] == "thru_hole" for p in pads) else "other"
         sides.append((ref, str(footprint[1]), (_items(footprint, "layer") or [[0, ""]])[0][1], kind))
+        flags = [v for a in _items(footprint, "attr") for v in a[1:]]
+        if pads and not _items(footprint, "model") and "board_only" not in flags and not FIDUCIAL.match(ref) \
+                and not re.match(r"TP\d", ref) and not NO_BODY.search(str(footprint[1]).replace("_", "")):
+            bare_parts.append(ref)
     parts = _parts(tree, {n[1]: n[2] for n in _items(tree, "net") if len(n) > 2})
     short = lambda net: net.rsplit("/", 1)[-1]
     ground = lambda net: bool(lengthcheck.GROUND.search(net))
@@ -300,6 +305,10 @@ def check_place(path, limit=None, need=()):
             if math.dist(where, at) > limit:
                 problems.append((f"{ref}.{pad} ({short(net)})", f"nearest capacitor {name} is {math.dist(where, at):.1f} mm away",
                                  f"place its capacitor within {limit:g} mm of the pin, GND via beside it (LAY-25)"))
+    if bare_parts:
+        bare_parts.sort()
+        problems.append((", ".join(bare_parts[:12]) + (f" and {len(bare_parts) - 12} more" if len(bare_parts) > 12 else ""),
+                         "no 3D model", "add the checked model before the placement is shown (LAY-34, LAY-35)"))
     probes, reach = defaultdict(list), set()
     for ref, name, pads in parts:
         for _, _, net, through in pads:

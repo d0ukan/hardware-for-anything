@@ -60,7 +60,7 @@ class BoardCheckTests(unittest.TestCase):
     def test_decoupling_distance_and_test_points(self):
         def part(ref, x, *pads, kind="smd", lib="lib"):
             body = " ".join(f'(pad "{n}" {kind} rect (at 0 {i}) (size 1 1) (layers "F.Cu") (net "{net}"))' for i, (n, net) in enumerate(pads))
-            return f'(footprint "{lib}:{ref}" (layer "F.Cu") (at {x} 0) (property "Reference" "{ref}" (at 0 0 0)) {body})'
+            return f'(footprint "{lib}:{ref}" (layer "F.Cu") (at {x} 0) (property "Reference" "{ref}" (at 0 0 0)) {body} (model "{ref}.step"))'
         ic = part("U1", 0, ("1", "+3V3"), ("2", "GND"), ("3", "VDDA"), ("4", "SIG"))
         rows, problems, notes = boardcheck.check_place(self.board(ic, part("C1", 9, ("1", "+3V3"), ("2", "GND"))))
         text = " | ".join(f"{where}: {what}" for where, what, _ in problems)
@@ -76,6 +76,9 @@ class BoardCheckTests(unittest.TestCase):
         self.assertIn("1 nets have neither a test point nor a through-hole pin: SIG", notes[0])
         self.assertIn("SIG: no test point", self.run_cmd("check-place", str(good), "--need", "SIG")[1])
         self.assertEqual(self.run_cmd("check-place", str(good))[0], 0)
+        bare = self.board(*(p.replace(' (model "C1.step")', "").replace(' (model "TP1.step")', "") for p in (
+            ic, part("C1", 2, ("1", "+3V3"), ("2", "GND")), part("TP1", 20, ("1", "+3V3")), part("TP2", 25, ("1", "GND")))))
+        self.assertEqual([(w, t) for w, t, _ in boardcheck.check_place(bare)[1] if "3D" in t], [("C1", "no 3D model")])
 
     def test_narrow_trace_inner_layer_and_too_few_vias(self):
         path = self.board(track("+5V", 0.3), track("+5V", 1.5, layer="In1.Cu", y=2), track("+5V", 1.5, layer="B.Cu", y=4),
