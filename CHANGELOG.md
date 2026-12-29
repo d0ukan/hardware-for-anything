@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.92 — 2026-12-30
+
+- REV-22, LAY-35: after placement and before the user sees it, a separate agent takes one quick look at the placement for routability (ratsnest crossings, escape room, parts in the way of critical paths, block order, decoupling); clear findings are fixed, the rest are shown with the placement images.
+
 ## v1.91 — 2026-12-28
 
 - One font standard for every project: table in `Hardware-Library/sheet-templates/README.md` (schematic, silkscreen, drawn outputs, documents); SCH-11, LAY-30, REL-05 and the PCB parameter table point to it.
