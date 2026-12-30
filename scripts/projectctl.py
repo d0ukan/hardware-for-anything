@@ -19,7 +19,7 @@ check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws I
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
 check-current, check-netlist and cost check power traces, schematic against board and parts cost.
 derating and tolerance check part stress and worst-case corners (VER-07); diff lists what changed between two
-revisions; bring-up writes the first power-up plan (VER-09); stop and audit record and list the user stops (AI-02).
+revisions; bring-up writes the first power-up plan (VER-09); analysis-report puts every result on one page (VER-08); stop and audit record and list the user stops (AI-02).
 impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths, gaps, the plane under the line and return vias on a KiCad board (DIF-11).
 check-place measures decoupling distance and test point coverage; power-budget adds up the power tree; gerber-preview
@@ -1092,6 +1092,12 @@ def build_parser():
         p.add_argument("record", type=Path, nargs="?", help=f"Record (default: Hardware/{name}.json)")
         p.add_argument("--report", type=Path, help="Write the table to this Markdown file")
 
+    p = sub.add_parser("analysis-report", parents=[common],
+                       help="One HTML page with every simulation picture and calculation table and its PASS / FAIL (VER-08)")
+    p.add_argument("--out", type=Path, help="Output folder (default: Review/<rev>/)")
+    p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE", help="Header field, e.g. Designed=...")
+    p.add_argument("--variant")
+
     p = sub.add_parser("bring-up", parents=[common], help="Write the first power-up plan with expected values from the power tree (VER-09)")
     p.add_argument("record", type=Path, nargs="?", help="Power tree record (default: Hardware/power-tree.json)")
     p.add_argument("--board", type=Path, help="KiCad board: names the test point or pin of every rail; it is only read")
@@ -1398,7 +1404,9 @@ def sim_picture(args, state, cmd):
             drawing, rows = simplot.layout_curves(x_name, xs, curves, limits, title, args.logx, args.unit)
         info = {k: str(v) for k, v in _header_info(args, state).items() if v}
         out.mkdir(parents=True, exist_ok=True)
-        svg.write_text(blockdiagram.to_svg(simplot.PAGE, drawing, info, args.logo), encoding="utf-8")
+        picture = blockdiagram.to_svg(simplot.PAGE, drawing, info, args.logo)
+        cut = picture.rfind("</svg>")
+        svg.write_text(picture[:cut] + _import("analysisreport").embed(rows) + picture[cut:], encoding="utf-8")
         note = blockdiagram.to_png(simplot.PAGE, drawing, info, svg.with_suffix(".png"), args.logo)
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
@@ -1410,7 +1418,7 @@ def sim_picture(args, state, cmd):
     if failed:
         print(f"SIM: {failed} of {len(rows)} limits fail. Change the circuit, simulate again; never widen a limit to pass (VER-08).")
         return 1
-    print("Next: look at the picture, show it to the user and record block, model source, limits and result in REVIEW_LOG.md."
+    print("Next: run analysis-report and show that one page to the user; record block, model source, limits and result in REVIEW_LOG.md."
           if rows else "NOTE: no --limit given, nothing was judged. Set the pass limits before the run (VER-08).")
     return 0
 
@@ -1550,6 +1558,29 @@ def bring_up(args, state):
     if problems:
         print(f"NOTE: the power tree has {len(problems)} open problems; run power-budget first.")
     return 0
+
+
+def analysis_report(args, state):
+    """Every analysis result of the project on one page (VER-08)."""
+    report = _import("analysisreport")
+    root = default_repo_root(args.state)
+    out = (args.out or root / "Review" / state["design_revision"]) / f"{output_name(state, args.variant)}_ANALYSIS.html"
+    try:
+        sections = report.collect(root, state["design_revision"])
+        if not sections:
+            raise InputError("Nothing to show yet: no *_SIM-*.svg under Simulation/ or Review/<rev>/ and no "
+                             "power-tree.json, derating.json or tolerance.json under Hardware/.")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report.page(sections, {k: v for k, v in _header_info(args, state).items() if v}), encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for title, kind, verdict, _, source in sections:
+        print(f"  {dict(PASS='PASS', FAIL='FAIL', NOTE='NOT JUDGED')[verdict]}: {title} ({source})")
+    print(f"WROTE: {out}")
+    failed = sum(1 for s in sections if s[2] == "FAIL")
+    print(f"ANALYSIS: {failed} of {len(sections)} results fail. Show the page to the user as it is." if failed else
+          f"ANALYSIS: {len(sections)} results on one page. Show it to the user.")
+    return 1 if failed else 0
 
 
 def diff_cmd(args):
@@ -2133,6 +2164,8 @@ def main(argv=None):
             return calc_cmd(args, cmd)
         if cmd == "bring-up":
             return bring_up(args, state)
+        if cmd == "analysis-report":
+            return analysis_report(args, state)
         if cmd == "diff":
             return diff_cmd(args)
         if cmd == "power-budget":

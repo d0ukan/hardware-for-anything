@@ -83,6 +83,30 @@ class DesignCalcTests(unittest.TestCase):
         self.assertIn("| moved | R1 |", (self.tmp / "d.md").read_text(encoding="utf-8"))
         self.assertEqual(self.run_cmd("diff", str(old), str(a))[0], 2)
 
+    def test_analysis_report_puts_every_result_on_one_page(self):
+        import json
+        state = json.loads((LIBRARY.parents[1] / "examples" / "DR00001-usb-c-led" / "workflow-state.json").read_text(encoding="utf-8"))
+        self.write("workflow-state.json", json.dumps(state))
+        args = ("--state", str(self.tmp / "workflow-state.json"))
+        self.assertIn("Nothing to show yet", self.run_cmd("analysis-report", *args)[1])
+        (self.tmp / "Hardware").mkdir()
+        (self.tmp / "Simulation" / "ldo").mkdir(parents=True)
+        (self.tmp / "Hardware" / "power-tree.json").write_text((LIBRARY / "power-tree.example.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (self.tmp / "Hardware" / "derating.json").write_text('{"parts": [{"ref": "C1", "kind": "ceramic-voltage", "rated": 6.3, "applied": 5}]}', encoding="utf-8")
+        table = self.tmp / "Simulation" / "ldo" / "step.csv"
+        table.write_text("time,V(out)\n0,3.30\n1e-3,3.21\n2e-3,3.30\n", encoding="utf-8")
+        self.assertEqual(self.run_cmd("sim-plot", str(table), "--unit", "V", "--limit", "V(out)>3.2", *args)[0], 0)
+        code, text = self.run_cmd("analysis-report", *args)
+        self.assertEqual(code, 1)  # the derating record fails
+        self.assertIn("PASS: step", text)
+        self.assertIn("FAIL: Part stress (derating)", text)
+        page = (self.tmp / "Review" / "R01" / "DR00001-R01_ANALYSIS.html").read_text(encoding="utf-8")
+        self.assertIn("<svg", page)
+        self.assertIn("1 fail", page)
+        self.assertIn("V(out) &gt; 3.2 V", page)
+        self.assertIn("TA2DOU d0ukan", page)
+        self.assertNotIn("<script", page)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.01 — 2026-12-31
+
+- New `analysis-report` (VER-08): one HTML page, `Review/<rev>/<prefix>_ANALYSIS.html`, with every simulation and measurement picture and the power, derating and tolerance tables, their real values and PASS / FAIL / not judged. `sim-plot` and `sparam` keep their judged limits inside the SVG for it.
+
 ## v2.00 — 2026-12-30
 
 - New `derating` (VER-07): rating against stress of each part from `Hardware/derating.json`, limits by part kind and profile.

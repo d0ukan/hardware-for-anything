@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.00 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.01 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -372,6 +372,7 @@ python scripts/projectctl.py check-current Hardware/board.kicad_pcb --net "+5V=2
 python scripts/projectctl.py check-netlist Hardware/board.net Hardware/board.kicad_pcb
 python scripts/projectctl.py cost Hardware/bom.csv --qty 1,10,100
 python scripts/projectctl.py check-place Hardware/board.kicad_pcb --edge 3
+python scripts/projectctl.py analysis-report
 python scripts/projectctl.py derating
 python scripts/projectctl.py tolerance
 python scripts/projectctl.py bring-up --board Hardware/board.kicad_pcb
@@ -427,6 +428,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`pinmap` (isteğe bağlı yardımcı, her EDA aracı):** KiCad netlist'ini, Protel netlist'ini (Altium, EasyEDA, OrCAD …) veya Ref, Pin, Pin name ve Net kolonlu bir CSV'yi okur; seçilen parça için `<prefix>_PinMap.csv` ve `<prefix>_pins.h` yazar. GPIO numarası pin adından alınır (`IO21`, `PA5`, `P1.04`); numarası olmayan pin tahmin edilmez, yorum satırı olarak kalır. Protel netlist'inde pin adı yoktur; numaraları istiyorsan CSV kullan. `--connectors` her konnektörün pin ve net tablosunu `<prefix>_Connectors.md` olarak yazar (kablo ve karşı konnektör için).
 
 **`check-current`, `check-netlist`, `cost`:** `check-current` KiCad kartındaki güç hatlarının ve via'ların taşıdıkları akıma yetip yetmediğini kontrol eder (IPC-2221 formülü). `check-netlist` şematik netlist'ini kartla pin pin karşılaştırır: eksik parça, açık pin, bölünmüş net, kısa devre; şase halkası bir yerde açıksa (dönmediği köşe veya girinti; şase netindeki konnektör gövde pad'leri kapalı sayılır) veya dikiş via'ları eksikse onu da bildirir. `cost` BOM'dan birkaç üretim adedi için kart başına parça maliyetini toplar. `check-current` bakır dökümlerini de, pad ile dökümün gövdesi arasındaki en dar yerine göre değerlendirir (ızgara tahmini).
+
+**`analysis-report` (bütün sonuçlar tek sayfada):** bütün simülasyon ve ölçüm görsellerini (`sim-plot`, `sparam`) ve güç, derating, tolerans tablolarını tek bir HTML dosyasında toplar: `Review/<rev>/<prefix>_ANALYSIS.html`. Üstte özet tablo, altında her sonuç gerçek değerleri ve PASS / FAIL ile. İnternet ve betik gerektirmez; her tarayıcıda açılır, PDF olarak yazdırılır.
 
 **`derating`, `tolerance`, `diff`, `bring-up`:** `derating` zorlanan her parçanın sınır değerini devrenin ona yüklediği değerle karşılaştırır (`Hardware/derating.json`). `tolerance` bölücü, filtre ve eşikleri formülden ve her değerin toleransından en kötü köşelerde hesaplar (`Hardware/tolerance.json`). `diff <eski> <yeni>` iki netlist, iki BOM veya iki KiCad kartı arasındaki farkı listeler. `bring-up` güç ağacından beklenen gerilimler, akım sınırı ve ölçüm noktalarıyla ilk enerji verme planını yazar. `check-place --edge 3` kart kenarına fazla yakın parçaları listeler.
 
