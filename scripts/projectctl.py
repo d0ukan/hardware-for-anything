@@ -19,7 +19,7 @@ check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws I
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
 check-current, check-netlist and cost check power traces, schematic against board and parts cost.
 derating and tolerance check part stress and worst-case corners (VER-07); diff lists what changed between two
-revisions; bring-up writes the first power-up plan (VER-09); analysis-report puts every result on one page (VER-08); stop and audit record and list the user stops (AI-02).
+revisions; bring-up writes the first power-up plan (VER-09); analysis-report puts every result on one page and pattern / field-map draw an antenna pattern and a field map (VER-08); stop and audit record and list the user stops (AI-02).
 impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths, gaps, the plane under the line and return vias on a KiCad board (DIF-11).
 check-place measures decoupling distance and test point coverage; power-budget adds up the power tree; gerber-preview
@@ -1052,12 +1052,20 @@ def build_parser():
     p.add_argument("--inside", action="store_true", help="Designators inside their own part outline are allowed (PCB-20)")
 
     for name, text in (("sparam", "Smith chart, dB plot and limit table from a Touchstone file (.s1p/.s2p; RF-09, VER-08)"),
-                       ("sim-plot", "Curves, measured values and limit table from a SPICE result table (VER-08)")):
+                       ("sim-plot", "Curves, measured values and limit table from a SPICE result table (VER-08)"),
+                       ("pattern", "Radiation pattern from an angle / dBi table (cuts) or a theta / phi / dBi table (3D) (RF-07)"),
+                       ("field-map", "Field, surface current or temperature map from an x / y / value table (VER-08)")):
         p = sub.add_parser(name, parents=[common], help=text)
         p.add_argument("source", type=Path, help="Result file; the pictures are written beside it")
         p.add_argument("--limit", action="append", default=[],
                        help="Pass limit, repeatable: 'S11<-10@860M-876M', 'S21>-2@860M-876M', 'V(out)<3.4', 'V(out)>3.2@1m-5m'")
         p.add_argument("--title", help="Block and case, e.g. 'Antenna match, nominal' (default: file name)")
+        if name == "field-map":
+            p.add_argument("--unit", default="", help="Unit of the value, e.g. A/m, V/m, °C")
+            p.add_argument("--max", type=float, metavar="VALUE", help="Highest value that passes")
+        if name == "pattern":
+            p.add_argument("--series", help="Cuts to draw, e.g. 'E-plane,H-plane' (default: all, up to 4)")
+            p.add_argument("--min-peak", type=float, metavar="DBI", help="Lowest peak gain that passes")
         if name == "sim-plot":
             p.add_argument("--series", help="Curves to draw, e.g. 'V(out),I(L1)' (default: all, up to 4)")
             p.add_argument("--unit", default="", help="Unit of the curves, e.g. V, A, dB")
@@ -1390,23 +1398,33 @@ def sim_picture(args, state, cmd):
     if existing and not args.force:
         raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
     try:
-        limits, title = simplot.parse_limits(args.limit), args.title or args.source.name
+        limits, title, view = simplot.parse_limits(args.limit), args.title or args.source.name, None
         if cmd == "sparam":
             drawing, rows = simplot.layout_sparam(*simplot.touchstone(args.source), limits, title)
         else:
             x_name, xs, curves = simplot.table(args.source)
-            if args.series:
+            sphere = cmd == "pattern" and _import("field3d").is_sphere(x_name, curves)
+            if (sphere or cmd == "field-map") and limits:
+                raise ValueError("--limit does not apply to this table; use " + ("--max." if cmd == "field-map" else "--min-peak, or a cut table for limits over an angle range."))
+            if getattr(args, "series", None) and not sphere:
                 wanted = [s.strip() for s in args.series.split(",") if s.strip()]
                 missing = [s for s in wanted if s.lower() not in {k.lower() for k in curves}]
                 if missing:
                     raise ValueError(f"Not in the data: {', '.join(missing)}. There is: {', '.join(curves)}.")
                 curves = {k: v for k, v in curves.items() if k.lower() in {s.lower() for s in wanted}}
-            drawing, rows = simplot.layout_curves(x_name, xs, curves, limits, title, args.logx, args.unit)
+            if cmd == "field-map":
+                drawing, rows, view = _import("field3d").layout_field(x_name, xs, curves, title, args.unit, args.max)
+            elif sphere:
+                drawing, rows, view = _import("field3d").layout_balloon(x_name, xs, curves, title, args.min_peak)
+            elif cmd == "pattern":
+                drawing, rows = simplot.layout_pattern(x_name, xs, curves, limits, title, args.min_peak)
+            else:
+                drawing, rows = simplot.layout_curves(x_name, xs, curves, limits, title, args.logx, args.unit)
         info = {k: str(v) for k, v in _header_info(args, state).items() if v}
         out.mkdir(parents=True, exist_ok=True)
         picture = blockdiagram.to_svg(simplot.PAGE, drawing, info, args.logo)
         cut = picture.rfind("</svg>")
-        svg.write_text(picture[:cut] + _import("analysisreport").embed(rows) + picture[cut:], encoding="utf-8")
+        svg.write_text(picture[:cut] + _import("analysisreport").embed(rows, view) + picture[cut:], encoding="utf-8")
         note = blockdiagram.to_png(simplot.PAGE, drawing, info, svg.with_suffix(".png"), args.logo)
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
@@ -1568,14 +1586,14 @@ def analysis_report(args, state):
     try:
         sections = report.collect(root, state["design_revision"])
         if not sections:
-            raise InputError("Nothing to show yet: no *_SIM-*.svg under Simulation/ or Review/<rev>/ and no "
+            raise InputError("Nothing to show yet: no *_SIM-* picture under Simulation/ or Review/<rev>/ and no "
                              "power-tree.json, derating.json or tolerance.json under Hardware/.")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(report.page(sections, {k: v for k, v in _header_info(args, state).items() if v}), encoding="utf-8")
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
     for title, kind, verdict, _, source in sections:
-        print(f"  {dict(PASS='PASS', FAIL='FAIL', NOTE='NOT JUDGED')[verdict]}: {title} ({source})")
+        print(f"  {report.WORDS[verdict]}: {title} ({source})")
     print(f"WROTE: {out}")
     failed = sum(1 for s in sections if s[2] == "FAIL")
     print(f"ANALYSIS: {failed} of {len(sections)} results fail. Show the page to the user as it is." if failed else
@@ -2154,7 +2172,7 @@ def main(argv=None):
             return check_silk(args)
         if cmd == "check-sch":
             return check_sch(args)
-        if cmd in ("sparam", "sim-plot"):
+        if cmd in ("sparam", "sim-plot", "pattern", "field-map"):
             return sim_picture(args, state, cmd)
         if cmd == "check-current":
             return check_current(args)

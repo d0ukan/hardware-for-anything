@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.02 — 2026-12-31
+
+- New `pattern` (RF-07, VER-08): polar radiation pattern from an angle / dBi table, with peak gain, 3 dB beamwidth and limits (`--min-peak`, `--limit`); a theta / phi / dBi table gives the 3D shape.
+- New `field-map` (VER-08): colour map of a field, surface current or temperature from an x / y / value table, with the highest point and `--max`.
+- `analysis-report`: 3D pattern and field map as a view that turns with the mouse (own small script, no internet; pages without 3D data stay script-free).
+- VER-08: a 3D field simulation also leaves pictures of the simulated model, the field or surface current and, for an antenna, the radiation pattern; `analysis-report` shows `<prefix>_SIM-*.png` pictures on the same page.
+- `MCP-SETUP.md`: ParaView named for rendering field pictures (optional, after the user's yes).
+
 ## v2.01 — 2026-12-31
 
 - New `analysis-report` (VER-08): one HTML page, `Review/<rev>/<prefix>_ANALYSIS.html`, with every simulation and measurement picture and the power, derating and tolerance tables, their real values and PASS / FAIL / not judged. `sim-plot` and `sparam` keep their judged limits inside the SVG for it.

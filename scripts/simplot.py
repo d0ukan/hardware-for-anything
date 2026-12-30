@@ -301,6 +301,71 @@ def layout_sparam(freqs, data, ref, limits, title):
     return d, rows
 
 
+def _beam(angles, gains):
+    """(peak, its angle, 3 dB beamwidth or None when the cut never drops 3 dB)."""
+    top = max(range(len(gains)), key=gains.__getitem__)
+    n, width = len(gains), 0.0
+    for step in (1, -1):
+        i = top
+        for _ in range(n):
+            j = (i + step) % n
+            if gains[j] < gains[top] - 3:
+                break
+            width += abs(angles[j] - angles[i]) if abs(angles[j] - angles[i]) < 180 else 0.0
+            i = j
+        else:
+            return gains[top], angles[top], None
+    return gains[top], angles[top], width
+
+
+def layout_pattern(x_name, angles, curves, limits, title, min_peak=None):
+    """Page with the polar radiation pattern (dBi over angle in degrees), peak, beamwidth and limits."""
+    width, _ = PAGES[PAGE]
+    if len(curves) > MAX_SERIES:
+        raise ValueError(f"{len(curves)} cuts are too many for one picture; pick up to {MAX_SERIES} with --series.")
+    if max(angles) - min(angles) > 360.5 or max(angles) - min(angles) < 10:
+        raise ValueError("The first column must be the angle in degrees (a span of 10 to 360).")
+    d = Drawing()
+    d.text(MARGIN, MARGIN + 4, "RADIATION PATTERN", 3.6, INK, True, "start")
+    d.text(MARGIN, MARGIN + 10, f"{title} · {x_name} {min(angles):g}° to {max(angles):g}° · {len(angles)} points · gain in dBi",
+           SUB, MUTED, False, "start")
+    rows = judge(limits, angles, curves, "dBi", "°")
+    beams = {name: _beam(angles, ys) for name, ys in curves.items()}
+    if min_peak is not None:
+        best = max(b[0] for b in beams.values())
+        rows.append((f"peak gain > {min_peak:g} dBi", f"{best:.3g} dBi", best > min_peak))
+    top = 5 * math.ceil(max(b[0] for b in beams.values()) / 5)
+    floor, radius, cx, cy = top - 30, 56, MARGIN + 66, MARGIN + 80
+
+    def at(angle, gain):
+        r = radius * min(max((gain - floor) / 30, 0.0), 1.0)
+        return cx + r * math.sin(math.radians(angle)), cy - r * math.cos(math.radians(angle))
+    for ring in range(1, 4):
+        d.line([at(a, floor + 10 * ring) for a in range(0, 361, 3)], AXIS if ring == 3 else GRID, 0.3 if ring == 3 else 0.15)
+        d.text(cx + 0.8, cy - radius * ring / 3 + 1.8, f"{floor + 10 * ring:g}", SMALL, MUTED, False, "start")
+    for spoke in range(0, 360, 30):
+        d.line([(cx, cy), at(spoke, top)], GRID, 0.15)
+        x, y = at(spoke, top)
+        d.text(cx + (x - cx) * (1 + 4.2 / radius), cy + (y - cy) * (1 + 4.2 / radius) + 0.5, f"{spoke}°", SMALL, MUTED)
+    for i, (name, ys) in enumerate(curves.items()):
+        d.line([at(a, g) for a, g in zip(angles, ys)], SERIES[i], 0.45)
+    left = cx + radius + 22
+    d.text(left, MARGIN + 24, "MEASURED", SMALL, MUTED, True, "start")
+    for i, (name, (peak, angle, beam)) in enumerate(beams.items()):
+        y = MARGIN + 30 + 11 * i
+        d.line([(left, y), (left + 5, y)], SERIES[i], 0.5)
+        d.text(left + 7, y, name[:28], SUB, INK, True, "start")
+        d.text(left + 7, y + 4.5, f"peak {peak:.3g} dBi at {angle:g}° · min {min(curves[name]):.3g} dBi · 3 dB beamwidth "
+               + ("none (never 3 dB down)" if beam is None else f"{beam:.0f}°"), SUB, MUTED, False, "start")
+    y = MARGIN + 38 + 11 * len(curves)
+    d.text(left, y, "LIMITS", SMALL, MUTED, True, "start")
+    _results(d, left, y + 5, rows, width - MARGIN - left)
+    d.text(left, y + 12 + 5 * max(len(rows), 1), f"Scale: outer ring {top:g} dBi, 10 dB per ring, centre {floor:g} dBi or less. 0° is up, clockwise.",
+           SMALL, MUTED, False, "start")
+    _key(d, [(name[:28], SERIES[i]) for i, name in enumerate(curves)])
+    return d, rows
+
+
 def layout_curves(x_name, xs, curves, limits, title, log_x=False, y_unit=""):
     """Page with the curves of a SPICE table, their min / max / end values and the limit table."""
     width, _ = PAGES[PAGE]

@@ -5,6 +5,7 @@ Used by `projectctl.py analysis-report`. Collects the simulation pictures made b
 `derating` and `tolerance`, and writes one self-contained HTML file. Standard library only.
 """
 
+import base64
 import html
 import json
 import re
@@ -18,7 +19,10 @@ except ImportError:
     from scripts import designcalc, powerbudget
     from scripts.credit import COLOR, CREDIT, KEYWORDS
 
-MARK = "hfa-results:"
+MARK, MARK3D = "hfa-results:", "hfa-3d:"
+WORDS = {"PASS": "PASS", "FAIL": "FAIL", "NOTE": "NOT JUDGED", "VIEW": "PICTURE"}
+IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+MAX_IMAGE = 8 * 1024 * 1024
 STYLE = """body{font-family:Arial,Helvetica,sans-serif;color:#1F2937;background:#F4F5F7;margin:0}
 main{max-width:1100px;margin:0 auto;padding:24px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:2px solid #1F2937;padding-bottom:4px}
@@ -26,15 +30,24 @@ p.meta{color:#5B6572;margin:0 0 16px;font-size:13px}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px;margin:8px 0}
 th,td{border:1px solid #D5D9E0;padding:5px 8px;text-align:left}th{background:#E9ECF1}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
-.PASS{color:#15803D;font-weight:700}.FAIL{color:#B42318;font-weight:700}.NOTE{color:#B45309;font-weight:700}
+.PASS{color:#15803D;font-weight:700}.FAIL{color:#B42318;font-weight:700}.NOTE{color:#B45309;font-weight:700}.VIEW{color:#5B6572;font-weight:700}figure img{max-width:100%;display:block;margin:0 auto}canvas.v3{width:100%;height:auto;display:block;cursor:grab;touch-action:none}
 figure{margin:8px 0 20px;background:#fff;border:1px solid #D5D9E0;padding:8px}figure svg{width:100%;height:auto;display:block}
 figcaption{font-size:12px;color:#5B6572;margin-top:6px}footer{color:COLOR;font-size:9px;margin-top:24px}
 @media print{body{background:#fff}figure{break-inside:avoid}}""".replace("COLOR", COLOR)
 
 
-def embed(rows):
-    """Comment that keeps the judged limits inside a simulation picture: [(text, worst, passed)]."""
-    return "<!-- " + MARK + json.dumps([[t, w, bool(p)] for t, w, p in rows]).replace("--", "- -") + " -->"
+def embed(rows, view=None):
+    """Comments that keep the judged limits [(text, worst, passed)] and the 3D data inside a simulation picture."""
+    text = "<!-- " + MARK + json.dumps([[t, w, bool(p)] for t, w, p in rows]).replace("--", "- -") + " -->"
+    return text + ("<!-- " + MARK3D + json.dumps(view, separators=(",", ":")).replace("--", "- -") + " -->" if view else "")
+
+
+def _view(svg):
+    found = re.search(r"<!-- " + MARK3D + r"(.*?) -->", svg, re.S)
+    try:
+        return json.loads(found[1].replace("- -", "--")) if found else None
+    except ValueError:
+        return None
 
 
 def _results(svg):
@@ -71,17 +84,32 @@ def collect(root, revision):
     for path in pictures:
         svg = path.read_text(encoding="utf-8", errors="replace")
         rows = _results(svg)
-        verdict = "NOTE" if not rows else "FAIL" if any(not r[2] for r in rows) else "PASS"
+        view = _view(svg)
+        turning = (f'<figure><canvas class="v3" width="1000" height="600" data-d="{html.escape(json.dumps(view, separators=(",", ":")))}"></canvas>'
+                   "<figcaption>3D view of the same data: drag to turn, wheel to zoom.</figcaption></figure>") if view else ""
+        verdict = "VIEW" if not rows and view and view.get("kind") == "field" else "NOTE" if not rows else "FAIL" if any(not r[2] for r in rows) else "PASS"
         limits = "".join(f'<tr><td class="{"PASS" if ok else "FAIL"}">{"PASS" if ok else "FAIL"}</td><td>{html.escape(str(text))}</td>'
                          f'<td>{html.escape(str(worst))}</td></tr>' for text, worst, ok in rows or [])
-        table = f"<table><tr><th>Result</th><th>Limit</th><th>Worst value</th></tr>{limits}</table>" if limits else \
+        table = f"<table><tr><th>Result</th><th>Limit</th><th>Worst value</th></tr>{limits}</table>" if limits else "" if verdict == "VIEW" else \
             '<p><span class="NOTE">NOT JUDGED</span> no limit was set for this result (VER-08).</p>'
         picture = re.sub(r"^<\?xml.*?\?>\s*", "", svg, flags=re.S)
         picture = re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", picture, count=2)
         name = path.stem.split("_SIM-", 1)[1]
         sections.append((name, "simulation or measurement", verdict,
-                         f"{table}<figure>{picture}<figcaption>{html.escape(path.relative_to(root).as_posix())}</figcaption></figure>",
+                         f"{table}<figure>{picture}<figcaption>{html.escape(path.relative_to(root).as_posix())}</figcaption></figure>{turning}",
                          path.relative_to(root).as_posix()))
+    folders = [f for f in (root / "Simulation", root / "Review" / (revision or "_")) if f.is_dir()]
+    for path in sorted({p.resolve() for f in folders for p in f.rglob("*_SIM-*") if p.suffix.lower() in IMAGES}):
+        if path.with_suffix(".svg").exists():
+            continue  # the PNG twin of a judged picture
+        where = path.relative_to(root).as_posix()
+        if path.stat().st_size > MAX_IMAGE:
+            body = f"<p>{html.escape(where)} is larger than 8 MB and is not embedded; open the file.</p>"
+        else:
+            data = base64.b64encode(path.read_bytes()).decode("ascii")
+            body = (f'<figure><img alt="{html.escape(path.stem)}" src="data:{IMAGES[path.suffix.lower()]};base64,{data}">'
+                    f"<figcaption>{html.escape(where)}</figcaption></figure>")
+        sections.append((path.stem.split("_SIM-", 1)[1], "field, current or model picture", "VIEW", body, where))
     records = (("Power tree", "power-tree.json", lambda d: _power(d)),
                ("Part stress (derating)", "derating.json", lambda d: _calc(d, "derating")),
                ("Tolerance, worst case", "tolerance.json", lambda d: _calc(d, "tolerance")))
@@ -115,7 +143,7 @@ def page(sections, info):
     count = {v: sum(1 for s in sections if s[2] == v) for v in ("PASS", "FAIL", "NOTE")}
     title = " ".join(str(v) for v in (info.get("Code"), info.get("Revision")) if v) or "Project"
     meta = " · ".join(f"{html.escape(k)}: {html.escape(str(v))}" for k, v in info.items() if v and v != "—")
-    words = {"PASS": "PASS", "FAIL": "FAIL", "NOTE": "NOT JUDGED"}
+    words = WORDS
     rows = "".join(f'<tr><td>{i}</td><td><a href="#s{i}">{html.escape(s[0])}</a></td><td>{s[1]}</td>'
                    f'<td class="{s[2]}">{words[s[2]]}</td><td>{html.escape(s[4])}</td></tr>' for i, s in enumerate(sections, 1))
     body = "".join(f'<h2 id="s{i}">{i}. {html.escape(s[0])} <span class="{s[2]}">{words[s[2]]}</span></h2>{s[3]}'
@@ -124,6 +152,14 @@ def page(sections, info):
             f'<meta name="keywords" content="{KEYWORDS}"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<style>{STYLE}</style></head><body><main><h1>{html.escape(title)} — analysis results</h1><p class=meta>{meta}</p>"
             f'<p><span class="PASS">{count["PASS"]} pass</span> · <span class="FAIL">{count["FAIL"]} fail</span> · '
-            f'<span class="NOTE">{count["NOTE"]} not judged</span>. Calculated or simulated is not measured: the first boards are measured (VER-09).</p>'
+            f'<span class="NOTE">{count["NOTE"]} not judged</span> · {sum(1 for s in sections if s[2] == "VIEW")} pictures. Calculated or simulated is not measured: the first boards are measured (VER-09).</p>'
             f"<table><tr><th>#</th><th>Result</th><th>Kind</th><th>Verdict</th><th>Source</th></tr>{rows}</table>{body}"
-            f"<footer>{CREDIT}</footer></main></body></html>\n")
+            f"<footer>{CREDIT}</footer></main>" + (f"<script>{_viewer()}</script>" if 'class="v3"' in body else "") + "</body></html>\n")
+
+
+def _viewer():
+    try:
+        from field3d import VIEWER
+    except ImportError:
+        from scripts.field3d import VIEWER
+    return VIEWER

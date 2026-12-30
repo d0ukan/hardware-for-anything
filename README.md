@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.01 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.02 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -372,6 +372,8 @@ python scripts/projectctl.py check-current Hardware/board.kicad_pcb --net "+5V=2
 python scripts/projectctl.py check-netlist Hardware/board.net Hardware/board.kicad_pcb
 python scripts/projectctl.py cost Hardware/bom.csv --qty 1,10,100
 python scripts/projectctl.py check-place Hardware/board.kicad_pcb --edge 3
+python scripts/projectctl.py pattern Simulation/antenna/far-field.csv --min-peak 2
+python scripts/projectctl.py field-map Simulation/antenna/current.csv --unit A/m
 python scripts/projectctl.py analysis-report
 python scripts/projectctl.py derating
 python scripts/projectctl.py tolerance
@@ -429,7 +431,11 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 
 **`check-current`, `check-netlist`, `cost`:** `check-current` checks whether the power traces and vias of a KiCad board are wide enough for their currents (IPC-2221 formula). `check-netlist` compares the schematic netlist with the board pin by pin: missing parts, open pins, split nets, shorts; it also reports a chassis ring that is open somewhere (a corner or notch it does not follow; connector shell pads on the chassis net count as closed) or whose stitching vias are missing. `cost` adds up the parts cost per board for several build quantities from the BOM. `check-current` also judges each copper pour by its narrowest place between a pad and the body of the pour (a grid estimate).
 
-**`analysis-report` (all results on one page):** collects every simulation and measurement picture (`sim-plot`, `sparam`) and the power, derating and tolerance tables into one HTML file, `Review/<rev>/<prefix>_ANALYSIS.html`: a summary table on top, then each result with its real values and PASS / FAIL. No internet, no scripts; opens in any browser and prints to PDF.
+**`analysis-report` (all results on one page):** collects every simulation and measurement picture (`sim-plot`, `sparam`) and the power, derating and tolerance tables into one HTML file, `Review/<rev>/<prefix>_ANALYSIS.html`: a summary table on top, then each result with its real values and PASS / FAIL. No internet, no scripts; opens in any browser and prints to PDF. Pictures named `<prefix>_SIM-*.png` (simulated 3D model, field, surface current) are shown on the same page.
+
+**`pattern` (antenna radiation pattern):** draws a polar plot from an angle / dBi table (for example the far-field output of openEMS), with peak gain, 3 dB beamwidth and PASS / FAIL: `pattern far-field.csv --min-peak 2 --limit "E-plane<-10@150-210"`. A theta / phi / dBi table gives the 3D shape instead.
+
+**`field-map` (field, current or temperature on the board):** draws a colour map from an x / y / value table, marks the highest point and judges `--max`. In the analysis report the 3D pattern and the field map can be turned with the mouse (no internet needed).
 
 **`derating`, `tolerance`, `diff`, `bring-up`:** `derating` compares what each stressed part is rated for with what the circuit puts on it (`Hardware/derating.json`). `tolerance` works out dividers, filters and thresholds at their worst corners from a formula and the tolerance of each value (`Hardware/tolerance.json`). `diff <old> <new>` lists what changed between two netlists, two BOMs or two KiCad boards. `bring-up` writes the first power-up plan with expected voltages, current limit and measuring points from the power tree. `check-place --edge 3` lists parts too close to the board edge.
 

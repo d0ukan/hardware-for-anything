@@ -106,6 +106,31 @@ class DesignCalcTests(unittest.TestCase):
         self.assertIn("V(out) &gt; 3.2 V", page)
         self.assertIn("TA2DOU d0ukan", page)
         self.assertNotIn("<script", page)
+        cut = self.tmp / "Simulation" / "far.csv"
+        cut.write_text("angle,E\n" + "".join(f"{a},{5 - abs(a - 180) / 6:.2f}\n" for a in range(0, 361, 10)), encoding="utf-8")
+        code, text = self.run_cmd("pattern", str(cut), "--min-peak", "6", *args)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL: peak gain > 6 dBi (worst 5 dBi)", text)
+        (self.tmp / "Simulation" / "DR00001-R01_SIM-patch-current.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        text = self.run_cmd("analysis-report", *args)[1]
+        self.assertIn("PICTURE: patch-current", text)
+        self.assertIn("FAIL: far", text)
+        sphere = self.tmp / "Simulation" / "sphere.csv"
+        sphere.write_text("theta,phi,gain\n" + "".join(f"{t},{p},{6 - t / 10:.1f}\n" for t in range(0, 181, 30) for p in range(0, 361, 45)), encoding="utf-8")
+        code, text = self.run_cmd("pattern", str(sphere), "--min-peak", "5", *args)
+        self.assertEqual((code, "PASS: peak gain > 5 dBi (worst 6 dBi)" in text), (0, True))
+        self.assertIn("--min-peak", self.run_cmd("pattern", str(sphere), "--limit", "gain>0", "--force", *args)[1])
+        field = self.tmp / "Simulation" / "heat.csv"
+        field.write_text("x,y,T\n" + "".join(f"{x},{y},{25 + x + y}\n" for x in range(0, 31, 10) for y in range(0, 21, 10)), encoding="utf-8")
+        code, text = self.run_cmd("field-map", str(field), "--unit", "°C", "--max", "70", *args)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL: T < 70 °C (worst 75 °C)", text)
+        self.assertIn("needs three columns", self.run_cmd("field-map", str(cut), "--force", *args)[1])
+        self.run_cmd("analysis-report", *args)
+        page = (self.tmp / "Review" / "R01" / "DR00001-R01_ANALYSIS.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count('<canvas class="v3"'), 2)
+        self.assertIn("<script>", page)
+        self.assertIn("data:image/png;base64,", (self.tmp / "Review" / "R01" / "DR00001-R01_ANALYSIS.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
