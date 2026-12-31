@@ -37,6 +37,7 @@ Short checklist; details are in the relevant `rules/` section. Write findings in
 - [ ] GND vias at the pads, PA heat path, bias feed and DC block (RF-05); arcs, tapers, plane cutout under wide pads (RF-06)
 - [ ] Connector launch, antenna from its reference design, keepout, pi network, ESD part in the match (RF-07)
 - [ ] Compartments and shield (RF-08); printed structures locked and simulated (RF-10)
+- [ ] `check-route` clean or every kept detour explained; power areas are simple drawn shapes (LAY-20, LAY-23)
 - [ ] Field simulation repeated with the routed copper, or its absence accepted by the user (HS-04)
 - [ ] S-parameters against limits, test connector or thru line; "calculated", "simulated" or "measured" is stated (RF-09)
 

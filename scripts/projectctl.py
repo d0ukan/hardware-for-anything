@@ -19,7 +19,7 @@ check-sch finds hard to follow wires and labels (SCH-10/11); make-symbol draws I
 inner function (SCH-18). sparam and sim-plot draw simulation results with their limits (VER-08, RF-09).
 check-current, check-netlist and cost check power traces, schematic against board and parts cost.
 derating and tolerance check part stress and worst-case corners (VER-07); diff lists what changed between two
-revisions; bring-up writes the first power-up plan (VER-09); analysis-report puts every result on one page and pattern / field-map draw an antenna pattern and a field map (VER-08); stop and audit record and list the user stops (AI-02).
+revisions; bring-up writes the first power-up plan (VER-09); check-route finds wandering traces and ragged pours (LAY-23); analysis-report puts every result on one page and pattern / field-map draw an antenna pattern and a field map (VER-08); stop and audit record and list the user stops (AI-02).
 impedance gives trace width and gap from the manufacturer's stack-up
 (DIF-03/04); check-length measures length matching, widths, gaps, the plane under the line and return vias on a KiCad board (DIF-11).
 check-place measures decoupling distance and test point coverage; power-budget adds up the power tree; gerber-preview
@@ -1149,6 +1149,12 @@ def build_parser():
     p.add_argument("--stackup", type=Path, help="Stack-up record (default: stackup.json beside the board)")
     p.add_argument("--report", type=Path, help="Write the line table (DIF-11) to this Markdown file")
 
+    p = sub.add_parser("check-route", parents=[common],
+                       help="Wandering traces, staircases and ragged pours on a KiCad board (LAY-23, GND-08)")
+    p.add_argument("board", type=Path, help="KiCad board file (.kicad_pcb); it is only read")
+    p.add_argument("--ratio", type=float, default=1.5, help="Routed length / direct length that is still fine (default 1.5)")
+    p.add_argument("--skip", action="append", default=[], metavar="NET", help="Net left out, repeatable; * allowed (length-matched nets)")
+
     p = sub.add_parser("check-sch", parents=[common], help="Readability check of KiCad schematic sheets (SCH-10, SCH-11, SCH-18)")
     p.add_argument("sheet", type=Path, help="Root .kicad_sch (sheets below it are checked too)")
     p.add_argument("--only", action="store_true", help="Check this sheet only")
@@ -1777,6 +1783,27 @@ def impedance_cmd(args):
     return 0
 
 
+def check_route(args):
+    """Routed length against the direct distance, bends, and the drawn shape of the pours (LAY-23, GND-08)."""
+    routecheck = _import("routecheck")
+    try:
+        rows, problems, notes = routecheck.check(args.board, args.ratio, args.skip)
+    except (ValueError, OSError) as exc:
+        raise InputError(str(exc)) from exc
+    for note in notes:
+        print(f"NOTE: {note}")
+    for where, what, fix in problems[:routecheck.SHOWN]:
+        print(f"{where}: {what} -> {fix}")
+    if len(problems) > routecheck.SHOWN:
+        print(f"... and {len(problems) - routecheck.SHOWN} more.")
+    if problems:
+        print(f"ROUTE: {len(problems)} places to fix in {len(rows)} routed nets. Fix them, or record the reason for each one kept; "
+              "then run again and DRC.")
+        return 1
+    print(f"ROUTE OK: {len(rows)} routed nets are direct and the pours are simple shapes. Look at each layer as well (GND-08).")
+    return 0
+
+
 def check_length(args):
     """Measured lengths, widths and gaps of the controlled lines (LAY-28, DIF-05, DIF-11)."""
     lengthcheck, impedance = _import("lengthcheck"), _import("impedance")
@@ -1977,7 +2004,7 @@ def sch_pdf(args, state):
     return 0
 
 
-BOARD_COMMANDS = ("check-length", "check-current", "check-netlist", "check-place", "check-silk")
+BOARD_COMMANDS = ("check-length", "check-current", "check-netlist", "check-place", "check-silk", "check-route")
 
 
 def _board_file(args):
@@ -2205,6 +2232,8 @@ def main(argv=None):
             return impedance_cmd(args)
         if cmd == "check-length":
             return check_length(args)
+        if cmd == "check-route":
+            return check_route(args)
         if cmd == "make-symbol":
             return make_symbol(args)
         if cmd == "pinmap":

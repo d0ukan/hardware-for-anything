@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.07 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.08 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -438,6 +438,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`field-map` (field, current or temperature on the board):** draws a colour map from an x / y / value table, marks the highest point and judges `--max`. In the analysis report the 3D pattern and the field map can be turned with the mouse (no internet needed).
 
 **Before and after routing (HS-04):** a field simulation is run twice, once to size the structure and once with the routed copper; `--stage pre-layout|post-layout|measured` on `sparam`, `sim-plot`, `pattern` and `field-map` labels the result in the report. `check-netlist` also counts teardrops (LAY-22).
+
+**`check-route` (wandering traces, ragged copper):** compares each routed net with the direct distance between its pads (above 1.5× is named), finds staircases of short steps, and pours whose drawn outline has many corners or edges off the 45° grid: `check-route board.kicad_pcb --skip "DDR_*"`.
 
 **Silkscreen look (LAY-30):** function labels (LED, button, connector, rail, board name) are inverted, a filled box with narrow letters (1.0 × 0.75 mm) cut out; designators are plain and small, 0.8 × 0.8 mm. `check-silk` notes plain labels and larger designators. The chassis ring looks like a frame: bare plated metal, one width, an even via row, mounting holes joined (GND-03).
 

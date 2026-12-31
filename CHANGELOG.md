@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.08 — 2026-12-31
+
+- New `check-route` (LAY-23, GND-08): routed length against the direct distance between the pads of each net, staircases of short steps, and pours with a ragged drawn outline.
+- LAY-23: no trace around free area or along another part's pads, no staircase. LAY-20: a power area is a drawn simple shape with straight edges, full width along its length, no wide moat. GND-08 and the review checklist point to it.
+
 ## v2.07 — 2026-12-31
 
 - LAY-30, font table, PCB parameters: inverted function labels use narrow letters, 1.0 mm high × 0.75 mm wide with 0.2 mm line, directly beside their part.
