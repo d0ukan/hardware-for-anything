@@ -19,7 +19,8 @@ except ImportError:
     from scripts import designcalc, powerbudget
     from scripts.credit import COLOR, CREDIT, KEYWORDS
 
-MARK, MARK3D = "hfa-results:", "hfa-3d:"
+MARK, MARK3D, STAGE = "hfa-results:", "hfa-3d:", "hfa-stage:"
+STAGES = {"pre-layout": "simulation before routing", "post-layout": "simulation with the routed copper", "measured": "measurement"}
 WORDS = {"PASS": "PASS", "FAIL": "FAIL", "NOTE": "NOT JUDGED", "VIEW": "PICTURE"}
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 MAX_IMAGE = 8 * 1024 * 1024
@@ -36,9 +37,10 @@ figcaption{font-size:12px;color:#5B6572;margin-top:6px}footer{color:COLOR;font-s
 @media print{body{background:#fff}figure{break-inside:avoid}}""".replace("COLOR", COLOR)
 
 
-def embed(rows, view=None):
+def embed(rows, view=None, stage=None):
     """Comments that keep the judged limits [(text, worst, passed)] and the 3D data inside a simulation picture."""
     text = "<!-- " + MARK + json.dumps([[t, w, bool(p)] for t, w, p in rows]).replace("--", "- -") + " -->"
+    text += f"<!-- {STAGE}{stage} -->" if stage else ""
     return text + ("<!-- " + MARK3D + json.dumps(view, separators=(",", ":")).replace("--", "- -") + " -->" if view else "")
 
 
@@ -95,7 +97,8 @@ def collect(root, revision):
         picture = re.sub(r"^<\?xml.*?\?>\s*", "", svg, flags=re.S)
         picture = re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", picture, count=2)
         name = path.stem.split("_SIM-", 1)[1]
-        sections.append((name, "simulation or measurement", verdict,
+        stage = re.search(r"<!-- " + STAGE + r"([a-z-]+) -->", svg)
+        sections.append((name, STAGES.get(stage[1] if stage else "", "simulation or measurement"), verdict,
                          f"{table}<figure>{picture}<figcaption>{html.escape(path.relative_to(root).as_posix())}</figcaption></figure>{turning}",
                          path.relative_to(root).as_posix()))
     folders = [f for f in (root / "Simulation", root / "Review" / (revision or "_")) if f.is_dir()]

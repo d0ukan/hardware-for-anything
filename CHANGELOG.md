@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.05 — 2026-12-31
+
+- HS-04: field simulation in two stages, before routing to size the structure and after routing with the routed copper; a pre-layout result is never reported as the board's; without a solver the gap is recorded and accepted by the user before G1. Review checklist line added.
+- `--stage pre-layout|post-layout|measured` on `sparam`, `sim-plot`, `pattern`, `field-map`; `analysis-report` shows it.
+- LAY-22: teardrops spelled out (where, where not, added last, DRC after); `check-netlist` counts them and notes a board without any.
+
 ## v2.04 — 2026-12-31
 
 - `MCP-SETUP.md`: scikit-rf named as an optional tool for S-parameter files (cascading, de-embedding, stability factor); the template's own scripts still need only the standard library.

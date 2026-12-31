@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From your description to a block diagram, readable schematics, one ordered PDF and your approval at each gate" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.04 ([changelog](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · License: [MIT](LICENSE) · Version: v2.05 ([changelog](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-template-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-any%20assistant-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -436,6 +436,8 @@ On a new project `check-layout`, `check-export` and `check-release` fail; that i
 **`pattern` (antenna radiation pattern):** draws a polar plot from an angle / dBi table (for example the far-field output of openEMS), with peak gain, 3 dB beamwidth and PASS / FAIL: `pattern far-field.csv --min-peak 2 --limit "E-plane<-10@150-210"`. A theta / phi / dBi table gives the 3D shape instead.
 
 **`field-map` (field, current or temperature on the board):** draws a colour map from an x / y / value table, marks the highest point and judges `--max`. In the analysis report the 3D pattern and the field map can be turned with the mouse (no internet needed).
+
+**Before and after routing (HS-04):** a field simulation is run twice, once to size the structure and once with the routed copper; `--stage pre-layout|post-layout|measured` on `sparam`, `sim-plot`, `pattern` and `field-map` labels the result in the report. `check-netlist` also counts teardrops (LAY-22).
 
 **`derating`, `tolerance`, `diff`, `bring-up`:** `derating` compares what each stressed part is rated for with what the circuit puts on it (`Hardware/derating.json`). `tolerance` works out dividers, filters and thresholds at their worst corners from a formula and the tolerance of each value (`Hardware/tolerance.json`). `diff <old> <new>` lists what changed between two netlists, two BOMs or two KiCad boards. `bring-up` writes the first power-up plan with expected voltages, current limit and measuring points from the power tree. `check-place --edge 3` lists parts too close to the board edge.
 

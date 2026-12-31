@@ -1075,6 +1075,8 @@ def build_parser():
         p.add_argument("--logo", type=Path, help="Company logo for the title box")
         p.add_argument("--info", action="append", default=[], metavar="FIELD=VALUE", help="Title box field, repeatable")
         p.add_argument("--force", action="store_true", help="Overwrite existing files")
+        p.add_argument("--stage", choices=("pre-layout", "post-layout", "measured"),
+                       help="What the data is: simulated before routing, with the routed copper, or measured (HS-04)")
 
     p = sub.add_parser("check-current", parents=[common],
                        help="Are the power traces and vias of a KiCad board wide enough for their current (LAY-15)")
@@ -1399,6 +1401,7 @@ def sim_picture(args, state, cmd):
         raise InputError(f"Already there: {', '.join(existing)}. Use --force to overwrite.")
     try:
         limits, title, view = simplot.parse_limits(args.limit), args.title or args.source.name, None
+        title += f" · {args.stage}" if args.stage else ""
         if cmd == "sparam":
             drawing, rows = simplot.layout_sparam(*simplot.touchstone(args.source), limits, title)
         else:
@@ -1424,7 +1427,7 @@ def sim_picture(args, state, cmd):
         out.mkdir(parents=True, exist_ok=True)
         picture = blockdiagram.to_svg(simplot.PAGE, drawing, info, args.logo)
         cut = picture.rfind("</svg>")
-        svg.write_text(picture[:cut] + _import("analysisreport").embed(rows, view) + picture[cut:], encoding="utf-8")
+        svg.write_text(picture[:cut] + _import("analysisreport").embed(rows, view, args.stage) + picture[cut:], encoding="utf-8")
         note = blockdiagram.to_png(simplot.PAGE, drawing, info, svg.with_suffix(".png"), args.logo)
     except (ValueError, OSError) as exc:
         raise InputError(str(exc)) from exc
@@ -1658,6 +1661,10 @@ def check_netlist(args):
         print(f"... and {len(problems) - boardcheck.MAX_SHOWN} more.")
     for where, what, fix in ring:
         print(f"{where}: {what} -> {fix}")
+    drops, vias = boardcheck.teardrops(args.board)
+    if vias:
+        print(f"Teardrops: {drops} found." if drops else "NOTE: no teardrops on the board. LAY-22 wants them where a thin trace "
+              "meets a via or drilled pad (not on RF / impedance lines); add them last and rerun DRC.")
     if problems:
         print(f"NETLIST: {len(problems)} differences between schematic and board. Fix them, then run again.")
         return 1

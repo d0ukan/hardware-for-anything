@@ -289,6 +289,12 @@ def _to_segment(p, a, b):
     return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
 
 
+def teardrops(path):
+    """(teardrop count, via count) of a KiCad board (LAY-22)."""
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    return len(re.findall(r"\(teardrop\s*\(type|\$teardrop_", text)), len(re.findall(r"\(via\b", text))
+
+
 def check_place(path, limit=None, need=(), edge=None):
     """Decoupling distance (LAY-25), test point coverage (LAY-06), 3D models (LAY-34): (rows, problems, notes)."""
     tree = _tree(path)
