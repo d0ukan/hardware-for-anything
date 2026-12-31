@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.09 — 2026-12-31
+
+- `check-route` also names short jogs: a step under 1 mm in an otherwise straight run (LAY-23).
+- LAY-14: copper order. With the critical routing only RF fences, return vias and switching-loop areas; then all traces; then power areas and GND pours; general stitching, ring vias and island vias last, after the repour.
+
 ## v2.08 — 2026-12-31
 
 - New `check-route` (LAY-23, GND-08): routed length against the direct distance between the pads of each net, staircases of short steps, and pours with a ragged drawn outline.

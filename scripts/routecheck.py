@@ -19,6 +19,7 @@ RATIO = 1.5        # routed length / direct length (LAY-23)
 MIN_EXTRA = 3.0    # mm of extra length before a net is named
 MIN_LENGTH = 5.0   # mm; shorter nets are not judged
 BENDS = (8, 4.0)   # at least this many bends and this many per 10 mm: a staircase
+JOG = 1.0          # mm; a shorter step between two parallel runs is a jog
 MAX_PADS = 80
 CORNERS = 24       # drawn outline corners of a pour
 RAGGED = 1.5       # outline length / outline of its bounding box
@@ -58,19 +59,28 @@ def _tree_length(points):
     return total
 
 
+def _turn(a, b):
+    """Angle in degrees between going along a and then along b."""
+    return abs(math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])))
+
+
 def _bends(segments):
-    """Corners where exactly two pieces of one layer meet at an angle."""
+    """(corners where exactly two pieces of one layer meet at an angle, short jogs in an otherwise straight run)."""
     ends = defaultdict(list)
-    for a, b, layer in segments:
+    for index, (a, b, layer) in enumerate(segments):
         for here, there in ((a, b), (b, a)):
-            ends[(round(here[0], 3), round(here[1], 3), layer)].append((there[0] - here[0], there[1] - here[1]))
-    count = 0
-    for pieces in ends.values():
-        if len(pieces) == 2 and all(math.hypot(*p) > 1e-6 for p in pieces):
-            (ax, ay), (bx, by) = pieces
-            turn = abs(math.degrees(math.atan2(ax * by - ay * bx, -(ax * bx + ay * by))))
-            count += turn > 5
-    return count
+            ends[(round(here[0], 3), round(here[1], 3), layer)].append(((there[0] - here[0], there[1] - here[1]), index))
+    bends = sum(1 for pieces in ends.values() if len(pieces) == 2 and all(math.hypot(*p[0]) > 1e-6 for p in pieces)
+                and _turn((-pieces[0][0][0], -pieces[0][0][1]), pieces[1][0]) > 5)
+    jogs = 0
+    for index, (a, b, layer) in enumerate(segments):
+        if not 1e-6 < math.dist(a, b) < JOG:
+            continue
+        sides = [[v for v, i in ends[(round(p[0], 3), round(p[1], 3), layer)] if i != index] for p in (a, b)]
+        if len(sides[0]) == 1 and len(sides[1]) == 1 and all(math.hypot(*s[0]) >= JOG for s in sides):
+            before, step, after = (-sides[0][0][0], -sides[0][0][1]), (b[0] - a[0], b[1] - a[1]), sides[1][0]
+            jogs += _turn(before, after) < 10 and _turn(before, step) > 5
+    return bends, jogs
 
 
 def check(path, ratio=RATIO, skip=()):
@@ -99,13 +109,16 @@ def check(path, ratio=RATIO, skip=()):
         if net.lower().endswith(PAIR):
             pairs += 1
             continue
-        direct, bends = _tree_length(pads[net]), _bends(tracks[net])
+        direct, (bends, jogs) = _tree_length(pads[net]), _bends(tracks[net])
         rows.append((net, length, direct, bends, vias[net]))
         if direct > 0 and length > ratio * direct and length - direct > MIN_EXTRA:
             problems.append((net, f"{length:.1f} mm routed for {direct:.1f} mm between its pads ({length / direct:.1f}×), "
                              f"{bends} bends, {vias[net]} vias", "route it straight through the free area, or move or turn the part (LAY-23)"))
         elif bends >= BENDS[0] and bends / length * 10 > BENDS[1]:
             problems.append((net, f"{bends} bends in {length:.1f} mm (a staircase)", "replace the steps with one straight or one 45° run (LAY-23)"))
+        elif jogs:
+            problems.append((net, f"{jogs} short jog{'s' if jogs > 1 else ''} (a step under {JOG:g} mm in a straight run)",
+                             "make the run one line: shift the trace, the via or the neighbour (LAY-23)"))
     problems.sort(key=lambda p: p[0])
     rows.sort(key=lambda r: -(r[1] - r[2]))
     if pairs:

@@ -28,6 +28,8 @@ class RouteCheckTests(unittest.TestCase):
         self.assertIn("50.0 mm routed for 20.0 mm", problems[0][1])
         steps = [(i, i // 2 * 0.5) for i in range(21)]
         self.assertIn("staircase", self.check(*ends, track("SIG", *steps, (20, 0)))[1][0][1])
+        jog = self.check(*ends, track("SIG", (0, 0), (10, 0), (10.4, 0.4), (20, 0.4), (20, 0)))[1]
+        self.assertIn("1 short jog", jog[0][1])
         self.assertEqual(self.check(pad("R1", 0, 0, "CHASSIS_GND"), pad("R2", 20, 0, "CHASSIS_GND"),
                                     track("CHASSIS_GND", (0, 0), (0, 15), (20, 15), (20, 0)))[1], [])
 

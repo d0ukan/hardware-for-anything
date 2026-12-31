@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.08 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.09 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -439,7 +439,7 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 
 **Routing öncesi ve sonrası (HS-04):** alan simülasyonu iki kez koşulur: önce yapıyı boyutlandırmak için, sonra routing'i bitmiş gerçek bakırla. `sparam`, `sim-plot`, `pattern` ve `field-map` komutlarında `--stage pre-layout|post-layout|measured` sonucu raporda etiketler. `check-netlist` teardrop sayısını da verir (LAY-22).
 
-**`check-route` (dolambaçlı hat, yamuk bakır):** her hattın uzunluğunu pad'leri arasındaki doğrudan mesafeyle karşılaştırır (1,5 katını aşan adıyla yazılır), kısa basamaklı merdivenleri ve çizilen dış hattı çok köşeli ya da 45° dışı kenarlı dolguları bulur: `check-route board.kicad_pcb --skip "DDR_*"`.
+**`check-route` (dolambaçlı hat, yamuk bakır):** her hattın uzunluğunu pad'leri arasındaki doğrudan mesafeyle karşılaştırır (1,5 katını aşan adıyla yazılır), kısa basamaklı merdivenleri, düz hattaki küçük kırıkları ve çizilen dış hattı çok köşeli ya da 45° dışı kenarlı dolguları bulur: `check-route board.kicad_pcb --skip "DDR_*"`.
 
 **Silkscreen görünümü (LAY-30):** işlev etiketleri (LED, buton, konnektör, besleme hattı, kart adı) ters yazılır: dolu kutu, içinden dar harfli yazı (1,0 × 0,75 mm) oyulmuş. Designator'lar düz ve küçüktür: 0,8 × 0,8 mm. `check-silk` düz kalan etiketleri ve büyük designator'ları not eder. Şase halkası çerçeve gibi görünür: çıplak kaplamalı metal, tek genişlik, eşit aralıklı via sırası, montaj delikleri halkaya bağlı (GND-03).
 
