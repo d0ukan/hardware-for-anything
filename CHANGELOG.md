@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.06 — 2026-12-31
+
+- LAY-30, PCB-19: function labels (LED, button, connector, rail, board name) are inverted by default: filled silk box, text cut out, stroke font in bold, 1.0 mm. Silk colour follows the mask.
+- PCB-20, font table, PCB parameters: designators 0.8 × 0.8 mm, line 0.15 mm (was 1.0 mm), larger only if the manufacturer's minimum is.
+- GND-03: the chassis ring looks like a frame: bare plated metal, one width, an even centred via row, mounting holes inside and joined, no silkscreen on it.
+- `check-silk`: notes labels that are not inverted and designators above 0.8 mm; bold is allowed on inverted labels.
+
 ## v2.05 — 2026-12-31
 
 - HS-04: field simulation in two stages, before routing to size the structure and after routing with the routed copper; a pre-layout result is never reported as the board's; without a solver the gap is recorded and accepted by the user before G1. Review checklist line added.

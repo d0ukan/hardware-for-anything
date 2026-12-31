@@ -86,7 +86,11 @@ class SilkCheckTests(unittest.TestCase):
         self.assertIn("different sizes", self.check(small, part("C2", 20, 10))[1][0])
 
     def test_other_font_and_tiny_text(self):
-        self.assertEqual(self.check(part("C1", 10, 10))[1], [])
+        self.assertEqual(self.check(part("C1", 10, 10).replace("(size 1 1)", "(size 0.8 0.8)"))[1], [])
+        self.assertIn("Designators are 1 mm high", " ".join(self.check(part("C1", 10, 10))[1]))
+        label = '(gr_text "PWR" (at 30 30) (layer "F.SilkS"{}) (effects (font (size 1 1) (thickness 0.15){})))'
+        self.assertIn("1 labels are not inverted: PWR", " ".join(self.check(label.format("", ""))[1]))
+        self.assertEqual(self.check(label.format(" knockout", " (bold yes)"))[1], [])
         odd = part("C1", 10, 10).replace("(font (size 1 1)", '(font (face "Impact") (size 0.6 0.6) (bold yes)')
         notes = " ".join(self.check(odd)[1])
         self.assertIn("Impact bold (1)", notes)

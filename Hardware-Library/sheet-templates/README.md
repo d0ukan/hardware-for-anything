@@ -61,7 +61,8 @@ Input: [block-diagram.example.json](block-diagram.example.json). The style is fi
 | Where | Font | Size |
 | :-- | :-- | :-- |
 | Schematic: references, values, net names, notes | the EDA's own standard font (KiCad: default stroke font, no font name set) | 1.27 mm |
-| Board silkscreen and Fab/Assembly text (LAY-30) | the EDA's own stroke font, not bold, not italic | 1.0 × 1.0 mm, line 0.15 mm; 0.8 mm only by PCB-20 |
+| Board designators and Fab/Assembly text (LAY-30) | the EDA's own stroke font, not bold, not italic | 0.8 × 0.8 mm, line 0.15 mm (PCB-20) |
+| Board function labels: LED, button, connector, rail, board name (LAY-30) | the EDA's own stroke font, bold, inverted (filled box, text cut out) | 1.0 × 1.0 mm |
 | Drawn outputs: block and control diagram, plots, previews | Arial (if missing: DejaVu Sans, Liberation Sans) | set by the helper |
 | XLSX and other documents (REL-05) | the font of the repository template | as in the template |
 

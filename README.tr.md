@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/assets/demo.tr.gif" alt="Anlatımından blok diyagrama, okunaklı şematiğe, tek sıralı PDF'e ve her adımda senin onayına" width="820"></p>
 
-[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.05 ([değişiklikler](CHANGELOG.md))
+[![tests](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml/badge.svg)](https://github.com/d0ukan/hardware-for-anything/actions/workflows/tests.yml) · Lisans: [MIT](LICENSE) · Sürüm: v2.06 ([değişiklikler](CHANGELOG.md))
 
 [![Template](https://img.shields.io/badge/GitHub-şablon-2ea44f?logo=github)](https://github.com/d0ukan/hardware-for-anything/generate) ![EDA](https://img.shields.io/badge/EDA-KiCad%20%C2%B7%20Altium%20%C2%B7%20EasyEDA-2b7bbf) ![AI](https://img.shields.io/badge/AI-her%20asistan-6b5bd6) ![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white) ![OS](https://img.shields.io/badge/OS-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 
@@ -438,6 +438,8 @@ Yeni projede `check-layout`, `check-export` ve `check-release` komutlarının ba
 **`field-map` (kart üzerinde alan, akım veya sıcaklık):** x / y / değer tablosundan renk haritası çizer, en yüksek noktayı işaretler ve `--max` sınırını değerlendirir. Analiz raporunda 3B desen ve alan haritası fareyle döndürülebilir (internet gerekmez).
 
 **Routing öncesi ve sonrası (HS-04):** alan simülasyonu iki kez koşulur: önce yapıyı boyutlandırmak için, sonra routing'i bitmiş gerçek bakırla. `sparam`, `sim-plot`, `pattern` ve `field-map` komutlarında `--stage pre-layout|post-layout|measured` sonucu raporda etiketler. `check-netlist` teardrop sayısını da verir (LAY-22).
+
+**Silkscreen görünümü (LAY-30):** işlev etiketleri (LED, buton, konnektör, besleme hattı, kart adı) ters yazılır: dolu kutu, içinden yazı oyulmuş. Designator'lar düz ve küçüktür: 0,8 × 0,8 mm. `check-silk` düz kalan etiketleri ve büyük designator'ları not eder. Şase halkası çerçeve gibi görünür: çıplak kaplamalı metal, tek genişlik, eşit aralıklı via sırası, montaj delikleri halkaya bağlı (GND-03).
 
 **`derating`, `tolerance`, `diff`, `bring-up`:** `derating` zorlanan her parçanın sınır değerini devrenin ona yüklediği değerle karşılaştırır (`Hardware/derating.json`). `tolerance` bölücü, filtre ve eşikleri formülden ve her değerin toleransından en kötü köşelerde hesaplar (`Hardware/tolerance.json`). `diff <eski> <yeni>` iki netlist, iki BOM veya iki KiCad kartı arasındaki farkı listeler. `bring-up` güç ağacından beklenen gerilimler, akım sınırı ve ölçüm noktalarıyla ilk enerji verme planını yazar. `check-place --edge 3` kart kenarına fazla yakın parçaları listeler.
 

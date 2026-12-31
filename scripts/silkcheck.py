@@ -18,7 +18,7 @@ CLEARANCE = 0.15  # silk to pad / mask opening, section 01
 TEXT_GAP = 0.1  # text to other silk
 SIDES = ("above", "right", "left", "below")
 NARROW = {"I": 0.5, "L": 0.85, "F": 0.88, "1": 0.95, "J": 0.8, "-": 1.2, ".": 0.5, " ": 0.8, "l": 0.5, "i": 0.5}
-MIN_HEIGHT = 0.8  # smallest silk text, PCB-20
+MIN_HEIGHT = STANDARD = 0.8  # smallest silk text and the designator standard, PCB-20
 Text = namedtuple("Text", "owner kind value side x y angle w h stroke poly face", defaults=("",))
 Board = namedtuple("Board", "lines edge openings")  # silk lines, outline segments, free mask openings
 
@@ -146,6 +146,7 @@ def _read_text(node, kind, value, at, owner):
     justify = next((j for e in _items(node, "effects") for j in _items(e, "justify")), [])
     x, y = _place(at, pos[0], pos[1]) if at else (pos[0], pos[1])
     style = [_field(font[0], "face")] + [k for k in ("bold", "italic") if k in font[0] or _field(font[0], k) == "yes"]
+    style += ["knockout"] if any("knockout" in layer for layer in _items(node, "layer")) else []
     return _make_text(owner, kind, value, side, x, y, pos[2], size[1], size[0], stroke, justify, " ".join(s for s in style if s))
 
 
@@ -364,12 +365,21 @@ def check(path, order=SIDES, inside=False):
     if len(styles) > 1:
         notes.append("Designators have different sizes: " + ", ".join(
             f"{h:g}x{w:g}/{s:g} mm ({n})" for (w, h, s), n in styles.most_common(4)) + "; use one style.")
-    faces = Counter(t.face for t in texts if t.face)
+    inverted = {id(t) for t in texts if "knockout" in t.face.split()}
+    faces = Counter(f for t in texts for f in [" ".join(
+        w for w in t.face.split() if w != "knockout" and not (w == "bold" and id(t) in inverted and t.kind != "ref"))] if f)
+    plain = sorted({t.value for t in texts if t.kind != "ref" and id(t) not in inverted and not t.value.startswith("${")})
+    if plain:
+        notes.append(f"{len(plain)} labels are not inverted: " + ", ".join(plain[:8]) + "; function labels (LED, button, connector, "
+                     "rail, board name) are a filled box with the text cut out (LAY-30); notes, board code and signature may stay plain.")
+    large = sorted({h for (w, h, s) in styles if h > STANDARD + 0.01})
+    if large:
+        notes.append(f"Designators are {large[-1]:g} mm high; the standard is {STANDARD} mm unless the manufacturer needs more (PCB-20).")
     if faces:
         notes.append("Not the EDA's own stroke font: " + ", ".join(f"{f} ({n})" for f, n in faces.most_common(4))
                      + "; set these texts back to the standard font (LAY-30).")
     tiny = sorted({t.value for t in texts if t.h < MIN_HEIGHT - 0.01})
     if tiny:
-        notes.append(f"{len(tiny)} texts are lower than {MIN_HEIGHT} mm: " + ", ".join(tiny[:8]) + "; standard is 1.0 mm (PCB-20).")
+        notes.append(f"{len(tiny)} texts are lower than {MIN_HEIGHT} mm: " + ", ".join(tiny[:8]) + f"; the smallest allowed is {MIN_HEIGHT} mm (PCB-20).")
     results.sort(key=lambda r: (r[1] != "Top", r[4] != "ref", r[0]))
     return results, len(texts), notes
