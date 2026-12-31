@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.04 — 2026-12-31
+
+- `MCP-SETUP.md`: scikit-rf named as an optional tool for S-parameter files (cascading, de-embedding, stability factor); the template's own scripts still need only the standard library.
+
 ## v2.03 — 2026-12-31
 
 - `MCP-SETUP.md`: Qucs-S named as the free circuit-level RF simulator (S-parameters, Smith chart); the user runs it, `sparam` judges the exported `.s2p`.
