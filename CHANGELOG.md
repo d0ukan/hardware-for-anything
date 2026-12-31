@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.03 — 2026-12-31
+
+- `MCP-SETUP.md`: Qucs-S named as the free circuit-level RF simulator (S-parameters, Smith chart); the user runs it, `sparam` judges the exported `.s2p`.
+
 ## v2.02 — 2026-12-31
 
 - New `pattern` (RF-07, VER-08): polar radiation pattern from an angle / dBi table, with peak gain, 3 dB beamwidth and limits (`--min-peak`, `--limit`); a theta / phi / dBi table gives the 3D shape.
