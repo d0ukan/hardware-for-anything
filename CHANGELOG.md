@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.07 — 2026-12-31
+
+- LAY-30, font table, PCB parameters: inverted function labels use narrow letters, 1.0 mm high × 0.75 mm wide with 0.2 mm line, directly beside their part.
+
 ## v2.06 — 2026-12-31
 
 - LAY-30, PCB-19: function labels (LED, button, connector, rail, board name) are inverted by default: filled silk box, text cut out, stroke font in bold, 1.0 mm. Silk colour follows the mask.
